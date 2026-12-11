@@ -55,7 +55,7 @@ export function Simulation({ topic, evidence, onSummary }: { topic: TopicId; evi
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">محاكاة تفاعلية</p>
-          <h2 id="sim-title" className="font-serif text-3xl text-forest-900 mt-1">{scenario.title}</h2>
+          <h2 id="sim-title" className="font-display font-semibold text-3xl text-forest-900 mt-1">{scenario.title}</h2>
           <p className="text-sm text-ink-500 mt-1">{scenario.hero}</p>
         </div>
         <span className="chip bg-cream-200 text-ink-700 border border-cream-300"><Icon name="info" className="w-3.5 h-3.5" /> سيناريو افتراضي — ليس تنبؤاً ولا حكماً قضائياً</span>
@@ -133,7 +133,7 @@ export function Simulation({ topic, evidence, onSummary }: { topic: TopicId; evi
         <div className="mt-6 animate-rise">
           <div className="rounded-2xl bg-forest-900 text-cream-50 p-6 sm:p-8">
             <p className="eyebrow !text-gold-300">خلاصة المحاكاة</p>
-            <p className="font-serif text-2xl mt-2">اخترت {goodCount} من {scenario.steps.length} خطوات تحمي حقوقك.</p>
+            <p className="font-display font-semibold tracking-tight text-2xl mt-2">اخترت {goodCount} من {scenario.steps.length} خطوات تحمي حقوقك.</p>
             <ol className="mt-5 grid gap-3">
               {summarize(scenario, picks).lines.map((l, i) => (
                 <li key={i} className="rounded-xl bg-white/5 border border-white/10 p-4">

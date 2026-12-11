@@ -8,7 +8,8 @@ import { Badge, EmptyState, ErrorState, Page, PageHead, SearchInput, Skeleton, f
 function Reader({ row }: { row: LegislationRow }) {
   const arts = useAsync(() => api.legislationArticles(row.id), [row.id]);
   const [q, setQ] = useState('');
-  const list = (arts.data ?? []).filter((h) => !q || h.article.text.includes(q) || h.article.label.includes(q));
+  const num = Number(q.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));
+  const list = (arts.data ?? []).filter((h) => !q || (num ? h.article.number === num : h.article.text.includes(q) || h.article.label.includes(q)));
   const versions = [...new Map((arts.data ?? []).map((h) => [h.document.versionId, h.document])).values()];
   return (
     <div className="min-w-0">
@@ -18,7 +19,7 @@ function Reader({ row }: { row: LegislationRow }) {
           <Badge>{STATUS_LABEL[row.status] ?? row.status}</Badge>
           {row.verified > 0 ? <Badge tone="green">{fmt(row.verified)} مادة موثّقة</Badge> : <Badge>غير متحقق منه بشرياً</Badge>}
         </div>
-        <h2 className="font-serif text-2xl text-forest-900 mt-3 leading-snug">{row.official_title}</h2>
+        <h2 className="font-display font-semibold tracking-tight text-2xl text-forest-900 mt-3 leading-snug">{row.official_title}</h2>
         <dl className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
           <div><dt className="text-ink-500 text-xs">الرقم / السنة</dt><dd className="font-semibold">{row.number ?? '—'} / {row.year ?? '—'}</dd></div>
           <div><dt className="text-ink-500 text-xs">المواد</dt><dd className="font-semibold">{fmt(row.articles)}</dd></div>
@@ -40,7 +41,7 @@ function Reader({ row }: { row: LegislationRow }) {
           </details>
         )}
       </div>
-      <div className="mt-5"><SearchInput value={q} onChange={setQ} label="ابحث داخل التشريع" placeholder="ابحث داخل نص هذا التشريع…" /></div>
+      <div className="mt-5"><SearchInput value={q} onChange={setQ} label="ابحث داخل التشريع" placeholder="ابحث بكلمة أو اكتب رقم المادة (مثلاً 23)…" /></div>
       <div className="mt-5 grid gap-4">
         {arts.loading && <div className="card p-6"><Skeleton lines={6} /></div>}
         {!!arts.error && <ErrorState error={arts.error} onRetry={arts.retry} />}
@@ -57,27 +58,33 @@ export function ExplorerPage({ id }: { id?: number }) {
   const [q, setQ] = useState('');
   const [type, setType] = useState('all');
   const [method, setMethod] = useState('all');
+  const [year, setYear] = useState('all');
+  const years = useMemo(() => [...new Set((rows.data ?? []).map((r) => r.year).filter(Boolean))].sort((a, b) => b! - a!), [rows.data]);
   const types = useMemo(() => [...new Set((rows.data ?? []).map((r) => r.leg_type))], [rows.data]);
   const list = (rows.data ?? []).filter((r) =>
     (type === 'all' || r.leg_type === type) &&
     (method === 'all' || (r.methods ?? '').includes(method)) &&
+    (year === 'all' || String(r.year) === year) &&
     (!q || r.official_title.includes(q) || String(r.year ?? '').includes(q) || String(r.number ?? '') === q));
   const sel = rows.data?.find((r) => r.id === id);
 
   return (
     <Page wide>
-      <PageHead eyebrow="مستكشف التشريعات" title="كل نص، بمصدره ونسخته." icon="book">
+      <PageHead eyebrow="مكتبة التشريعات" title="كل نص، بمصدره ونسخته." icon="book">
         تصفّح التشريعات المستخرجة من المصادر الرسمية، وافتح أي تشريع لقراءة مواده مع رقم الصفحة وطريقة الاستخراج وحالة التحقق.
       </PageHead>
       <div className="mt-8 grid lg:grid-cols-[360px_1fr] gap-6 items-start">
         <div className="lg:sticky lg:top-20 space-y-3">
           <SearchInput value={q} onChange={setQ} label="بحث في العناوين" placeholder="ابحث بالعنوان أو السنة أو الرقم" />
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <select className="input !py-2 text-sm" value={type} onChange={(e) => setType(e.target.value)} aria-label="نوع التشريع">
               <option value="all">كل الأنواع</option>{types.map((t) => <option key={t} value={t}>{TYPE_LABEL[t] ?? t}</option>)}
             </select>
             <select className="input !py-2 text-sm" value={method} onChange={(e) => setMethod(e.target.value)} aria-label="طريقة الاستخراج">
               <option value="all">كل طرق الاستخراج</option>{Object.entries(METHOD_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+            <select className="input !py-2 text-sm" value={year} onChange={(e) => setYear(e.target.value)} aria-label="السنة">
+              <option value="all">كل السنوات</option>{years.map((y) => <option key={y} value={String(y)}>{y}</option>)}
             </select>
           </div>
           {rows.loading && <div className="card p-4"><Skeleton lines={8} /></div>}

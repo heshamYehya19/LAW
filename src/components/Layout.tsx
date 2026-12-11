@@ -5,13 +5,16 @@ import type { Route } from '../lib/route';
 const NAV = [
   { href: '#/', label: 'الرئيسية', match: 'home', icon: 'home' },
   { href: '#/assistant', label: 'المساعد القانوني', match: 'assistant', icon: 'chat' },
-  { href: '#/simulator', label: 'المحاكاة', match: 'simulator', icon: 'route' },
-  { href: '#/explorer', label: 'مستكشف التشريعات', match: 'explorer', icon: 'book' },
-  { href: '#/graph', label: 'الخريطة المعرفية', match: 'graph', icon: 'graph' },
-  { href: '#/compare', label: 'مقارنة النصوص', match: 'compare', icon: 'diff' },
+  { href: '#/explorer', label: 'مكتبة التشريعات', match: 'explorer', icon: 'book' },
+  { href: '#/simulator', label: 'المحاكي', match: 'simulator', icon: 'route' },
+  { href: '#/graph', label: 'الخريطة القانونية', match: 'graph', icon: 'graph' },
+  { href: '#/compare', label: 'مقارنة التشريعات', match: 'compare', icon: 'diff' },
   { href: '#/reports', label: 'التقارير', match: 'reports', icon: 'doc' },
   { href: '#/data', label: 'جودة البيانات', match: 'data', icon: 'chart' },
+  { href: '#/how', label: 'كيف تعمل؟', match: 'how', icon: 'route' },
   { href: '#/about', label: 'عن المنصة', match: 'about', icon: 'info' },
+  { href: '#/faq', label: 'الأسئلة الشائعة', match: 'faq', icon: 'info' },
+  { href: '#/disclaimer', label: 'إخلاء المسؤولية', match: 'disclaimer', icon: 'shield' },
 ];
 
 export function Logo() {
@@ -40,7 +43,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Logo />
           <nav className="hidden xl:flex items-center gap-0.5" aria-label="التنقل الرئيسي">
-            {NAV.slice(1).map((n) => (
+            {NAV.slice(1, 9).map((n) => (
               <a key={n.href} href={n.href} aria-current={route.name === n.match ? 'page' : undefined}
                 className={`px-2.5 py-2 rounded-lg text-[13.5px] font-medium transition whitespace-nowrap ${route.name === n.match ? 'text-forest-900 bg-cream-200' : 'text-ink-500 hover:text-forest-800 hover:bg-cream-100'}`}>
                 {n.label}
@@ -70,18 +73,18 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <div className="[&_*]:!text-cream-50 [&_span.block:last-child]:!text-gold-300"><Logo /></div>
-            <p className="mt-4 font-serif text-xl text-gold-300">افهم موقفك. اكتشف حقك. واعرف السند القانوني.</p>
+            <p className="mt-4 font-display text-lg text-gold-300">افهم موقفك. اكتشف حقك. واعرف السند القانوني.</p>
             <p className="mt-3 max-w-md text-sm leading-7 text-cream-200/80">
               محتوى تعليمي لفهم التشريعات الأردنية من نصوصها الرسمية. لا يُغني عن مراجعة محامٍ أو الجهة الرسمية المختصة، ولا يُعد رأياً قانونياً في حالتك.
             </p>
           </div>
           <div>
             <p className="text-xs font-bold tracking-widest text-gold-300">المنتج</p>
-            <ul className="mt-3 space-y-2 text-sm">{NAV.slice(1, 5).map((n) => <li key={n.href}><a className="hover:text-white" href={n.href}>{n.label}</a></li>)}</ul>
+            <ul className="mt-3 space-y-2 text-sm">{NAV.slice(1, 8).map((n) => <li key={n.href}><a className="hover:text-white" href={n.href}>{n.label}</a></li>)}</ul>
           </div>
           <div>
             <p className="text-xs font-bold tracking-widest text-gold-300">الشفافية</p>
-            <ul className="mt-3 space-y-2 text-sm">{NAV.slice(5).map((n) => <li key={n.href}><a className="hover:text-white" href={n.href}>{n.label}</a></li>)}<li><a className="hover:text-white" href="#/history">أسئلتي السابقة</a></li></ul>
+            <ul className="mt-3 space-y-2 text-sm">{NAV.slice(8).map((n) => <li key={n.href}><a className="hover:text-white" href={n.href}>{n.label}</a></li>)}<li><a className="hover:text-white" href="#/history">أسئلتي السابقة</a></li></ul>
           </div>
         </div>
         <div className="border-t border-white/10 text-center text-xs py-4 text-cream-200/60">© {new Date().getFullYear()} LAW SIMPLY · قانونك ببساطة</div>
