@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
-import { api, STATUS_LABEL, TYPE_LABEL, type LegislationRow } from '../lib/api';
+import { useMemo, useRef, useState } from 'react';
+import { api, v1, STATUS_LABEL, TYPE_LABEL, type LegislationRow } from '../lib/api';
 import { navigate } from '../lib/route';
 import { Icon } from '../components/Icon';
-import { Badge, ErrorState, Page, PageHead, SearchInput, Skeleton, fmt, useAsync } from '../components/ui';
+import { Badge, Tabs, ErrorState, Page, PageHead, SearchInput, Skeleton, fmt, useAsync } from '../components/ui';
 
 const COLORS = ['#17482e', '#b88d3b', '#4f8a64', '#946f2a', '#1f5a3a', '#cfa95a', '#33372f'];
 type Node = { id: string; x: number; y: number; r: number; label: string; color: string; row?: LegislationRow; type?: string };
@@ -33,16 +33,32 @@ function layout(rows: LegislationRow[]) {
 
 export function GraphPage() {
   const rows = useAsync(() => api.legislation(), []);
+  const amend = useAsync(() => v1.amendments(), []);
+  const [rel, setRel] = useState<'all' | 'type' | 'amend'>('all');
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const [zoom, setZoom] = useState(1);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<Node | null>(null);
   const g = useMemo(() => layout(rows.data ?? []), [rows.data]);
   const hit = (n: Node) => !!q && n.label.includes(q);
   const vb = 460 / zoom;
+  const byId = useMemo(() => new Map(g.nodes.map((n) => [n.id, n])), [g]);
+  const amendEdges = (amend.data?.items ?? []).flatMap((m) => {
+    const a = byId.get('l' + m.amending_legislation_id), b = m.target_legislation_id ? byId.get('l' + m.target_legislation_id) : undefined;
+    return a && b ? [[a, b] as [Node, Node]] : [];
+  });
+  const amendOf = (n: Node) => (amend.data?.items ?? []).filter((m) => n.row && (m.amending_legislation_id === n.row.id || m.target_legislation_id === n.row.id));
+  const onDown = (e: React.PointerEvent<SVGSVGElement>) => { if ((e.target as Element).closest('g[role=button]')) return; drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }; e.currentTarget.setPointerCapture(e.pointerId); };
+  const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const d = drag.current; if (!d) return;
+    const k = (vb * 2) / e.currentTarget.clientWidth;
+    setPan({ x: d.px - (e.clientX - d.x) * k, y: d.py - (e.clientY - d.y) * k });
+  };
 
   return (
     <Page wide>
-      <PageHead eyebrow="الخريطة المعرفية" title="كيف تترابط التشريعات." icon="graph">
+      <PageHead eyebrow="الخريطة القانونية" title="كيف تترابط التشريعات." icon="graph">
         كل نقطة تشريع حقيقي من قاعدة البيانات، مجمّع حسب نوعه، وحجمها يعكس عدد مواده. اضغط أي نقطة لرؤية تفاصيلها والانتقال إلى نصوصها.
       </PageHead>
       <div className="mt-8 grid lg:grid-cols-[1fr_320px] gap-6 items-start">
@@ -50,14 +66,16 @@ export function GraphPage() {
           <div className="absolute top-3 start-3 z-10 flex gap-1 no-print">
             <button className="btn-ghost !p-2" onClick={() => setZoom((z) => Math.min(4, z * 1.4))} aria-label="تكبير">+</button>
             <button className="btn-ghost !p-2" onClick={() => setZoom((z) => Math.max(0.6, z / 1.4))} aria-label="تصغير">−</button>
-            <button className="btn-ghost !p-2" onClick={() => setZoom(1)} aria-label="إعادة الضبط"><Icon name="refresh" className="w-4 h-4" /></button>
+            <button className="btn-ghost !p-2" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }} aria-label="إعادة الضبط"><Icon name="refresh" className="w-4 h-4" /></button>
           </div>
           {rows.loading && <Skeleton lines={10} className="p-6" />}
           {!!rows.error && <ErrorState error={rows.error} onRetry={rows.retry} />}
           {rows.data && (
-            <svg viewBox={`${-vb} ${-vb} ${vb * 2} ${vb * 2}`} className="w-full aspect-square max-h-[75vh] transition-all" role="img" aria-label="خريطة ترابط التشريعات"
+            <svg viewBox={`${-vb + pan.x} ${-vb + pan.y} ${vb * 2} ${vb * 2}`} className="w-full aspect-square max-h-[75vh] cursor-grab active:cursor-grabbing touch-none"
+              onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { drag.current = null; }} role="img" aria-label="خريطة ترابط التشريعات"
               onWheel={(e) => setZoom((z) => Math.max(0.6, Math.min(4, z * (e.deltaY < 0 ? 1.1 : 0.9))))}>
-              {g.edges.map(([a, b], i) => <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={sel && (sel === a || sel === b) ? '#b88d3b' : '#e3d5b6'} strokeWidth={sel && (sel === a || sel === b) ? 1.6 : 0.7} />)}
+              {rel !== 'type' && amendEdges.map(([a, b], i) => <line key={'m' + i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#14765a" strokeWidth={2} strokeDasharray="5 4" opacity={0.85} />)}
+              {rel !== 'amend' && g.edges.map(([a, b], i) => <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={sel && (sel === a || sel === b) ? '#b88d3b' : '#e3d5b6'} strokeWidth={sel && (sel === a || sel === b) ? 1.6 : 0.7} />)}
               {g.nodes.map((n) => (
                 <g key={n.id} tabIndex={0} role="button" aria-label={n.label} className="cursor-pointer focus:outline-none"
                   onClick={() => setSel(n)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(n); } }}>
@@ -71,6 +89,8 @@ export function GraphPage() {
           )}
         </div>
         <div className="space-y-4 lg:sticky lg:top-20">
+          <Tabs label="نوع العلاقات" value={rel} onChange={setRel} items={[{ id: 'all', label: 'كل العلاقات' }, { id: 'type', label: 'التصنيف' }, { id: 'amend', label: 'التعديلات' }]} />
+          <p className="text-xs text-ink-500 flex items-center gap-2"><span className="inline-block w-6 border-t-2 border-dashed border-forest-600" /> رابط تعديل مستخرج ({(amend.data?.total ?? 0).toLocaleString('ar-JO')}) · اسحب للتحريك</p>
           <SearchInput value={q} onChange={setQ} label="ابحث في الخريطة" placeholder="ابحث عن تشريع…" />
           {q && rows.data && <p className="text-xs text-ink-500">{fmt(g.nodes.filter((n) => n.row && hit(n)).length)} نتيجة مطابقة</p>}
           <div className="card p-5">
@@ -83,6 +103,19 @@ export function GraphPage() {
                   <li>الحالة: {STATUS_LABEL[sel.row.status] ?? sel.row.status}</li>
                   <li>المصدر: {sel.row.sources ?? '—'}</li>
                 </ul>
+                {amendOf(sel).length > 0 && (
+                  <div className="mt-3 text-sm">
+                    <p className="font-semibold text-forest-900">علاقات التعديل</p>
+                    <ul className="mt-1 space-y-1">{amendOf(sel).map((m) => (
+                      <li key={m.id}>
+                        {m.amending_legislation_id === sel.row!.id ? 'يعدّل: ' : 'معدَّل بـ: '}
+                        <a className="text-forest-700 underline" href={`#/explorer?id=${m.amending_legislation_id === sel.row!.id ? m.target_legislation_id : m.amending_legislation_id}`}>
+                          {m.amending_legislation_id === sel.row!.id ? m.target_title : rows.data?.find((r) => r.id === m.amending_legislation_id)?.official_title}
+                        </a>
+                      </li>))}
+                    </ul>
+                  </div>
+                )}
                 <button className="btn-primary mt-4 w-full" onClick={() => navigate(`/explorer?id=${sel.row!.id}`)}>اقرأ النصوص <Icon name="arrow" className="w-4 h-4" /></button>
               </>
             ) : (
@@ -93,7 +126,7 @@ export function GraphPage() {
             )}
           </div>
           <p className="text-xs text-ink-500 leading-6">
-            <Icon name="info" className="w-3.5 h-3.5 inline" /> روابط التعديل بين القوانين محفوظة في قاعدة البيانات لكن الخادم لا يعرضها بعد، لذلك لا نرسمها تخميناً.
+            <Icon name="info" className="w-3.5 h-3.5 inline" /> {amend.data?.notice ? 'روابط التعديل مستخرجة آلياً من العناوين وليست تقريراً قانونياً موثّقاً بأثرها.' : amend.error ? 'تعذّر تحميل روابط التعديل من الخادم.' : ''}
           </p>
         </div>
       </div>

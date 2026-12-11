@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { answerQuestion, evidenceCaveats, type Answer } from '../lib/match';
-import { api, ApiError, type Health } from '../lib/api';
+import { apiErrorCode, v1, type AssistantAnswer, type Readiness } from '../lib/api';
+import { detectTopic } from '../data/topics';
 import { pushHistory, loadHistory } from '../lib/storage';
 import { downloadReportPdf } from '../lib/pdf';
 import { useSpeechInput } from '../lib/speech';
@@ -10,84 +11,98 @@ import { AudioPlayer } from '../components/AudioPlayer';
 import { Icon } from '../components/Icon';
 import { Badge, ErrorState, Skeleton, useToast } from '../components/ui';
 
-type Explain = { state: 'ok'; text: string } | { state: 'unavailable'; detail: string } | { state: 'error' };
-type Turn = { id: string; q: string; answer?: Answer; error?: unknown; explain?: Explain };
+type Mode = { kind: 'ai'; ai: AssistantAnswer } | { kind: 'retrieval'; why: string };
+type Turn = { id: string; q: string; answer?: Answer; mode?: Mode; error?: unknown };
 
-function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+function Section({ n, title, tone = 'plain', children }: { n: number; title: string; tone?: 'plain' | 'ai' | 'law' | 'warn'; children: React.ReactNode }) {
+  const box = { plain: '', ai: 'rounded-2xl bg-forest-50 ring-1 ring-forest-200 p-4 sm:p-5', law: '', warn: 'rounded-2xl bg-gold-300/15 ring-1 ring-gold-300 p-4 sm:p-5' }[tone];
   return (
     <section className="border-t border-cream-200 pt-5 mt-5 first:border-0 first:pt-0 first:mt-0">
       <h3 className="flex items-center gap-2.5 font-semibold text-forest-900">
-        <span className="grid place-items-center w-6 h-6 rounded-full bg-forest-800 text-gold-300 text-xs tabular-nums">{n}</span>{title}
+        <span className="grid place-items-center w-6 h-6 rounded-full bg-forest-900 text-gold-300 text-xs tabular-nums">{n.toLocaleString('ar-JO')}</span>{title}
       </h3>
-      <div className="mt-3 text-[15px] leading-8 text-ink-700">{children}</div>
+      <div className={`mt-3 text-[15px] leading-8 text-ink-700 ${box}`}>{children}</div>
     </section>
   );
 }
 
-function Unavailable({ ex }: { ex?: Explain }) {
-  if (!ex) return <Skeleton lines={2} />;
-  if (ex.state === 'ok') return <p className="whitespace-pre-line">{ex.text}</p>;
-  return (
-    <p className="rounded-xl bg-cream-100 border border-cream-200 p-3 text-sm">
-      <Icon name="info" className="w-4 h-4 inline text-gold-600 me-1" />
-      {ex.state === 'unavailable'
-        ? 'الشرح المولَّد غير مفعّل: لا يوجد نموذج لغوي مهيأ على الخادم، لذلك لا نكتب شرحاً من عندنا. اقرأ النصوص الرسمية أدناه.'
-        : 'تعذّر طلب الشرح من الخادم.'}
-    </p>
-  );
-}
+const RETRIEVAL_LABEL: Record<string, string> = { keyword_fts5: 'بحث بالكلمات المفتاحية', keyword_vector_rrf: 'بحث بالكلمات + ترتيب دلالي' };
+const WHY: Record<string, string> = {
+  answer_unavailable: 'لم يتمكن الخادم من إنتاج شرح موثّق الاستشهادات (النموذج غير مهيأ أو فشل التحقق من الاستشهادات).',
+  rate_limited: 'تجاوزت عدد الطلبات المسموح به للشرح بالذكاء الاصطناعي. حاول بعد دقيقة.',
+  unauthorized: 'الخادم يتطلب رمز دخول للشرح بالذكاء الاصطناعي.',
+};
 
 function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
   const toast = useToast();
   const [pdf, setPdf] = useState(false);
   const a = t.answer!;
   const hits = a.hits;
-  const summary = hits.length
-    ? `وجدنا ${hits.length.toLocaleString('ar-JO')} ${hits.length > 2 ? 'مواد' : 'مادة'} قد تتصل بسؤالك، أبرزها ${hits[0].article.label} من ${legCitation(hits[0])}. هذه نصوص مسترجَعة بالكلمات المفتاحية، وليست حكماً في حالتك.`
-    : 'لم نجد في قاعدة البيانات نصاً يكفي للإجابة عن هذا السؤال بثقة. جرّب صياغة أخرى أو كلمات أدق.';
-  const plain = [summary, ...hits.map((h) => `${h.article.label} من ${legCitation(h)}: ${h.article.text.slice(0, 600)}`)].join('\n\n');
-  const followUps = [
-    ...hits.slice(0, 2).map((h) => `ما المواد الأخرى في ${h.legislation.title}؟`),
-    ...(a.terms.length ? [`${a.terms.slice(0, 3).join(' ')} الحقوق والإجراءات`] : []),
-  ].slice(0, 3);
-
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(plain); toast('نُسخت الإجابة'); } catch { toast('تعذّر النسخ'); }
-  };
-  const download = async () => {
-    setPdf(true);
-    try { await downloadReportPdf(a, null); toast('تم تنزيل ملف PDF'); } catch { toast('تعذّر إنشاء PDF'); } finally { setPdf(false); }
-  };
+  const ai = t.mode?.kind === 'ai' ? t.mode.ai : null;
+  const idx = (id: number) => hits.findIndex((h) => h.id === id);
+  const summary = ai?.insufficient_evidence || !hits.length
+    ? 'لا توجد في قاعدة البيانات نصوص كافية للإجابة عن هذا السؤال بثقة. لن نخمّن إجابة. جرّب صياغة أدق.'
+    : ai ? `الشرح أدناه مولَّد من ${hits.length.toLocaleString('ar-JO')} ${hits.length > 2 ? 'مواد' : 'مادة'} مسترجعة، وكل جملة مرتبطة بمصدرها.`
+    : `وجدنا ${hits.length.toLocaleString('ar-JO')} ${hits.length > 2 ? 'مواد' : 'مادة'} قد تتصل بسؤالك، أبرزها ${hits[0].article.label} من ${legCitation(hits[0])}. هذه نصوص مسترجعة وليست حكماً في حالتك.`;
+  const plain = [summary, ...(ai?.claims.map((c) => c.text) ?? []), ...hits.map((h) => `${h.article.label} من ${legCitation(h)}: ${h.article.text.slice(0, 600)}`)].join('\n\n');
+  const followUps = ai?.questions.length ? ai.questions.slice(0, 4) : hits.slice(0, 2).map((h) => `ما المواد الأخرى في ${h.legislation.title}؟`);
+  const copy = async () => { try { await navigator.clipboard.writeText(plain); toast('نُسخت الإجابة'); } catch { toast('تعذّر النسخ'); } };
+  const download = async () => { setPdf(true); try { await downloadReportPdf(a, null); toast('تم تنزيل ملف PDF'); } catch { toast('تعذّر إنشاء PDF'); } finally { setPdf(false); } };
+  const jump = (id: number) => document.getElementById(`src-${t.id}-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
     <div className="card p-5 sm:p-7 animate-rise">
+      <div className="flex flex-wrap gap-2 mb-4">
+        {ai ? <Badge tone="green"><Icon name="sparkle" className="w-3.5 h-3.5" /> شرح بالذكاء الاصطناعي مقيّد بالمصادر</Badge> : <Badge>نصوص مسترجعة فقط</Badge>}
+        {ai && <Badge>{RETRIEVAL_LABEL[ai.retrieval] ?? ai.retrieval}</Badge>}
+        {hits.some((h) => h.article.verification !== 'verified') && <Badge tone="gold">نصوص غير متحقق منها بشرياً</Badge>}
+      </div>
       <Section n={1} title="ملخص الإجابة"><p>{summary}</p></Section>
       <Section n={2} title="الوقائع كما وردت في سؤالك"><blockquote className="border-s-4 border-gold-300 ps-4 text-ink-900">{a.question}</blockquote></Section>
       {hits.length > 0 && <>
-        <Section n={3} title="النصوص القانونية">
-          <div className="grid gap-4">{hits.map((h, i) => <SourceCard key={h.id} hit={h} index={i} />)}</div>
+        <Section n={3} title="الشرح المبسّط" tone={ai ? 'ai' : 'plain'}>
+          {ai && ai.claims.length ? (
+            <ul className="space-y-3">
+              {ai.claims.map((c, i) => (
+                <li key={i}>{c.text}{' '}
+                  {c.citations.map((id) => idx(id) >= 0 && (
+                    <button key={id} onClick={() => jump(id)} className="align-super text-[11px] font-bold text-forest-700 hover:underline ms-0.5" aria-label={`افتح المصدر ${idx(id) + 1}`}>[{(idx(id) + 1).toLocaleString('ar-JO')}]</button>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm"><Icon name="info" className="w-4 h-4 inline text-gold-600 me-1" />{t.mode?.kind === 'retrieval' ? t.mode.why : 'لم يُنتج الخادم شرحاً لهذا السؤال.'} اقرأ النصوص الرسمية أدناه.</p>
+          )}
         </Section>
-        <Section n={4} title="الشرح المبسّط"><Unavailable ex={t.explain} /></Section>
-        <Section n={5} title="تطبيق النص على الحالة"><Unavailable ex={t.explain} /></Section>
+        <Section n={4} title="تطبيق النص على الحالة">
+          <p className="text-sm">لا نطبّق النص على حالتك تلقائياً: الحكم يتوقف على وقائع وتواريخ وأدلة لا نعرفها. جرّب <a className="text-forest-700 underline" href="#/simulator">المحاكي</a> لتتبّع موقفك خطوة بخطوة، أو راجع محامياً.</p>
+        </Section>
+        <Section n={5} title="النصوص القانونية الأصلية" tone="law">
+          <div className="grid gap-4">{hits.map((h, i) => <div key={h.id} id={`src-${t.id}-${h.id}`} className="scroll-mt-24"><SourceCard hit={h} index={i} /></div>)}</div>
+        </Section>
       </>}
-      <Section n={hits.length ? 6 : 3} title="حدود الإجابة">
-        <ul className="list-disc ps-5 space-y-1 text-sm">{evidenceCaveats(hits).map((c) => <li key={c}>{c}</li>)}</ul>
+      <Section n={hits.length ? 6 : 3} title="حدود الإجابة" tone="warn">
+        <ul className="list-disc ps-5 space-y-1 text-sm">
+          {ai && <li>التحقق من الاستشهادات يضمن أن كل جملة مرتبطة بمادة مسترجعة، لكنه لا يثبت أن المادة تؤدي إلى هذا الاستنتاج ولا أنها سارية حالياً.</li>}
+          {evidenceCaveats(hits).map((c) => <li key={c}>{c}</li>)}
+        </ul>
       </Section>
       {hits.length > 0 && <Section n={7} title="المصادر">
-        <ol className="list-decimal ps-5 space-y-1 text-sm">
-          {hits.map((h) => <li key={h.id}>{legCitation(h)} — {h.article.label} · {h.document.sourceName}
-            {' '}<a className="text-forest-700 underline" href={h.document.url} target="_blank" rel="noreferrer">الرابط الرسمي</a></li>)}
+        <ol className="list-decimal ps-5 space-y-1.5 text-sm">
+          {hits.map((h) => <li key={h.id}>{legCitation(h)} — {h.article.label} · {h.document.sourceName}{' · '}
+            <a className="text-forest-700 underline" href={`#/explorer?id=${h.legislation.id}`}>افتح السجل</a>{' · '}
+            <a className="text-forest-700 underline" href={h.document.url} target="_blank" rel="noreferrer">الرابط الرسمي</a></li>)}
         </ol>
       </Section>}
-
       <div className="mt-6 pt-5 border-t border-cream-200 flex flex-wrap gap-2 no-print">
         <button className="btn-ghost" onClick={copy}><Icon name="copy" className="w-4 h-4" /> نسخ</button>
-        <button className="btn-ghost" onClick={download} disabled={pdf || !hits.length}><Icon name="download" className="w-4 h-4" /> {pdf ? 'جارٍ الإنشاء…' : 'تنزيل PDF'}</button>
+        <button className="btn-ghost" onClick={download} disabled={pdf || !hits.length}><Icon name="download" className="w-4 h-4" /> {pdf ? 'جارٍ الإنشاء…' : 'تنزيل التقرير PDF'}</button>
       </div>
       {hits.length > 0 && <div className="mt-4"><AudioPlayer text={plain} /></div>}
       {followUps.length > 0 && (
         <div className="mt-5">
-          <p className="text-xs font-semibold text-ink-500">أسئلة متابعة مقترحة</p>
+          <p className="text-xs font-semibold text-ink-500">{ai?.questions.length ? 'أسئلة يقترحها المساعد لاستكمال المعلومات' : 'أسئلة متابعة مقترحة'}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {followUps.map((f) => <button key={f} className="chip bg-cream-100 text-forest-800 hover:bg-cream-200 ring-1 ring-cream-300" onClick={() => onAsk(f)}>{f}</button>)}
           </div>
@@ -101,12 +116,12 @@ export function AssistantPage({ initial }: { initial?: string }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
-  const [health, setHealth] = useState<Health | null>(null);
+  const [health, setHealth] = useState<Readiness | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const speech = useSpeechInput((t) => setQ(t));
   const history = loadHistory().slice(0, 6);
 
-  useEffect(() => { api.health().then(setHealth).catch(() => setHealth(null)); }, []);
+  useEffect(() => { v1.readiness().then(setHealth).catch(() => setHealth(null)); }, []);
   useEffect(() => { if (initial) ask(initial); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [initial]);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [turns.length]);
 
@@ -119,13 +134,17 @@ export function AssistantPage({ initial }: { initial?: string }) {
     setTurns((ts) => [...ts, { id, q: question }]);
     setQ(''); setBusy(true);
     try {
-      const answer = await answerQuestion(question);
-      patch(id, { answer });
-      pushHistory(answer);
-      if (answer.hits.length) {
-        api.explain(question, answer.hits.map((h) => h.id))
-          .then((r) => patch(id, { explain: { state: 'ok', text: r.text } }))
-          .catch((e) => patch(id, { explain: e instanceof ApiError && e.status === 501 ? { state: 'unavailable', detail: String((e.body as { detail?: string })?.detail ?? '') } : { state: 'error' } }));
+      try {
+        const ai = await v1.assistant(question);
+        const answer: Answer = { id, question, topic: detectTopic(question), hits: ai.sources, terms: [], reason: ai.insufficient_evidence ? 'insufficient_evidence' : null, createdAt: new Date().toISOString(), mode: ai.retrieval };
+        patch(id, { answer, mode: { kind: 'ai', ai } });
+        pushHistory(answer);
+      } catch (e) {
+        // AI path unavailable: fall back to plain retrieval and say why.
+        const code = apiErrorCode(e);
+        const answer = await answerQuestion(question);
+        patch(id, { answer, mode: { kind: 'retrieval', why: WHY[code ?? ''] ?? 'خدمة الشرح بالذكاء الاصطناعي غير متاحة الآن.' } });
+        pushHistory(answer);
       }
     } catch (error) { patch(id, { error }); } finally { setBusy(false); }
   }
@@ -138,8 +157,8 @@ export function AssistantPage({ initial }: { initial?: string }) {
             <p className="font-semibold text-forest-900">حالة المساعد</p>
             <ul className="mt-2 space-y-1.5 text-ink-500">
               <li className="flex justify-between">الخادم {health ? <Badge tone="green">متصل</Badge> : <Badge tone="red">غير متصل</Badge>}</li>
-              <li className="flex justify-between">البحث <span dir="ltr" className="text-xs">{health?.searchMode ?? '—'}</span></li>
-              <li className="flex justify-between">الشرح بالذكاء الاصطناعي {health?.ai ? <Badge tone="green">مفعّل</Badge> : <Badge>غير مهيأ</Badge>}</li>
+              <li className="flex justify-between">قاعدة البيانات {health?.database === 'ready' ? <Badge tone="green">جاهزة</Badge> : <Badge>—</Badge>}</li>
+              <li className="flex justify-between">الشرح بالذكاء الاصطناعي {health?.openai_configured ? <Badge tone="green">مهيأ</Badge> : <Badge>غير مهيأ</Badge>}</li>
             </ul>
           </div>
           {history.length > 0 && (
@@ -154,7 +173,7 @@ export function AssistantPage({ initial }: { initial?: string }) {
       <div className="min-w-0">
         <header className="mb-6">
           <p className="eyebrow">المساعد القانوني</p>
-          <h1 className="font-serif text-3xl sm:text-4xl text-forest-900 mt-1">اسأل، ونعرض لك النص والمصدر.</h1>
+          <h1 className="font-display font-semibold tracking-tight text-3xl sm:text-4xl text-forest-900 mt-1">اسأل، ونعرض لك النص والمصدر.</h1>
         </header>
 
         <div className="space-y-6" aria-live="polite">

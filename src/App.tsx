@@ -11,6 +11,9 @@ const ExplorerPage = lazy(() => import('./pages/Explorer').then((m) => ({ defaul
 const GraphPage = lazy(() => import('./pages/Graph').then((m) => ({ default: m.GraphPage })));
 const ComparePage = lazy(() => import('./pages/Compare').then((m) => ({ default: m.ComparePage })));
 const ReportsPage = lazy(() => import('./pages/Reports').then((m) => ({ default: m.ReportsPage })));
+const HowPage = lazy(() => import('./pages/Info').then((m) => ({ default: m.HowPage })));
+const FaqPage = lazy(() => import('./pages/Info').then((m) => ({ default: m.FaqPage })));
+const DisclaimerPage = lazy(() => import('./pages/Info').then((m) => ({ default: m.DisclaimerPage })));
 const AboutPage = lazy(() => import('./pages/OtherPages').then((m) => ({ default: m.AboutPage })));
 const DataPage = lazy(() => import('./pages/OtherPages').then((m) => ({ default: m.DataPage })));
 const HistoryPage = lazy(() => import('./pages/OtherPages').then((m) => ({ default: m.HistoryPage })));
@@ -31,6 +34,9 @@ export default function App() {
           {route.name === 'reports' && <ReportsPage />}
           {route.name === 'history' && <HistoryPage />}
           {route.name === 'about' && <AboutPage />}
+          {route.name === 'how' && <HowPage />}
+          {route.name === 'faq' && <FaqPage />}
+          {route.name === 'disclaimer' && <DisclaimerPage />}
           {route.name === 'data' && <DataPage />}
         </Suspense>
       </Layout>
