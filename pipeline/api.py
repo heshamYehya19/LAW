@@ -18,6 +18,7 @@ import json
 import hmac
 import os
 import re
+import sqlite3
 import sys
 import threading
 import time
@@ -148,7 +149,8 @@ class Handler(BaseHTTPRequestHandler):
             m = re.fullmatch(r'/api/original/(\d+)', u.path)
             if m:
                 r = con.execute('SELECT path FROM document_versions WHERE id=?', (int(m.group(1)),)).fetchone()
-                f = (db.ROOT / r['path']) if r else None
+                # Stored paths are relative to the project root that holds data/ (ROOT unless LAWSIMPLY_DB is set).
+                f = (db.DB_PATH.parent.parent / r['path']) if r else None
                 if not f or not f.exists():
                     return self._json(404, {'error': 'not_found'})
                 data = f.read_bytes()
@@ -238,7 +240,34 @@ class Handler(BaseHTTPRequestHandler):
         return hmac.compare_digest(self.headers.get('Authorization', ''), 'Bearer ' + token)
 
 
+REQUIRED_TABLES = ('legislation', 'articles', 'articles_fts', 'document_versions')
+
+
+def check_database(path=None):
+    """Startup diagnostic: read-only open, quick integrity check and schema presence. Raises on failure."""
+    path = path or db.DB_PATH
+    print(f'[api] database: {path} (exists: {path.is_file()})', flush=True)
+    con = db.connect_ro(path)
+    try:
+        result = con.execute('PRAGMA quick_check').fetchone()[0]
+        if result != 'ok':
+            raise RuntimeError(f'quick_check failed: {result}')
+        tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        missing = [t for t in REQUIRED_TABLES if t not in tables]
+        if missing:
+            raise RuntimeError('not a LAW SIMPLY database (missing tables: ' + ', '.join(missing) + ')')
+        live = con.execute('SELECT COUNT(*) FROM articles WHERE superseded_at IS NULL').fetchone()[0]
+        print(f'[api] database ok: {live} live articles', flush=True)
+        return live
+    finally:
+        con.close()
+
+
 def main():
+    # Windows consoles/pipes default to a legacy code page; the project path contains Arabic.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='replace')
     load_config()
     ap = argparse.ArgumentParser()
     ap.add_argument('--port', type=int, default=8787)
@@ -247,7 +276,14 @@ def main():
     if a.host not in ('127.0.0.1', '::1', 'localhost'):
         ap.error('The built-in server is local-only; use an authenticated production gateway')
     # API startup must not create or migrate a corpus.
-    db.connect_ro().close()
+    try:
+        check_database()
+    except db.DatabaseMissing as e:
+        print(f'[api] ERROR: {e}', file=sys.stderr, flush=True)
+        sys.exit(2)
+    except (sqlite3.Error, RuntimeError) as e:
+        print(f'[api] ERROR: database {db.DB_PATH} is not usable: {e}', file=sys.stderr, flush=True)
+        sys.exit(3)
     print(f'LawSimply API on http://{a.host}:{a.port}', flush=True)
     ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
 

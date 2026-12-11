@@ -2,13 +2,28 @@
 without a superseded_at timestamp or a verification_log entry."""
 from __future__ import annotations
 
+import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data'
-DB_PATH = DATA / 'lawsimply.db'
+# Absolute, independent of the working directory. LAWSIMPLY_DB may point at another copy of the corpus.
+DB_PATH = Path(os.environ['LAWSIMPLY_DB']).expanduser().resolve() if os.environ.get('LAWSIMPLY_DB') else DATA / 'lawsimply.db'
+
+
+class DatabaseMissing(FileNotFoundError):
+    """The legislation database file does not exist; the API never creates an empty one."""
+
+
+def missing_db_message(path: Path | str) -> str:
+    return (f'Legislation database not found: {Path(path)}\n'
+            'The database is not stored in git (.gitignore excludes data/*.db*). Either:\n'
+            '  - copy a verified lawsimply.db (and data/raw/ for original PDFs) into the data/ folder, or\n'
+            '  - set LAWSIMPLY_DB to the absolute path of an existing lawsimply.db, or\n'
+            '  - rebuild it from the official sources with `npm run ingest` (network + OCR required).\n'
+            'See README.md, section "Database setup".')
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
@@ -123,8 +138,12 @@ def connect(path: Path | str = DB_PATH) -> sqlite3.Connection:
 
 
 def connect_ro(path: Path | str = DB_PATH) -> sqlite3.Connection:
-    """Read-only connection for the API: never writes, never creates journal files."""
-    con = sqlite3.connect(f'file:{Path(path).as_posix()}?mode=ro', uri=True, timeout=30, check_same_thread=False)
+    """Read-only connection for the API: never writes, never creates the file or journal files."""
+    p = Path(path).expanduser().resolve()
+    if not p.is_file():
+        raise DatabaseMissing(missing_db_message(p))
+    # as_uri() percent-encodes spaces, Arabic and URI-special characters (#, ?, %) in Windows paths.
+    con = sqlite3.connect(p.as_uri() + '?mode=ro', uri=True, timeout=30, check_same_thread=False)
     con.row_factory = sqlite3.Row
     return con
 

@@ -1,7 +1,10 @@
 // Runs a Python module consistently on Windows and Unix-like systems.
 // Set PYTHON to an absolute interpreter path when a virtual environment is used.
 import { spawn } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
 export function pythonInvocation(args) {
   const configured = process.env.PYTHON;
@@ -13,7 +16,8 @@ export function pythonInvocation(args) {
 
 export function runPython(args, options = {}) {
   const invocation = pythonInvocation(args);
-  const child = spawn(invocation.command, invocation.args, { stdio: 'inherit', ...options });
+  // `-m pipeline...` needs the project root as working directory.
+  const child = spawn(invocation.command, invocation.args, { cwd: root, stdio: 'inherit', ...options });
   child.once('error', (error) => {
     if (error.code === 'ENOENT') {
       console.error('Python 3 was not found. Install Python 3.10+ or set PYTHON to its executable path.');
