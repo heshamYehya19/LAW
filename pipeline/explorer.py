@@ -1,6 +1,7 @@
 """Read-only, paginated access to existing legislation and amendment records."""
 from .search import article_payload
 from difflib import SequenceMatcher
+from .arabic import normalize
 
 
 def page_args(params):
@@ -14,9 +15,24 @@ def page_args(params):
     return page, size
 
 
-def legislation_page(con, page, size):
-    total = con.execute('SELECT count(*) FROM legislation').fetchone()[0]
-    rows = con.execute('SELECT id, official_title, leg_type, number, year, issuing_authority, publication_date, status, consolidation FROM legislation ORDER BY id LIMIT ? OFFSET ?', (size, (page-1)*size)).fetchall()
+def legislation_page(con, page, size, query='', category='', number=None, year=None):
+    where, args = [], []
+    if query:
+        where.append("title_normalized LIKE ? ESCAPE '\\'")
+        value = normalize(query).replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+        args.append('%' + value + '%')
+    if category:
+        where.append('leg_type=?')
+        args.append(category)
+    if number is not None:
+        where.append('number=?')
+        args.append(number)
+    if year is not None:
+        where.append('year=?')
+        args.append(year)
+    clause = ' WHERE ' + ' AND '.join(where) if where else ''
+    total = con.execute('SELECT count(*) FROM legislation' + clause, args).fetchone()[0]
+    rows = con.execute('SELECT id, official_title, leg_type, number, year, issuing_authority, publication_date, status, consolidation FROM legislation' + clause + ' ORDER BY id LIMIT ? OFFSET ?', (*args, size, (page-1)*size)).fetchall()
     return {'items': [dict(r) for r in rows], 'page': page, 'page_size': size, 'total': total}
 
 
@@ -32,6 +48,30 @@ def amendment_page(con, page, size):
     rows = con.execute('SELECT id, amending_legislation_id, target_title, target_legislation_id, match_method FROM amendments ORDER BY id LIMIT ? OFFSET ?', (size, (page-1)*size)).fetchall()
     return {'items': [dict(r) for r in rows], 'page': page, 'page_size': size, 'total': total,
             'notice': 'Links are extracted records, not verified statements of legal effect.'}
+
+
+def article_versions(con, article_id):
+    item = article_payload(con, article_id)
+    if not item:
+        raise LookupError('Article not found')
+    number = item['article']['number']
+    if number is None or item['article']['kind'] != 'article':
+        return {'items': [item], 'notice': 'Article identity is uncertain; other versions cannot be inferred.'}
+    rows = con.execute("SELECT id FROM articles WHERE legislation_id=? AND kind='article' AND article_number=? ORDER BY document_version_id, seq, id", (item['legislation']['id'], number)).fetchall()
+    return {'items': [article_payload(con, row[0]) for row in rows],
+            'notice': 'Matching numbers are candidate versions; legal effect is not established.'}
+
+
+def knowledge_graph(con, page, size):
+    """Return stored amendment edges, including unmatched edges and their source provenance."""
+    data = amendment_page(con, page, size)
+    for item in data['items']:
+        item['evidence'] = [dict(r) for r in con.execute(
+            'SELECT dv.id AS version_id, dv.sha256, d.url, s.name AS source_name FROM legislation_versions lv '
+            'JOIN document_versions dv ON dv.id=lv.document_version_id JOIN documents d ON d.id=dv.document_id '
+            'JOIN sources s ON s.id=d.source_id WHERE lv.legislation_id=? ORDER BY dv.id',
+            (item['amending_legislation_id'],)).fetchall()]
+    return data
 
 
 def compare_articles(con, before_id, after_id):

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -129,7 +130,12 @@ def now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
-def connect(path: Path | str = DB_PATH) -> sqlite3.Connection:
+def configured_path() -> Path:
+    return Path(os.environ['LAW_DB_PATH']).expanduser().resolve() if os.getenv('LAW_DB_PATH') else DB_PATH
+
+
+def connect(path: Path | str | None = None) -> sqlite3.Connection:
+    path = path if path is not None else configured_path()
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(str(path), timeout=30)
     con.row_factory = sqlite3.Row
@@ -137,6 +143,7 @@ def connect(path: Path | str = DB_PATH) -> sqlite3.Connection:
     return con
 
 
+<<<<<<< HEAD
 def connect_ro(path: Path | str = DB_PATH) -> sqlite3.Connection:
     """Read-only connection for the API: never writes, never creates the file or journal files."""
     p = Path(path).expanduser().resolve()
@@ -144,6 +151,12 @@ def connect_ro(path: Path | str = DB_PATH) -> sqlite3.Connection:
         raise DatabaseMissing(missing_db_message(p))
     # as_uri() percent-encodes spaces, Arabic and URI-special characters (#, ?, %) in Windows paths.
     con = sqlite3.connect(p.as_uri() + '?mode=ro', uri=True, timeout=30, check_same_thread=False)
+=======
+def connect_ro(path: Path | str | None = None) -> sqlite3.Connection:
+    """Read-only connection for the API: never writes, never creates journal files."""
+    path = path if path is not None else configured_path()
+    con = sqlite3.connect(Path(path).resolve().as_uri() + '?mode=ro', uri=True, timeout=30, check_same_thread=False)
+>>>>>>> 9f840976c3344e0602a9744256efb636f05f6f9d
     con.row_factory = sqlite3.Row
     return con
 

@@ -6,6 +6,44 @@ info:
 servers:
   - url: http://127.0.0.1:8787
 paths:
+  /api/v1/graph:
+    get:
+      summary: Paginate stored amendment relationships and source documents
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: page_size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200': {description: Stored amendment links with source provenance, including unresolved targets}
+        '400': {description: Invalid pagination}
+  /api/v1/article/{id}/versions:
+    get:
+      summary: Find candidate versions of a numbered article
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        '200': {description: Article payloads; matching numbers do not establish legal effect}
+        '404': {description: Article not found}
+  /api/v1/simulate:
+    post:
+      summary: Explain a scenario using supplied facts and retrieved sources
+      description: The result is educational and does not predict court outcomes. Facts are sent to the selected provider when evidence is found.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: {type: string, minLength: 4, maxLength: 500}
+                facts: {type: array, maxItems: 3, items: {type: string, minLength: 1, maxLength: 300}}
+                context: {type: array, maxItems: 3, items: {type: string, minLength: 1, maxLength: 500}}
+      responses:
+        '200': {description: Assistant response plus simulation_notice}
+        '400': {description: Invalid question or facts; facts and context together must contain at most three items}
+        '401': {description: Authentication required}
+        '429': {description: Rate limit exceeded}
+        '503': {description: Answer unavailable}
   /api/v1/compare:
     get:
       summary: Compare two versions of the same numbered article
@@ -23,6 +61,10 @@ paths:
       parameters:
         - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
         - {name: page_size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+        - {name: q, in: query, schema: {type: string, maxLength: 200}}
+        - {name: type, in: query, schema: {type: string, enum: [constitution, law, amending_law, regulation, amending_regulation, instructions, other]}}
+        - {name: number, in: query, schema: {type: integer, minimum: 1, maximum: 99999}}
+        - {name: year, in: query, schema: {type: integer, minimum: 1800, maximum: 2200}}
       responses:
         '200': {description: Paginated items, page, page_size and total}
         '400': {description: Invalid pagination}
@@ -61,6 +103,7 @@ paths:
               required: [question]
               properties:
                 question: {type: string, minLength: 4, maxLength: 500}
+                context: {type: array, maxItems: 3, items: {type: string, minLength: 1, maxLength: 500}, description: Previous user messages; treated as untrusted input and sent to the provider.}
       responses:
         '200':
           description: Complete validated answer event followed by done
@@ -93,7 +136,7 @@ paths:
   /api/v1/assistant:
     post:
       summary: Search the corpus and generate a cited answer
-      description: Uses keyword retrieval, optionally reranked with embeddings. Questions and retrieved extracts are sent to OpenAI when evidence exists. Ten requests per minute per client IP per process.
+      description: Uses keyword retrieval, optionally fused with semantic candidates. The question and retrieved extracts are sent to the selected answer provider when evidence exists. If semantic search is enabled, the question is also sent to OpenAI embeddings even when lexical search returns nothing. Ten requests per minute per client IP per process.
       requestBody:
         required: true
         content:
@@ -103,6 +146,7 @@ paths:
               required: [question]
               properties:
                 question: {type: string, minLength: 4, maxLength: 500}
+                context: {type: array, maxItems: 3, items: {type: string, minLength: 1, maxLength: 500}, description: Previous user messages; treated as untrusted input and sent to the provider.}
             example: {question: "ما أحكام إنهاء عقد العمل؟"}
       responses:
         '200':
@@ -128,6 +172,7 @@ paths:
                   retrieval_fallback: {type: [string, 'null'], description: Reason semantic reranking was unavailable, when enabled.}
                   usage: {type: [object, 'null'], description: Provider token usage when available; estimated_cost is null when not calculated.}
                   model_fallback: {type: boolean, description: True if the explicitly configured fallback model was used.}
+                  provider: {type: [string, 'null'], description: Provider used to generate the answer; null when no model was called.}
               example: {claims: [], questions: [], insufficient_evidence: true, sources: [], retrieval: keyword_fts5}
         '400': {description: Invalid JSON or question}
         '401': {description: Invalid bearer token}
