@@ -18,9 +18,10 @@ export default {
       },
       keyframes: {
         rise: { '0%': { opacity: 0, transform: 'translateY(10px)' }, '100%': { opacity: 1, transform: 'none' } },
+        shimmer: { '0%': { backgroundPosition: '100% 0' }, '100%': { backgroundPosition: '-100% 0' } },
         floaty: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-4px)' } },
       },
-      animation: { rise: 'rise .5s ease-out both', floaty: 'floaty 3.5s ease-in-out infinite' },
+      animation: { shimmer: 'shimmer 1.4s linear infinite', rise: 'rise .5s ease-out both', floaty: 'floaty 3.5s ease-in-out infinite' },
     },
   },
   plugins: [],

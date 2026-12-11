@@ -39,19 +39,37 @@ export interface LegislationRow {
   consolidation: string; publication_date: string | null; articles: number; verified: number; methods: string | null; sources: string | null;
 }
 
-async function get<T>(path: string): Promise<T> {
-  const r = await fetch(path, { headers: { Accept: 'application/json' } });
-  if (!r.ok) throw new Error(`API ${r.status}`);
-  const ct = r.headers.get('content-type') ?? '';
-  if (!ct.includes('json')) throw new Error('API unavailable');
-  return r.json() as Promise<T>;
+export interface Health { ok: boolean; searchMode: string; semanticSearch: boolean; ai: boolean }
+export interface ExplainUnavailable { error: string; detail?: string }
+
+/** Typed error: `offline` = browser offline, `unavailable` = API not running/not JSON, `http` = API answered with an error. */
+export class ApiError extends Error {
+  kind: 'offline' | 'unavailable' | 'http'; status: number; body: unknown;
+  constructor(kind: ApiError['kind'], status = 0, body: unknown = null) { super(`API ${kind} ${status}`); this.kind = kind; this.status = status; this.body = body; }
 }
+
+async function req<T>(path: string, init?: RequestInit, retries = 1): Promise<T> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) throw new ApiError('offline');
+  let r: Response;
+  try { r = await fetch(path, { headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, ...init }); }
+  catch { if (retries > 0) return req<T>(path, init, retries - 1); throw new ApiError('unavailable'); }
+  const ct = r.headers.get('content-type') ?? '';
+  if (!ct.includes('json')) throw new ApiError('unavailable', r.status);
+  const body = await r.json();
+  if (!r.ok) throw new ApiError('http', r.status, body);
+  return body as T;
+}
+const get = <T,>(path: string) => req<T>(path);
 
 export const api = {
   search: (q: string, limit = 4) => get<SearchResult>(`/api/search?${new URLSearchParams({ q, limit: String(limit) })}`),
   stats: () => get<Stats>('/api/stats'),
   legislation: () => get<LegislationRow[]>('/api/legislation'),
   legislationArticles: (id: number) => get<Hit[]>(`/api/legislation/${id}`),
+  article: (id: number) => get<Hit>(`/api/article/${id}`),
+  health: () => get<Health>('/api/health'),
+  /** Backend currently answers 501 `ai_not_configured`; callers must show that truthfully. */
+  explain: (question: string, articleIds: number[]) => req<{ text: string }>('/api/explain', { method: 'POST', body: JSON.stringify({ question, articleIds }) }, 0),
 };
 
 export const originalUrl = (versionId: number) => `/api/original/${versionId}`;

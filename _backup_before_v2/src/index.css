@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-cream-50 text-ink-900 font-sans antialiased;
+    background-image: radial-gradient(circle at 85% -10%, rgba(207,169,90,.10), transparent 40%);
+  }
+  ::selection { background: #e2c78b; color: #0b2618; }
+  :focus-visible { outline: 2px solid #b88d3b; outline-offset: 2px; border-radius: 6px; }
+}
+
+@layer components {
+  .card { @apply bg-white rounded-2xl border border-cream-200 shadow-card; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-forest-800 text-cream-50 hover:bg-forest-700; }
+  .btn-ghost { @apply btn bg-white text-forest-800 border border-cream-200 hover:border-gold-400 hover:bg-cream-100; }
+  .btn-gold { @apply btn bg-gold-400 text-forest-900 hover:bg-gold-300; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold; }
+  .eyebrow { @apply text-[11px] font-bold tracking-[.18em] uppercase text-gold-600; }
+  .legal-text { @apply font-serif text-[19px] leading-[2.1] text-ink-900; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}

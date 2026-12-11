@@ -4,6 +4,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
+  html, body { overflow-x: hidden; }
   body {
     @apply bg-cream-50 text-ink-900 font-sans antialiased;
     background-image: radial-gradient(circle at 85% -10%, rgba(207,169,90,.10), transparent 40%);
@@ -20,7 +21,14 @@
   .btn-gold { @apply btn bg-gold-400 text-forest-900 hover:bg-gold-300; }
   .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold; }
   .eyebrow { @apply text-[11px] font-bold tracking-[.18em] uppercase text-gold-600; }
+  .input { @apply w-full rounded-xl border border-cream-300 bg-white px-4 py-2.5 text-[15px] placeholder:text-ink-500/60 focus:border-gold-400 focus:ring-2 focus:ring-gold-300/40 focus:outline-none transition; }
+  .skeleton { @apply rounded-md bg-gradient-to-l from-cream-100 via-cream-200 to-cream-100 bg-[length:200%_100%] animate-shimmer; }
+  .card-hover { @apply transition hover:-translate-y-0.5 hover:shadow-lg hover:border-gold-300; }
   .legal-text { @apply font-serif text-[19px] leading-[2.1] text-ink-900; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
 @media print {
