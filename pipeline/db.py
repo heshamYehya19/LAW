@@ -3,6 +3,7 @@ without a superseded_at timestamp or a verification_log entry."""
 from __future__ import annotations
 
 import sqlite3
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -114,7 +115,12 @@ def now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
-def connect(path: Path | str = DB_PATH) -> sqlite3.Connection:
+def configured_path() -> Path:
+    return Path(os.environ['LAW_DB_PATH']).expanduser().resolve() if os.getenv('LAW_DB_PATH') else DB_PATH
+
+
+def connect(path: Path | str | None = None) -> sqlite3.Connection:
+    path = path if path is not None else configured_path()
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(str(path), timeout=30)
     con.row_factory = sqlite3.Row
@@ -122,9 +128,10 @@ def connect(path: Path | str = DB_PATH) -> sqlite3.Connection:
     return con
 
 
-def connect_ro(path: Path | str = DB_PATH) -> sqlite3.Connection:
+def connect_ro(path: Path | str | None = None) -> sqlite3.Connection:
     """Read-only connection for the API: never writes, never creates journal files."""
-    con = sqlite3.connect(f'file:{Path(path).as_posix()}?mode=ro', uri=True, timeout=30, check_same_thread=False)
+    path = path if path is not None else configured_path()
+    con = sqlite3.connect(Path(path).resolve().as_uri() + '?mode=ro', uri=True, timeout=30, check_same_thread=False)
     con.row_factory = sqlite3.Row
     return con
 

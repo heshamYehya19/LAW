@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import db
 
-DEFAULT_INDEX = db.DATA / 'lawsimply-embeddings.db'
+DEFAULT_INDEX = Path(os.getenv('LAW_EMBEDDING_DB_PATH', str(db.DATA / 'lawsimply-embeddings.db'))).expanduser()
 DEFAULT_MODEL = 'text-embedding-3-large'
 
 
@@ -21,6 +21,8 @@ def content_hash(text):
 
 
 def open_index(path=DEFAULT_INDEX):
+    if str(path) != ':memory:':
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(str(path), timeout=30)
     con.execute('CREATE TABLE IF NOT EXISTS embeddings (article_id INTEGER NOT NULL, document_version_id INTEGER NOT NULL, model TEXT NOT NULL, text_hash TEXT NOT NULL, vector TEXT NOT NULL, PRIMARY KEY(article_id, model))')
     return con

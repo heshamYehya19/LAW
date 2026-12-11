@@ -41,7 +41,7 @@ def article_payload(con, aid: int) -> dict:
         'document': {
             'versionId': r['document_version_id'], 'url': r['doc_url'], 'listTitle': r['list_title'], 'listPageUrl': r['list_page_url'], 'sourceName': r['source_name'],
             'sourceKey': r['source_key'], 'versionNo': r['version_no'], 'sha256': r['sha256'], 'retrievedAt': r['retrieved_at'],
-            'isCurrent': bool(r['is_current']), 'localPath': r['path'],
+            'isCurrent': bool(r['is_current']),
         },
     }
 
