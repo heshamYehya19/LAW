@@ -28,6 +28,7 @@ from urllib.parse import parse_qs, urlparse
 from . import db
 from .search import article_payload, legislation_articles, list_legislation, search, stats
 from .intelligence import answer_question, InvalidCitations, ProviderUnavailable
+from .explorer import page_args, legislation_page, articles_page, amendment_page, compare_articles
 
 _rate_lock = threading.Lock()
 _requests = {}
@@ -120,6 +121,32 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(503, {'error': {'code': 'data_unavailable', 'message': 'The data service is unavailable.'}})
             return self._json(503, {'error': 'data_unavailable'})
         try:
+            if u.path == '/api/v1/compare':
+                try:
+                    before, after = int(qs['before'][0]), int(qs['after'][0])
+                    if before < 1 or after < 1:
+                        raise ValueError()
+                    return self._json(200, compare_articles(con, before, after))
+                except LookupError:
+                    return self._json(404, {'error': {'code': 'not_found', 'message': 'Article not found.'}})
+                except (ValueError, KeyError, IndexError):
+                    return self._json(400, {'error': {'code': 'invalid_comparison', 'message': 'Provide two matching numbered articles.'}})
+            if u.path in ('/api/v1/legislation', '/api/v1/amendments') or re.fullmatch(r'/api/v1/legislation/\d+/articles', u.path):
+                try:
+                    page, size = page_args(qs)
+                    if u.path == '/api/v1/legislation':
+                        return self._json(200, legislation_page(con, page, size))
+                    if u.path == '/api/v1/amendments':
+                        return self._json(200, amendment_page(con, page, size))
+                    historical = (qs.get('historical') or ['false'])[0]
+                    if historical not in ('true', 'false'):
+                        raise ValueError('Invalid historical filter')
+                    leg_id = int(u.path.split('/')[4])
+                    if not con.execute('SELECT 1 FROM legislation WHERE id=?', (leg_id,)).fetchone():
+                        return self._json(404, {'error': {'code': 'not_found', 'message': 'Legislation not found.'}})
+                    return self._json(200, articles_page(con, leg_id, page, size, historical == 'true'))
+                except ValueError:
+                    return self._json(400, {'error': {'code': 'invalid_request', 'message': 'Invalid page, page_size, or filter.'}})
             if u.path == '/api/v1/readiness':
                 con.execute('SELECT 1 FROM articles LIMIT 1').fetchone()
                 return self._json(200, {'database': 'ready', 'openai_configured': bool(os.getenv('OPENAI_API_KEY')),

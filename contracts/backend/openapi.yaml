@@ -6,6 +6,48 @@ info:
 servers:
   - url: http://127.0.0.1:8787
 paths:
+  /api/v1/compare:
+    get:
+      summary: Compare two versions of the same numbered article
+      description: Text differences only; not a legal amendment determination.
+      parameters:
+        - {name: before, in: query, required: true, schema: {type: integer, minimum: 1}}
+        - {name: after, in: query, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        '200': {description: Both article payloads and ordered textual changes}
+        '400': {description: Invalid or different provisions}
+        '404': {description: Article not found}
+  /api/v1/legislation:
+    get:
+      summary: List legislation records
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: page_size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200': {description: Paginated items, page, page_size and total}
+        '400': {description: Invalid pagination}
+  /api/v1/legislation/{id}/articles:
+    get:
+      summary: List articles and their source provenance
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: page_size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+        - {name: historical, in: query, schema: {type: boolean, default: false}}
+      responses:
+        '200': {description: Paginated article payloads with version and verification metadata}
+        '400': {description: Invalid request}
+        '404': {description: Legislation not found}
+  /api/v1/amendments:
+    get:
+      summary: List extracted amendment links
+      description: Links may be unmatched and are not independently verified legal conclusions.
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: page_size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200': {description: Paginated amendment records}
+        '400': {description: Invalid pagination}
   /api/v1/assistant/stream:
     post:
       summary: Return a validated answer as server-sent events
@@ -85,6 +127,7 @@ paths:
                   retrieval: {enum: [keyword_fts5, keyword_vector_rrf]}
                   retrieval_fallback: {type: [string, 'null'], description: Reason semantic reranking was unavailable, when enabled.}
                   usage: {type: [object, 'null'], description: Provider token usage when available; estimated_cost is null when not calculated.}
+                  model_fallback: {type: boolean, description: True if the explicitly configured fallback model was used.}
               example: {claims: [], questions: [], insufficient_evidence: true, sources: [], retrieval: keyword_fts5}
         '400': {description: Invalid JSON or question}
         '401': {description: Invalid bearer token}
