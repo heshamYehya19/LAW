@@ -104,7 +104,7 @@ export function AnswerPage({ q, topic }: { q: string; topic?: string }) {
 
       <header className="mt-6 animate-rise">
         <p className="eyebrow">ما تسأل عنه</p>
-        <h1 className="font-serif text-3xl sm:text-5xl leading-[1.35] text-forest-900 mt-2">«{answer.question}»</h1>
+        <h1 className="font-display font-semibold tracking-tight text-3xl sm:text-5xl leading-[1.35] text-forest-900 mt-2">«{answer.question}»</h1>
         {answer.topic && <p className="mt-3 text-ink-500 text-[15px]">الموضوع العام: {TOPICS[answer.topic].label}</p>}
       </header>
 
@@ -146,7 +146,7 @@ export function AnswerPage({ q, topic }: { q: string; topic?: string }) {
                 {top.map((h) => (
                   <div key={h.id}>
                     <h3 className="text-sm font-bold text-gold-600 mb-1">{legCitation(h)} — {h.article.label}</h3>
-                    <p className="font-serif text-[18px] leading-[2.05] text-ink-900 whitespace-pre-line">{excerpt(h.article.text)}</p>
+                    <p className="font-display font-semibold tracking-tight text-[18px] leading-[2.05] text-ink-900 whitespace-pre-line">{excerpt(h.article.text)}</p>
                     <a href={`#ev-${h.id}`} className="text-xs font-semibold text-forest-800 underline decoration-gold-400 underline-offset-4">النص الكامل ومصدره</a>
                   </div>
                 ))}
@@ -185,7 +185,7 @@ export function AnswerPage({ q, topic }: { q: string; topic?: string }) {
             <div className="flex flex-wrap items-end justify-between gap-2 mb-4">
               <div>
                 <p className="eyebrow">الأدلة</p>
-                <h2 id="src" className="font-serif text-3xl text-forest-900 mt-1">النصوص المسترجعة ومصادرها</h2>
+                <h2 id="src" className="font-display font-semibold text-3xl text-forest-900 mt-1">النصوص المسترجعة ومصادرها</h2>
               </div>
               <a href="#/about" className="text-sm text-forest-800 underline decoration-gold-400 underline-offset-4">كيف نجمع النصوص ونتحقق منها؟</a>
             </div>

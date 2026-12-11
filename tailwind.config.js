@@ -4,14 +4,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        forest: { 50: '#eef5f0', 100: '#d5e7db', 200: '#a9cfb6', 400: '#4f8a64', 600: '#1f5a3a', 700: '#17482e', 800: '#113823', 900: '#0b2618' },
-        cream: { 50: '#fdfbf6', 100: '#f8f3e8', 200: '#efe6d2', 300: '#e3d5b6' },
-        gold: { 300: '#e2c78b', 400: '#cfa95a', 500: '#b88d3b', 600: '#946f2a' },
+        // forest-800/900 = deep navy (structure, headings); forest-50…700 = rich emerald (accents, success)
+        forest: { 50: '#ecf6f1', 100: '#d3ebe0', 200: '#a6d6c1', 400: '#3f9a7c', 600: '#14765a', 700: '#0f5c46', 800: '#15294a', 900: '#0d1b33' },
+        emerald: { 600: '#14765a', 700: '#0f5c46' },
+        // ivory surfaces and soft stone borders
+        cream: { 50: '#fbf9f4', 100: '#f5f1e8', 200: '#e9e3d6', 300: '#d9d1c1' },
+        // restrained champagne
+        gold: { 300: '#e7d6ae', 400: '#cbac6e', 500: '#b08f52', 600: '#866a35' },
         ink: { 500: '#5b5f58', 700: '#33372f', 900: '#1b1e19' },
       },
       fontFamily: {
         sans: ['"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
         serif: ['"Amiri"', '"IBM Plex Sans Arabic"', 'serif'],
+        display: ['"Alexandria"', '"IBM Plex Sans Arabic"', 'sans-serif'],
       },
       boxShadow: {
         card: '0 1px 2px rgba(17,56,35,.06), 0 8px 28px -12px rgba(17,56,35,.18)',

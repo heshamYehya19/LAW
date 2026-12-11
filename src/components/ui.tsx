@@ -7,7 +7,7 @@ export function PageHead({ eyebrow, title, icon, children }: { eyebrow: string; 
   return (
     <header className="animate-rise">
       <p className="eyebrow flex items-center gap-2">{icon && <Icon name={icon} className="w-4 h-4" />}{eyebrow}</p>
-      <h1 className="font-serif text-4xl sm:text-5xl text-forest-900 mt-2 leading-tight">{title}</h1>
+      <h1 className="font-display font-semibold tracking-tight text-4xl sm:text-5xl text-forest-900 mt-2 leading-tight">{title}</h1>
       {children && <div className="mt-3 text-ink-500 leading-8 max-w-3xl">{children}</div>}
     </header>
   );

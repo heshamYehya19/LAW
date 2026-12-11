@@ -57,7 +57,7 @@ export function Home() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-10 relative">
           <div className="max-w-3xl animate-rise">
             <p className="eyebrow">LAW SIMPLY · منصة التشريعات الأردنية</p>
-            <h1 className="font-serif text-[44px] leading-[1.25] sm:text-7xl sm:leading-[1.15] text-forest-900 mt-3">
+            <h1 className="font-display font-semibold tracking-tight text-[44px] leading-[1.25] sm:text-7xl sm:leading-[1.15] text-forest-900 mt-3">
               افهم موقفك. <span className="whitespace-nowrap">اكتشف حقك.</span><br className="hidden sm:block" /> <span className="text-gold-600">واعرف السند القانوني.</span>
             </h1>
             <p className="mt-5 text-lg leading-9 text-ink-700 max-w-2xl">
@@ -144,7 +144,7 @@ export function Home() {
             { n: '٣', t: 'جرّب الموقف بنفسك', d: 'محاكاة تفاعلية لموقف من الحياة اليومية، واستماع صوتي، وتقرير PDF للحفظ.' },
           ].map((s) => (
             <div key={s.n} className="flex gap-4">
-              <span className="font-serif text-5xl text-gold-400 leading-none">{s.n}</span>
+              <span className="font-display text-5xl text-gold-400 leading-none">{s.n}</span>
               <div>
                 <h3 className="font-bold text-forest-900 text-lg">{s.t}</h3>
                 <p className="text-ink-500 leading-7 mt-1 text-[15px]">{s.d}</p>
@@ -157,7 +157,7 @@ export function Home() {
       {/* FEATURES + WORKFLOW */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
         <p className="eyebrow">ماذا تستطيع أن تفعل</p>
-        <h2 className="font-serif text-3xl sm:text-4xl text-forest-900 mt-2">أدوات مبنية على النص الرسمي، لا على التخمين.</h2>
+        <h2 className="font-display font-semibold tracking-tight text-3xl sm:text-4xl text-forest-900 mt-2">أدوات مبنية على النص الرسمي، لا على التخمين.</h2>
         <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {FEATURES.map((f) => (
             <a key={f.href} href={f.href} className="card card-hover p-6 group">
@@ -170,17 +170,22 @@ export function Home() {
         <ol className="mt-14 grid md:grid-cols-4 gap-4">
           {['تسأل بلغتك اليومية', 'نبحث في نصوص التشريعات المستخرجة من المصادر الرسمية', 'نعرض المادة كما وردت مع صفحتها ومصدرها', 'نوضح حالة التحقق وحدود الإجابة بصراحة'].map((s, i) => (
             <li key={s} className="relative rounded-2xl border border-cream-200 bg-white/70 p-5">
-              <span className="font-serif text-4xl text-gold-400 tabular-nums">{(i + 1).toLocaleString('ar-JO')}</span>
+              <span className="font-display text-4xl text-gold-400 tabular-nums">{(i + 1).toLocaleString('ar-JO')}</span>
               <p className="mt-2 text-[15px] leading-7 text-ink-700">{s}</p>
             </li>
           ))}
         </ol>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href="#/how" className="btn-primary">كيف تعمل المنصة؟</a>
+          <a href="#/explorer" className="btn-ghost">تصفّح مكتبة التشريعات</a>
+          <a href="#/disclaimer" className="btn-ghost">إخلاء المسؤولية</a>
+        </div>
       </section>
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid lg:grid-cols-[1fr_1fr] gap-6 items-start">
         <div className="card p-6">
           <p className="eyebrow">شفافية المصادر</p>
-          <h2 className="font-serif text-2xl text-forest-900 mt-1" data-home-stats>
+          <h2 className="font-display font-semibold tracking-tight text-2xl text-forest-900 mt-1" data-home-stats>
             {stats ? `${stats.articlesLive.toLocaleString('ar-JO')} مادة من ${stats.legislation.toLocaleString('ar-JO')} تشريعاً` : statsErr ? 'خادم البيانات غير متاح' : '…'}
           </h2>
           <p className="text-ink-500 leading-7 mt-2 text-[15px]">

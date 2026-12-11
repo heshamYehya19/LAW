@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TOPICS } from '../data/topics';
-import { api, METHOD_LABEL, type Stats } from '../lib/api';
+import { api, v1, METHOD_LABEL, type Stats } from '../lib/api';
+import { Badge, useAsync } from '../components/ui';
 import { clearHistory, loadHistory } from '../lib/storage';
 import { askHref } from '../lib/route';
 import { Icon } from '../components/Icon';
@@ -11,7 +12,7 @@ function PageHead({ eyebrow, title, children }: { eyebrow: string; title: string
     <header className="animate-rise">
       <a href="#/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-800 hover:text-forest-600"><Icon name="back" className="w-4 h-4" /> الرئيسية</a>
       <p className="eyebrow mt-6">{eyebrow}</p>
-      <h1 className="font-serif text-4xl sm:text-5xl text-forest-900 mt-2">{title}</h1>
+      <h1 className="font-display font-semibold tracking-tight text-4xl sm:text-5xl text-forest-900 mt-2">{title}</h1>
       {children && <div className="mt-3 text-ink-500 leading-8 max-w-3xl">{children}</div>}
     </header>
   );
@@ -31,6 +32,20 @@ const ACCESS_LABEL: Record<string, string> = {
   ok: 'متاح', blocked_bot_protection: 'محجوب بحماية ضد البرامج الآلية (لم نتجاوزها)', http_error: 'خطأ HTTP', unreachable: 'غير متاح', unknown: 'لم يُفحص',
   unsupported_layout: 'بنية غير مدعومة',
 };
+
+function Readiness() {
+  const r = useAsync(() => v1.readiness(), []);
+  return (
+    <div className="mt-6 card p-5 flex flex-wrap items-center gap-3 text-sm">
+      <span className="font-semibold text-forest-900">جاهزية الخدمة:</span>
+      {r.loading ? <span className="text-ink-500">جارٍ الفحص…</span> : r.error ? <Badge tone="red">غير متاحة</Badge> : <>
+        <Badge tone={r.data!.database === 'ready' ? 'green' : 'red'}>قاعدة البيانات: {r.data!.database === 'ready' ? 'جاهزة' : 'غير جاهزة'}</Badge>
+        <Badge tone={r.data!.openai_configured ? 'green' : 'gray'}>الشرح بالذكاء الاصطناعي: {r.data!.openai_configured ? 'مهيأ' : 'غير مهيأ'}</Badge>
+      </>}
+      <span className="text-xs text-ink-500 basis-full">الأرقام لا تعني تغطية شاملة ولا تثبت أن النصوص سارية حالياً.</span>
+    </div>
+  );
+}
 
 export function DataPage() {
   const [s, setS] = useState<Stats | null>(null);
@@ -61,13 +76,14 @@ export function DataPage() {
             {tiles.map(([label, val, sub]) => (
               <div key={label} className="card p-4">
                 <p className="text-xs text-ink-500">{label}</p>
-                <p className="font-serif text-3xl text-forest-900 mt-1 tabular-nums">{val}</p>
+                <p className="font-display font-semibold tracking-tight text-3xl text-forest-900 mt-1 tabular-nums">{val}</p>
                 {sub && <p className="text-[11px] text-ink-500 mt-1 leading-5">{sub}</p>}
               </div>
             ))}
           </div>
           <p className="mt-3 text-sm text-ink-500">آخر عملية جمع: {s.lastIngestion ? new Date(s.lastIngestion).toLocaleString('ar-JO') : '—'} · البحث: كلمات مفتاحية (SQLite FTS5) · البحث الدلالي: {s.semanticSearch ? 'مفعّل' : 'غير مفعّل'}</p>
 
+          <Readiness />
           <h2 className="mt-10 font-bold text-lg text-forest-900">المصادر الرسمية</h2>
           <ul className="mt-3 card divide-y divide-cream-200">
             {s.sources.map((src) => (

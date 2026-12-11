@@ -42,9 +42,21 @@ class OpenAIProvider:
             raise ProviderUnavailable('OpenAI SDK is not installed') from exc
         self.client = OpenAI(timeout=30.0, max_retries=2)
         self.model = os.getenv('OPENAI_REASONING_MODEL', 'gpt-6.2-astra')
+        self.fallback_model = os.getenv('OPENAI_FALLBACK_MODEL', '')
+        self.fallback_used = False
         self.usage = None
 
     def answer(self, question, evidence):
+        try:
+            return self._answer(question, evidence)
+        except ProviderUnavailable:
+            if not self.fallback_model or self.fallback_model == self.model:
+                raise
+            self.model = self.fallback_model
+            self.fallback_used = True
+            return self._answer(question, evidence)
+
+    def _answer(self, question, evidence):
         try:
             response = self.client.responses.create(
                 model=self.model, store=False, max_output_tokens=1800,
@@ -107,7 +119,7 @@ def answer_question(con, question, provider=None):
     retrieved = search(con, question, 10)
     hits = [h for h in retrieved['hits'] if h['article']['verification'] != 'rejected']
     if not hits:
-        return {'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'retrieval': 'keyword_fts5', 'retrieval_fallback': None, 'usage': None}
+        return {'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'retrieval': 'keyword_fts5', 'retrieval_fallback': None, 'usage': None, 'model_fallback': False}
     provider = provider or OpenAIProvider()
     mode, fallback = 'keyword_fts5', None
     if os.getenv('LAW_ENABLE_SEMANTIC') == '1':
@@ -118,4 +130,4 @@ def answer_question(con, question, provider=None):
                  'verification': h['article']['verification']} for h in hits]
     result = validate_answer(provider.answer(question, evidence), hits)
     return {**result, 'sources': hits, 'retrieval': mode, 'retrieval_fallback': fallback,
-            'usage': getattr(provider, 'usage', None)}
+            'usage': getattr(provider, 'usage', None), 'model_fallback': getattr(provider, 'fallback_used', False)}

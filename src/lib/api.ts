@@ -92,3 +92,63 @@ export const STATUS_LABEL: Record<string, string> = {
 export function isVerifiedHit(h: Hit) {
   return h.article.verification === 'verified' && !!h.article.verifiedAt;
 }
+
+/* ---------- Versioned backend contract: contracts/backend/openapi.yaml (/api/v1) ---------- */
+
+export interface Page<T> { items: T[]; page: number; page_size: number; total: number; notice?: string }
+export interface Readiness { database: string; openai_configured: boolean; model_access_verified: boolean }
+export interface DataQuality {
+  documentsDiscovered: number; documentsDownloaded: number; legislation: number; articlesLive: number; articlesVerified: number;
+  articlesUnverified: number; ocrArticlesAwaitingVerification: number; articlesSuperseded: number; needsOcr: number; extractionFailed: number; lastIngestion: string | null;
+}
+export interface Amendment { id: number; amending_legislation_id: number; target_title: string; target_legislation_id: number | null; match_method: string }
+export interface Claim { text: string; citations: number[] }
+export interface AssistantAnswer {
+  claims: Claim[]; questions: string[]; insufficient_evidence: boolean; sources: Hit[];
+  retrieval: 'keyword_fts5' | 'keyword_vector_rrf' | string; retrieval_fallback?: string | null; model_fallback?: boolean;
+}
+export interface CompareChange { operation: 'equal' | 'replace' | 'delete' | 'insert'; before: string; after: string }
+export interface CompareResult { before: Hit; after: Hit; changes: CompareChange[]; notice: string }
+
+/** v1 error bodies are `{ error: { code, message } }`. */
+export function apiErrorCode(e: unknown): string | null {
+  const b = e instanceof ApiError ? (e.body as { error?: { code?: string } | string } | null) : null;
+  return typeof b?.error === 'string' ? b.error : b?.error?.code ?? null;
+}
+
+/** Reads the buffered SSE answer (`event: answer` then `event: done`). */
+async function assistantStream(question: string, signal?: AbortSignal): Promise<AssistantAnswer> {
+  if (!navigator.onLine) throw new ApiError('offline');
+  let r: Response;
+  try {
+    r = await fetch('/api/v1/assistant/stream', { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' }, body: JSON.stringify({ question }) });
+  } catch (e) { if ((e as Error).name === 'AbortError') throw e; throw new ApiError('unavailable'); }
+  const ct = r.headers.get('content-type') ?? '';
+  if (!r.ok) throw new ApiError(ct.includes('json') ? 'http' : 'unavailable', r.status, ct.includes('json') ? await r.json() : null);
+  if (!ct.includes('event-stream')) throw new ApiError('unavailable', r.status);
+  const text = await r.text();
+  const m = text.match(/event: answer\ndata: (.*)\n/);
+  if (!m) throw new ApiError('http', 502);
+  return JSON.parse(m[1]) as AssistantAnswer;
+}
+
+export const v1 = {
+  readiness: () => get<Readiness>('/api/v1/readiness'),
+  dataQuality: () => get<DataQuality>('/api/v1/data-quality'),
+  legislation: (page = 1, size = 100) => get<Page<LegislationRow>>(`/api/v1/legislation?page=${page}&page_size=${size}`),
+  articles: (id: number, page = 1, historical = false, size = 100) =>
+    get<Page<Hit> & { historical: boolean }>(`/api/v1/legislation/${id}/articles?page=${page}&page_size=${size}&historical=${historical}`),
+  /** Fetches every page (bounded) of a legislation's articles. */
+  allArticles: async (id: number, historical = false) => {
+    const first = await v1.articles(id, 1, historical);
+    const pages = Math.min(30, Math.ceil(first.total / first.page_size));
+    const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) => v1.articles(id, i + 2, historical)));
+    return [first, ...rest].flatMap((p) => p.items);
+  },
+  amendments: async () => {
+    const first = await get<Page<Amendment>>('/api/v1/amendments?page=1&page_size=100');
+    return first;
+  },
+  compare: (before: number, after: number) => get<CompareResult>(`/api/v1/compare?before=${before}&after=${after}`),
+  assistant: assistantStream,
+};

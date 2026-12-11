@@ -11,7 +11,10 @@ export type Route =
   | { name: 'explorer'; id?: number }
   | { name: 'graph' }
   | { name: 'compare' }
-  | { name: 'reports' };
+  | { name: 'reports' }
+  | { name: 'how' }
+  | { name: 'faq' }
+  | { name: 'disclaimer' };
 
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#\/?/, '');
@@ -28,6 +31,9 @@ export function parseHash(hash: string): Route {
     case 'graph': return { name: 'graph' };
     case 'compare': return { name: 'compare' };
     case 'reports': return { name: 'reports' };
+    case 'how': return { name: 'how' };
+    case 'faq': return { name: 'faq' };
+    case 'disclaimer': return { name: 'disclaimer' };
     case 'history': return { name: 'history' };
     case 'about': return { name: 'about' };
     case 'data': return { name: 'data' };
