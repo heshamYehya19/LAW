@@ -1,0 +1,101 @@
+openapi: 3.1.0
+info:
+  title: LAW SIMPLY backend API
+  version: 1.0.0
+  description: Experimental evidence-linked legal assistant. Local server only. Bearer token authentication is enabled when LAW_API_TOKEN is set.
+servers:
+  - url: http://127.0.0.1:8787
+paths:
+  /api/v1/assistant/stream:
+    post:
+      summary: Return a validated answer as server-sent events
+      description: Buffered delivery; no partial model tokens are sent. The response contains an answer event followed by a done event. Errors before validation are JSON.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: {type: string, minLength: 4, maxLength: 500}
+      responses:
+        '200':
+          description: Complete validated answer event followed by done
+          content:
+            text/event-stream:
+              schema: {type: string}
+        '400': {description: Invalid request}
+        '401': {description: Invalid bearer token}
+        '429': {description: Rate limit exceeded}
+        '503': {description: Answer unavailable}
+  /api/v1/health:
+    get:
+      summary: Process liveness
+      responses:
+        '200': {description: Process is accepting requests}
+  /api/v1/readiness:
+    get:
+      summary: Database readiness and whether an OpenAI key is configured
+      description: Configuration does not verify credentials or model access.
+      responses:
+        '200': {description: Database readable}
+        '503': {description: Database unavailable}
+  /api/v1/data-quality:
+    get:
+      summary: Corpus and extraction counts
+      description: Counts are not evidence of comprehensive coverage or current legal validity.
+      responses:
+        '200': {description: Aggregate counts}
+        '503': {description: Database unavailable}
+  /api/v1/assistant:
+    post:
+      summary: Search the corpus and generate a cited answer
+      description: Uses keyword retrieval, optionally reranked with embeddings. Questions and retrieved extracts are sent to OpenAI when evidence exists. Ten requests per minute per client IP per process.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: {type: string, minLength: 4, maxLength: 500}
+            example: {question: "ما أحكام إنهاء عقد العمل؟"}
+      responses:
+        '200':
+          description: Validated citation IDs or abstention. Sources retain article provenance. Citation validation does not establish entailment or current legal status.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [claims, questions, insufficient_evidence, sources, retrieval]
+                properties:
+                  claims:
+                    type: array
+                    items:
+                      type: object
+                      required: [text, citations]
+                      properties:
+                        text: {type: string}
+                        citations: {type: array, minItems: 1, items: {type: integer}}
+                  questions: {type: array, items: {type: string}}
+                  insufficient_evidence: {type: boolean}
+                  sources: {type: array, items: {type: object, description: Existing article payload with id, legislation, article and document provenance.}}
+                  retrieval: {enum: [keyword_fts5, keyword_vector_rrf]}
+                  retrieval_fallback: {type: [string, 'null'], description: Reason semantic reranking was unavailable, when enabled.}
+                  usage: {type: [object, 'null'], description: Provider token usage when available; estimated_cost is null when not calculated.}
+              example: {claims: [], questions: [], insufficient_evidence: true, sources: [], retrieval: keyword_fts5}
+        '400': {description: Invalid JSON or question}
+        '401': {description: Invalid bearer token}
+        '415': {description: Unsupported content type}
+        '429': {description: Rate limit exceeded}
+        '503': {description: Database, model, or citation validation unavailable}
+      security:
+        - bearerAuth: []
+        - {}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer

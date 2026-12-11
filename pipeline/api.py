@@ -15,15 +15,38 @@ from __future__ import annotations
 
 import argparse
 import json
+import hmac
 import os
 import re
 import sys
+import threading
+import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from . import db
 from .search import article_payload, legislation_articles, list_legislation, search, stats
+from .intelligence import answer_question, InvalidCitations, ProviderUnavailable
+
+_rate_lock = threading.Lock()
+_requests = {}
+
+
+def allow_request(client):
+    now = time.monotonic()
+    with _rate_lock:
+        # Bound memory and never retain questions or user identity beyond the window.
+        for key in list(_requests):
+            if not _requests[key] or _requests[key][-1] <= now - 60:
+                del _requests[key]
+        if len(_requests) >= 10000 and client not in _requests:
+            return False
+        recent = [t for t in _requests.get(client, []) if t > now - 60]
+        if len(recent) >= 10:
+            return False
+        _requests[client] = recent + [now]
+        return True
 
 
 def load_config():
@@ -81,13 +104,30 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def log_message(self, fmt, *args):  # quieter logs
-        sys.stderr.write('[api] ' + (fmt % args) + '\n')
+        pass  # Queries may contain sensitive information.
 
     def do_GET(self):  # noqa: N802
         u = urlparse(self.path)
         qs = parse_qs(u.query)
-        con = db.connect_ro()
+        if u.path.startswith('/api/v1/') and u.path != '/api/v1/health' and not self.authorized():
+            return self._json(401, {'error': {'code': 'unauthorized', 'message': 'Authentication required.'}})
+        if u.path == '/api/v1/health':
+            return self._json(200, {'status': 'ok'})
         try:
+            con = db.connect_ro()
+        except Exception:
+            if u.path.startswith('/api/v1/'):
+                return self._json(503, {'error': {'code': 'data_unavailable', 'message': 'The data service is unavailable.'}})
+            return self._json(503, {'error': 'data_unavailable'})
+        try:
+            if u.path == '/api/v1/readiness':
+                con.execute('SELECT 1 FROM articles LIMIT 1').fetchone()
+                return self._json(200, {'database': 'ready', 'openai_configured': bool(os.getenv('OPENAI_API_KEY')),
+                                        'model_access_verified': False})
+            if u.path == '/api/v1/data-quality':
+                s = stats(con)
+                keys = ('documentsDiscovered', 'documentsDownloaded', 'legislation', 'articlesLive', 'articlesVerified', 'articlesUnverified', 'ocrArticlesAwaitingVerification', 'articlesSuperseded', 'needsOcr', 'extractionFailed', 'lastIngestion')
+                return self._json(200, {k: s[k] for k in keys})
             if u.path == '/api/health':
                 return self._json(200, {'ok': True, 'searchMode': 'keyword_fts5', 'semanticSearch': False, 'ai': False})
             if u.path == '/api/search':
@@ -125,6 +165,45 @@ class Handler(BaseHTTPRequestHandler):
             con.close()
 
     def do_POST(self):  # noqa: N802
+        path = urlparse(self.path).path
+        if path in ('/api/v1/assistant', '/api/v1/assistant/stream'):
+            if not self.authorized():
+                return self._json(401, {'error': {'code': 'unauthorized', 'message': 'Authentication required.'}})
+            if not allow_request(self.client_address[0]):
+                return self._json(429, {'error': {'code': 'rate_limited', 'message': 'Try again later.'}})
+            if self.headers.get_content_type() != 'application/json':
+                return self._json(415, {'error': {'code': 'unsupported_media_type', 'message': 'Use application/json.'}})
+            try:
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 1 <= length <= 4096:
+                    raise ValueError()
+                body = json.loads(self.rfile.read(length))
+                q = body.get('question') if isinstance(body, dict) else None
+                if not isinstance(q, str) or not 4 <= len(q.strip()) <= 500:
+                    raise ValueError()
+            except (ValueError, UnicodeDecodeError):
+                return self._json(400, {'error': {'code': 'invalid_request', 'message': 'Question must contain 4–500 characters.'}})
+            try:
+                con = db.connect_ro()
+                try:
+                    result = answer_question(con, q.strip())
+                finally:
+                    con.close()
+                if path.endswith('/stream'):
+                    # Buffer until all citation checks succeed; never stream unvalidated claims.
+                    data = ('event: answer\ndata: ' + json.dumps(result, ensure_ascii=False) + '\n\nevent: done\ndata: {}\n\n').encode('utf-8')
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
+                    self.send_header('Cache-Control', 'no-store')
+                    self.send_header('Content-Length', str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return None
+                return self._json(200, result)
+            except (ProviderUnavailable, InvalidCitations):
+                return self._json(503, {'error': {'code': 'answer_unavailable', 'message': 'A validated answer is unavailable.'}})
+            except Exception:
+                return self._json(503, {'error': {'code': 'data_unavailable', 'message': 'The data service is unavailable.'}})
         if urlparse(self.path).path == '/api/explain':
             try:
                 if self.headers.get_content_type() != 'application/json':
@@ -149,6 +228,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {'error': 'invalid_request'})
         return self._json(404, {'error': 'not_found'})
 
+    def authorized(self):
+        token = os.getenv('LAW_API_TOKEN')
+        if not token:
+            return self.client_address[0] in ('127.0.0.1', '::1')
+        return hmac.compare_digest(self.headers.get('Authorization', ''), 'Bearer ' + token)
+
 
 def main():
     load_config()
@@ -156,7 +241,10 @@ def main():
     ap.add_argument('--port', type=int, default=8787)
     ap.add_argument('--host', default='127.0.0.1')
     a = ap.parse_args()
-    db.connect().close()
+    if a.host not in ('127.0.0.1', '::1', 'localhost'):
+        ap.error('The built-in server is local-only; use an authenticated production gateway')
+    # API startup must not create or migrate a corpus.
+    db.connect_ro().close()
     print(f'LawSimply API on http://{a.host}:{a.port}', flush=True)
     ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
 
