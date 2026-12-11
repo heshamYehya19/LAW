@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TOPICS } from '../data/topics';
-import { api, METHOD_LABEL, TYPE_LABEL, type Hit, type LegislationRow, type Stats } from '../lib/api';
+import { api, METHOD_LABEL, type Stats } from '../lib/api';
 import { clearHistory, loadHistory } from '../lib/storage';
 import { askHref } from '../lib/route';
 import { Icon } from '../components/Icon';
-import { SourceCard } from '../components/SourceCard';
 import { Disclaimer } from '../components/Layout';
 
 function PageHead({ eyebrow, title, children }: { eyebrow: string; title: string; children?: React.ReactNode }) {
@@ -24,70 +23,6 @@ function ApiError({ onRetry }: { onRetry: () => void }) {
       <p className="font-semibold text-forest-900">تعذّر الاتصال بخادم البيانات.</p>
       <p className="text-sm text-ink-500 mt-1">شغّل <code dir="ltr" className="bg-cream-100 px-1.5 rounded">python -m pipeline.api</code> ثم أعد المحاولة.</p>
       <button className="btn-ghost mt-3" onClick={onRetry}><Icon name="refresh" className="w-4 h-4" /> إعادة المحاولة</button>
-    </div>
-  );
-}
-
-export function SourcesPage() {
-  const [rows, setRows] = useState<LegislationRow[] | null>(null);
-  const [err, setErr] = useState(false);
-  const [n, setN] = useState(0);
-  const [filter, setFilter] = useState('');
-  const [type, setType] = useState('all');
-  const [openId, setOpenId] = useState<number | null>(null);
-  const [arts, setArts] = useState<Hit[] | null>(null);
-
-  useEffect(() => { setErr(false); api.legislation().then(setRows).catch(() => setErr(true)); }, [n]);
-  useEffect(() => { if (openId != null) { setArts(null); api.legislationArticles(openId).then(setArts).catch(() => setArts([])); } }, [openId]);
-
-  const list = useMemo(() => (rows ?? []).filter((r) => (type === 'all' || r.leg_type === type) && (!filter || r.official_title.includes(filter))), [rows, filter, type]);
-  const types = useMemo(() => [...new Set((rows ?? []).map((r) => r.leg_type))], [rows]);
-
-  return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-      <PageHead eyebrow="من وثائق رسمية" title="قاعدة التشريعات">
-        تشريعات جُمعت من مواقع حكومية أردنية رسمية، مقسّمة إلى مواد. النصوص مستخرجة آلياً؛ لا يُعدّ أي نص «موثّقاً» إلا بعد مراجعة بشرية مقابل الوثيقة الأصلية.
-        <a href="#/data" className="mr-1 text-forest-800 underline decoration-gold-400 underline-offset-4">حالة البيانات</a>
-      </PageHead>
-      {err && <ApiError onRetry={() => setN((x) => x + 1)} />}
-      {!rows && !err && <div className="mt-8 h-40 rounded-2xl bg-cream-200/60 animate-pulse" />}
-      {rows && (
-        <>
-          <div className="mt-8 flex flex-wrap gap-2 items-center">
-            <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="ابحث في العناوين…" className="rounded-xl border border-cream-200 bg-white px-3 py-2 text-sm w-full sm:w-64" aria-label="تصفية العناوين" />
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="نوع التشريع">
-              {['all', ...types].map((t) => (
-                <button key={t} role="tab" aria-selected={type === t} onClick={() => setType(t)}
-                  className={`rounded-full px-3 py-1.5 text-sm font-semibold border transition ${type === t ? 'bg-forest-800 text-cream-50 border-forest-800' : 'bg-white border-cream-200 text-ink-700 hover:border-gold-400'}`}>
-                  {t === 'all' ? 'الكل' : TYPE_LABEL[t] ?? t} <span className="opacity-60">({t === 'all' ? rows.length : rows.filter((r) => r.leg_type === t).length})</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          <ul className="mt-5 card divide-y divide-cream-200" data-legislation-list>
-            {list.map((r) => (
-              <li key={r.id}>
-                <button className="w-full text-right flex flex-wrap items-center gap-3 p-4 hover:bg-cream-50" onClick={() => setOpenId(openId === r.id ? null : r.id)} aria-expanded={openId === r.id}>
-                  <span className="flex-1 min-w-[200px]">
-                    <span className="block font-semibold text-forest-900">{r.official_title}</span>
-                    <span className="block text-xs text-ink-500 mt-0.5">{TYPE_LABEL[r.leg_type] ?? r.leg_type} · {r.sources} · {(r.methods ?? '').split(',').map((m) => METHOD_LABEL[m] ?? m).join('، ')}</span>
-                  </span>
-                  <span className="chip bg-cream-100 text-ink-700">{r.articles} مادة</span>
-                  <span className={`chip ${r.verified ? 'bg-forest-100 text-forest-800' : 'bg-gold-300/25 text-gold-600'}`}>{r.verified} موثّقة</span>
-                </button>
-                {openId === r.id && (
-                  <div className="p-4 bg-cream-50/60 grid gap-4">
-                    {!arts && <div className="h-24 rounded-xl bg-cream-200/60 animate-pulse" />}
-                    {arts && arts.slice(0, 5).map((h) => <SourceCard key={h.id} hit={h} />)}
-                    {arts && arts.length > 5 && <p className="text-sm text-ink-500">تُعرض أول 5 من {arts.length} مقطعاً. ابحث برقم المادة واسم القانون من الصفحة الرئيسية للوصول لمادة محددة.</p>}
-                  </div>
-                )}
-              </li>
-            ))}
-            {list.length === 0 && <li className="p-6 text-center text-ink-500">لا توجد نتائج.</li>}
-          </ul>
-        </>
-      )}
     </div>
   );
 }

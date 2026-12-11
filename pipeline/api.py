@@ -212,6 +212,9 @@ class Handler(BaseHTTPRequestHandler):
                 if length < 1 or length > 4096:
                     return self._json(400, {'error': 'invalid_request'})
                 data = json.loads(self.rfile.read(length))
+                if isinstance(data, dict) and 'question' in data and 'q' not in data:
+                    return self._json(501, {'error': 'consent_required',
+                                            'detail': 'The assistant requires an explicit provider-consent flow before sending questions.'})
                 q = data.get('q') if isinstance(data, dict) else None
                 if not isinstance(q, str) or not 4 <= len(q.strip()) <= 500:
                     return self._json(400, {'error': 'invalid_question'})

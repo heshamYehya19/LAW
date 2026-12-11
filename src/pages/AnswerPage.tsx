@@ -25,8 +25,6 @@ export function AnswerPage({ q, topic }: { q: string; topic?: string }) {
   const [pdf, setPdf] = useState<PdfState>('idle');
   const [popupBlocked, setPopupBlocked] = useState(false);
   const [sim, setSim] = useState<SimulationSummary | null>(null);
-  const [explanation, setExplanation] = useState<string | null>(null);
-  const [aiState, setAiState] = useState<'idle' | 'loading' | 'error'>('idle');
   const onSummary = useCallback((s: SimulationSummary) => setSim(s), []);
 
   useEffect(() => {
@@ -67,17 +65,6 @@ export function AnswerPage({ q, topic }: { q: string; topic?: string }) {
   }
 
   const hits = answer.hits;
-  const explain = async () => {
-    setAiState('loading');
-    try {
-      const response = await fetch('/api/explain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) });
-      if (!response.ok) throw new Error('unavailable');
-      const result = await response.json();
-      if (!result.explanation) throw new Error('no evidence');
-      setExplanation(result.explanation);
-      setAiState('idle');
-    } catch { setAiState('error'); }
-  };
   const top = hits.slice(0, 2);
   const caveats = evidenceCaveats(hits);
   const anyVerified = hits.some(isVerifiedHit);
@@ -110,8 +97,8 @@ export function AnswerPage({ q, topic }: { q: string; topic?: string }) {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <a href="#/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-800 hover:text-forest-600"><Icon name="back" className="w-4 h-4" /> سؤال جديد</a>
-        <span className="chip bg-cream-200 text-ink-700">
-          <Icon name="sparkle" className="w-3.5 h-3.5" /> نموذج تعليمي أولي · بحث في وثائق رسمية
+        <span className="chip bg-cream-200 text-ink-700" title="بحث بالكلمات المفتاحية في نصوص مستخرجة من وثائق رسمية؛ لا يوجد ذكاء اصطناعي مفعّل">
+          <Icon name="sparkle" className="w-3.5 h-3.5" /> نموذج تعليمي أولي · بحث نصي في وثائق رسمية (بدون ذكاء اصطناعي)
         </span>
       </div>
 
@@ -143,14 +130,6 @@ export function AnswerPage({ q, topic }: { q: string; topic?: string }) {
         </section>
       ) : (
         <>
-          <section className="mt-8 card p-6" aria-labelledby="ai-explanation">
-            <h2 id="ai-explanation" className="font-bold text-xl text-forest-900">شرح بمساعدة الذكاء الاصطناعي</h2>
-            <p className="mt-2 text-sm text-ink-700 leading-7">عند طلب الشرح، يُرسل سؤالك والنصوص المسترجعة إلى Groq وقد تُرسل إلى Google Gemini عند تعذّر الأول. قد تستخدم Google بيانات المستوى المجاني لتحسين منتجاتها؛ تجنّب إدخال المعلومات الشخصية أو السرية.</p>
-            {!explanation && <button className="btn-primary mt-4" onClick={explain} disabled={aiState === 'loading'}>{aiState === 'loading' ? 'جارٍ إعداد الشرح…' : 'طلب شرح بالذكاء الاصطناعي'}</button>}
-            {aiState === 'error' && <p role="alert" className="mt-3 text-sm text-[#8a3f2a]">تعذّر إعداد الشرح حالياً. يمكنك إعادة المحاولة أو مراجعة النصوص أدناه.</p>}
-            {explanation && <p className="mt-4 whitespace-pre-wrap leading-8 text-ink-900">{explanation}</p>}
-            {explanation && <p className="mt-3 text-sm text-ink-500">شرح مولّد آلياً وقد يخطئ. راجع النصوص ومصادرها أدناه وحالة التحقق والسريان.</p>}
-          </section>
           <div className="mt-8 grid lg:grid-cols-[1.4fr_1fr] gap-6 items-start">
             <section className="card p-6 sm:p-8 animate-rise" aria-labelledby="exp">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -161,7 +140,7 @@ export function AnswerPage({ q, topic }: { q: string; topic?: string }) {
                 <span className="chip bg-cream-100 text-ink-500 border border-cream-200 shrink-0">مقتطفات حرفية — بلا تفسير مولَّد</span>
               </div>
               <p className="mt-3 text-[13px] text-gold-600 leading-6">
-                {anyVerified ? 'بعض النصوص راجعها إنسان مقابل الأصل.' : 'هذه النصوص مستخرجة آلياً ولم يراجعها إنسان بعد.'} للتوعية فقط، وليس استشارة قانونية.
+                {anyVerified ? 'بعض النصوص راجعها إنسان مقابل الأصل.' : 'هذه النصوص مستخرجة آلياً ولم يراجعها إنسان بعد.'} الشرح المبسّط بالذكاء الاصطناعي غير مفعّل في هذا النموذج — للتوعية فقط، وليس استشارة قانونية.
               </p>
               <div className="mt-4 grid gap-5">
                 {top.map((h) => (

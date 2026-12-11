@@ -3,10 +3,15 @@ import { useEffect, useState } from 'react';
 export type Route =
   | { name: 'home' }
   | { name: 'answer'; q: string; topic?: string }
-  | { name: 'sources' }
   | { name: 'history' }
   | { name: 'about' }
-  | { name: 'data' };
+  | { name: 'data' }
+  | { name: 'assistant'; q?: string }
+  | { name: 'simulator' }
+  | { name: 'explorer'; id?: number }
+  | { name: 'graph' }
+  | { name: 'compare' }
+  | { name: 'reports' };
 
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#\/?/, '');
@@ -17,7 +22,12 @@ export function parseHash(hash: string): Route {
       const q = params.get('q');
       return q ? { name: 'answer', q, topic: params.get('topic') ?? undefined } : { name: 'home' };
     }
-    case 'sources': return { name: 'sources' };
+    case 'sources': case 'explorer': { const id = Number(params.get('id')); return { name: 'explorer', id: id || undefined }; }
+    case 'assistant': return { name: 'assistant', q: params.get('q') ?? undefined };
+    case 'simulator': return { name: 'simulator' };
+    case 'graph': return { name: 'graph' };
+    case 'compare': return { name: 'compare' };
+    case 'reports': return { name: 'reports' };
     case 'history': return { name: 'history' };
     case 'about': return { name: 'about' };
     case 'data': return { name: 'data' };

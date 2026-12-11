@@ -10,6 +10,14 @@ import { Disclaimer } from '../components/Layout';
 
 const TOPIC_ICON: Record<TopicId, string> = { labor: 'briefcase', rent: 'key', contracts: 'doc', consumer: 'bag' };
 const MAX = 500;
+const FEATURES = [
+  { href: '#/assistant', icon: 'chat', title: 'المساعد القانوني', body: 'محادثة عربية تعرض المواد ذات الصلة بسؤالك مع مصادرها وحالة التحقق.' },
+  { href: '#/simulator', icon: 'route', title: 'محاكي المواقف', body: 'عِش موقفاً واقعياً خطوة بخطوة وشاهد أثر كل خيار.' },
+  { href: '#/explorer', icon: 'book', title: 'مستكشف التشريعات', body: 'بحث وفلاتر وقارئ مواد مع سجل نسخ الوثيقة الأصلية.' },
+  { href: '#/graph', icon: 'graph', title: 'الخريطة المعرفية', body: 'تصوّر تفاعلي لكل التشريعات وأنواعها وحجمها.' },
+  { href: '#/compare', icon: 'diff', title: 'مقارنة النصوص', body: 'قارن مادتين كلمةً بكلمة مع إبراز الإضافة والحذف.' },
+  { href: '#/data', icon: 'chart', title: 'جودة البيانات', body: 'أرقام حقيقية عن الاستخراج والتعرف الضوئي والتحقق البشري.' },
+];
 
 export function Home() {
   const [q, setQ] = useState('');
@@ -29,7 +37,7 @@ export function Home() {
     const t = text.trim();
     if (t.length < 4) { setError('اكتب سؤالك بجملة واضحة (أربعة أحرف على الأقل).'); return; }
     setError(null);
-    navigate(askHref(t, topic ?? undefined).slice(1));
+    navigate(topic ? askHref(t, topic).slice(1) : `/assistant?q=${encodeURIComponent(t)}`);
   };
 
   const toggleMic = () => {
@@ -48,9 +56,9 @@ export function Home() {
         </div>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-10 relative">
           <div className="max-w-3xl animate-rise">
-            <p className="eyebrow">تعليم قانوني للمواطن الأردني</p>
+            <p className="eyebrow">LAW SIMPLY · منصة التشريعات الأردنية</p>
             <h1 className="font-serif text-[44px] leading-[1.25] sm:text-7xl sm:leading-[1.15] text-forest-900 mt-3">
-              افهم حقك <span className="relative whitespace-nowrap">قبل ما تتصرف.<span className="absolute -bottom-1 right-0 left-0 h-[6px] bg-gold-300/70 -z-10 rounded" /></span>
+              افهم موقفك. <span className="whitespace-nowrap">اكتشف حقك.</span><br className="hidden sm:block" /> <span className="text-gold-600">واعرف السند القانوني.</span>
             </h1>
             <p className="mt-5 text-lg leading-9 text-ink-700 max-w-2xl">
               اسأل بالعامية أو الفصحى عن العمل أو الإيجار أو العقود أو حقوقك كمستهلك. نشرح لك بلغة بسيطة، ونعرض المادة القانونية ومصدرها بوضوح — مع فصل تام بين الشرح والنص الرسمي.
@@ -144,6 +152,29 @@ export function Home() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* FEATURES + WORKFLOW */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+        <p className="eyebrow">ماذا تستطيع أن تفعل</p>
+        <h2 className="font-serif text-3xl sm:text-4xl text-forest-900 mt-2">أدوات مبنية على النص الرسمي، لا على التخمين.</h2>
+        <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {FEATURES.map((f) => (
+            <a key={f.href} href={f.href} className="card card-hover p-6 group">
+              <span className="grid place-items-center w-11 h-11 rounded-xl bg-forest-800 text-gold-300 group-hover:bg-gold-400 group-hover:text-forest-900 transition"><Icon name={f.icon} /></span>
+              <p className="mt-4 font-semibold text-forest-900 text-lg">{f.title}</p>
+              <p className="mt-1 text-sm text-ink-500 leading-7">{f.body}</p>
+            </a>
+          ))}
+        </div>
+        <ol className="mt-14 grid md:grid-cols-4 gap-4">
+          {['تسأل بلغتك اليومية', 'نبحث في نصوص التشريعات المستخرجة من المصادر الرسمية', 'نعرض المادة كما وردت مع صفحتها ومصدرها', 'نوضح حالة التحقق وحدود الإجابة بصراحة'].map((s, i) => (
+            <li key={s} className="relative rounded-2xl border border-cream-200 bg-white/70 p-5">
+              <span className="font-serif text-4xl text-gold-400 tabular-nums">{(i + 1).toLocaleString('ar-JO')}</span>
+              <p className="mt-2 text-[15px] leading-7 text-ink-700">{s}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid lg:grid-cols-[1fr_1fr] gap-6 items-start">
