@@ -1,0 +1,124 @@
+{
+ "note": "Blind dialect set, written and judged by reading the database before the dialect-restatement change; not used for tuning.",
+ "items": [
+  {
+   "id": "h3-wages-late",
+   "style": "dialect",
+   "question": "صاحب الشغل مأخر راتبي، خلال كم يوم لازم يدفعلي؟",
+   "legislation_id": 81,
+   "expected": [
+    16282
+   ]
+  },
+  {
+   "id": "h3-work-hours",
+   "style": "dialect",
+   "question": "كم ساعة بقدر صاحب الشغل يشغلني باليوم؟",
+   "legislation_id": 81,
+   "expected": [
+    16292
+   ]
+  },
+  {
+   "id": "h3-probation",
+   "style": "dialect",
+   "question": "قديش أقصى مدة لفترة التجربة بالشغل؟",
+   "legislation_id": 81,
+   "expected": [
+    16273
+   ]
+  },
+  {
+   "id": "h3-quit-abuse",
+   "style": "dialect",
+   "question": "المدير بيضربني وبيهينني، بقدر أترك الشغل بدون إشعار؟",
+   "legislation_id": 81,
+   "expected": [
+    16268
+   ]
+  },
+  {
+   "id": "h3-strike-notice",
+   "style": "dialect",
+   "question": "بدنا نضرب عن الشغل، لازم نبلغ صاحب العمل قبل بكم يوم؟",
+   "legislation_id": 81,
+   "expected": [
+    16343
+   ]
+  },
+  {
+   "id": "h3-bad-cheque",
+   "style": "dialect",
+   "question": "واحد أعطاني شيك بدون رصيد، شو عقوبته؟",
+   "legislation_id": 26,
+   "expected": [
+    15284
+   ]
+  },
+  {
+   "id": "h3-threat-gun",
+   "style": "dialect",
+   "question": "جاري رفع علي مسدس وهددني، شو عقوبته؟",
+   "legislation_id": 26,
+   "expected": [
+    15211
+   ]
+  },
+  {
+   "id": "h3-trespass",
+   "style": "dialect",
+   "question": "حدا دخل بيتي غصب عني، شو عقوبته؟",
+   "legislation_id": 26,
+   "expected": [
+    15208
+   ]
+  },
+  {
+   "id": "h3-gift-back",
+   "style": "dialect",
+   "question": "عطيت أخوي هدية وبدي أرجع فيها، بزبط؟",
+   "legislation_id": 27,
+   "expected": [
+    13889,
+    13890,
+    13892
+   ]
+  },
+  {
+   "id": "h3-hidden-defect",
+   "style": "dialect",
+   "question": "اشتريت سيارة وطلع فيها عيب مخفي، بقدر أرجعها للبايع؟",
+   "legislation_id": 27,
+   "expected": [
+    13827
+   ]
+  },
+  {
+   "id": "h3-neighbour-light",
+   "style": "dialect",
+   "question": "جاري بنى حيط وسد الضو عن شباكي، شو بقدر أعمل؟",
+   "legislation_id": 27,
+   "expected": [
+    14317
+   ]
+  },
+  {
+   "id": "h3-info-deadline",
+   "style": "dialect",
+   "question": "طلبت معلومات من دائرة حكومية، خلال كم يوم لازم يردوا علي؟",
+   "legislation_id": 36,
+   "expected": [
+    13075
+   ]
+  },
+  {
+   "id": "h3-school",
+   "style": "dialect",
+   "question": "المدرسة إجبارية ومجانية بالأردن؟",
+   "legislation_id": 63,
+   "expected": [
+    15378
+   ]
+  }
+ ]
+}

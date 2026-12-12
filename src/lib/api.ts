@@ -106,7 +106,11 @@ export interface Claim { text: string; citations: number[] }
 export interface AssistantAnswer {
   claims: Claim[]; questions: string[]; insufficient_evidence: boolean; sources: Hit[];
   retrieval: 'keyword_fts5' | 'keyword_vector_rrf' | string; retrieval_fallback?: string | null; model_fallback?: boolean;
+  /** The server already validated this answer to the same question earlier in this run. */
+  cached?: boolean;
 }
+/** Progress of a streamed answer. `claims` only ever holds sentences that passed the server's citation checks. */
+export interface AssistantProgress { sources: Hit[]; claims: Claim[] }
 export interface CompareChange { operation: 'equal' | 'replace' | 'delete' | 'insert'; before: string; after: string }
 export interface CompareResult { before: Hit; after: Hit; changes: CompareChange[]; notice: string }
 
@@ -116,8 +120,8 @@ export function apiErrorCode(e: unknown): string | null {
   return typeof b?.error === 'string' ? b.error : b?.error?.code ?? null;
 }
 
-/** Reads the buffered SSE answer (`event: answer` then `event: done`). */
-async function assistantStream(question: string, signal?: AbortSignal): Promise<AssistantAnswer> {
+/** Reads the SSE answer as it arrives: `sources`, then `claims` as they are checked, then the authoritative `answer`. */
+async function assistantStream(question: string, onProgress?: (p: AssistantProgress) => void, signal?: AbortSignal): Promise<AssistantAnswer> {
   if (!navigator.onLine) throw new ApiError('offline');
   let r: Response;
   try {
@@ -126,10 +130,28 @@ async function assistantStream(question: string, signal?: AbortSignal): Promise<
   const ct = r.headers.get('content-type') ?? '';
   if (!r.ok) throw new ApiError(ct.includes('json') ? 'http' : 'unavailable', r.status, ct.includes('json') ? await r.json() : null);
   if (!ct.includes('event-stream')) throw new ApiError('unavailable', r.status);
-  const text = await r.text();
-  const m = text.match(/event: answer\ndata: (.*)\n/);
-  if (!m) throw new ApiError('http', 502);
-  return JSON.parse(m[1]) as AssistantAnswer;
+  if (!r.body) throw new ApiError('unavailable', r.status);
+  const reader = r.body.getReader();
+  const decoder = new TextDecoder();
+  const progress: AssistantProgress = { sources: [], claims: [] };
+  let buffer = '';
+  for (;;) {
+    let chunk: ReadableStreamReadResult<Uint8Array>;
+    try { chunk = await reader.read(); } catch (e) { if ((e as Error).name === 'AbortError') throw e; throw new ApiError('unavailable'); }
+    buffer += decoder.decode(chunk.value, { stream: !chunk.done });
+    for (let end = buffer.indexOf('\n\n'); end >= 0; end = buffer.indexOf('\n\n')) {
+      const m = buffer.slice(0, end).match(/^event: (\w+)\ndata: (.*)$/);
+      buffer = buffer.slice(end + 2);
+      if (!m) continue;
+      const data = JSON.parse(m[2]);
+      if (m[1] === 'answer') { void reader.cancel().catch(() => undefined); return data as AssistantAnswer; }
+      if (m[1] === 'error') throw new ApiError('http', data.status, data);
+      if (m[1] === 'sources') progress.sources = data.sources;
+      if (m[1] === 'claims') progress.claims = data.claims;
+      onProgress?.({ ...progress });
+    }
+    if (chunk.done) throw new ApiError('http', 502);
+  }
 }
 
 export const v1 = {

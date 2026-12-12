@@ -3,13 +3,16 @@
   python -m pipeline.api [--port 8787]
 
 GET /api/health
-GET /api/search?q=...&limit=5        keyword/FTS5 retrieval, article-level evidence
+GET /api/search?q=...&limit=5        hybrid retrieval (legacy shape, limit <= 50)
+GET /api/v1/search?q=&page=&page_size=&legislation_id=   every matching article, paginated, with retrieval signals
 GET /api/stats                        data-status counts (actual DB counts)
 GET /api/legislation                  list of ingested legislation
 GET /api/legislation/<id>             articles of one legislation (current versions)
 GET /api/article/<id>                 one article with provenance
 GET /api/original/<document_version_id>   the preserved original PDF exactly as downloaded
-POST /api/explain                     AI explanation endpoint: NOT configured (returns 501). Keys stay server-side.
+GET /api/v1/readiness                 database, AI provider/model and semantic-index status
+POST /api/v1/assistant[/stream]       retrieval -> LLM (OpenAI / Groq / local Ollama) -> validated citations
+POST /api/explain                     legacy adapter over the same assistant. Keys stay server-side.
 """
 from __future__ import annotations
 
@@ -27,9 +30,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from . import db
-from .search import article_payload, legislation_articles, list_legislation, search, stats
-from .intelligence import answer_question, InvalidCitations, ProviderUnavailable
+from .search import article_payload, legislation_articles, list_legislation, stats
+from .intelligence import answer_question, configured_provider, ClientGone, InvalidCitations, ProviderUnavailable, provider_status
+from .retrieval import retrieve, search_compat
+from . import vectors
 from .explorer import page_args, legislation_page, articles_page, amendment_page, compare_articles, article_versions, knowledge_graph
+
+# Fixed provider/validator messages that are safe to log server-side (no question text, keys or response bodies).
+SAFE_LOG_PREFIXES = ('Ollama', 'Provider', 'OpenAI', 'Groq', 'Unsupported AI provider', 'Invalid', 'Unlisted', 'Empty answer')
 
 _rate_lock = threading.Lock()
 _requests = {}
@@ -51,18 +59,44 @@ def allow_request(client):
         return True
 
 
+_answers = {}  # validated answers of this process, so a repeated question is immediate; never written to disk
+_answers_lock = threading.Lock()
+
+
+def _answer_key(question, supplied):
+    try:
+        version = db.configured_path().stat().st_mtime_ns  # a changed database invalidates earlier answers
+    except OSError:
+        version = None
+    return version, ' '.join(question.split()), tuple(supplied)
+
+
+def cached_answer(key):
+    with _answers_lock:
+        return _answers.get(key)
+
+
+def remember_answer(key, result):
+    if result.get('claims') and not result.get('insufficient_evidence'):
+        with _answers_lock:
+            if len(_answers) >= 100:
+                _answers.pop(next(iter(_answers)))
+            _answers[key] = {**result, 'cached': True}
+
+
 def load_config():
     # Environment variables take precedence over the local development file.
     path = Path(os.getenv('LAW_ENV_FILE', str(db.ROOT / 'scripts' / '.env')))
     if path.exists():
         for line in path.read_text(encoding='utf-8-sig').splitlines():
             key, sep, value = line.strip().partition('=')
-            if sep and key in ('OPENAI_API_KEY', 'OPENAI_REASONING_MODEL', 'OPENAI_FALLBACK_MODEL', 'OPENAI_EMBEDDING_MODEL', 'GROQ_API_KEY', 'GROQ_MODEL', 'LAW_AI_PROVIDER', 'LAW_ENABLE_SEMANTIC', 'LAW_SEMANTIC_MIN_SCORE', 'LAW_LEGACY_AI_ENABLED', 'LAW_API_TOKEN'):
+            if sep and key in ('OPENAI_API_KEY', 'OPENAI_REASONING_MODEL', 'OPENAI_FALLBACK_MODEL', 'OPENAI_EMBEDDING_MODEL', 'GROQ_API_KEY', 'GROQ_MODEL', 'LAW_AI_PROVIDER', 'OLLAMA_URL', 'OLLAMA_MODEL', 'OLLAMA_NUM_CTX', 'OLLAMA_NUM_PREDICT', 'OLLAMA_KEEP_ALIVE', 'OLLAMA_TIMEOUT', 'LAW_CONTEXT_CHARS', 'LAW_CONTEXT_ITEMS', 'LAW_DB_PATH', 'LAW_EMBED_MODEL', 'LAW_VECTOR_DB_PATH', 'LAW_ENABLE_SEMANTIC', 'LAW_SEMANTIC_MIN_SCORE', 'LAW_LEGACY_AI_ENABLED', 'LAW_API_TOKEN'):
                 os.environ.setdefault(key, value.strip().strip('"\''))
 
 
 class Handler(BaseHTTPRequestHandler):
     server_version = 'LawSimplyAPI/0.1'
+    streaming = False
 
     def _json(self, code: int, obj) -> None:
         body = json.dumps(obj, ensure_ascii=False).encode('utf-8')
@@ -72,6 +106,31 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store')
         self.end_headers()
         self.wfile.write(body)
+
+    def _event(self, name, obj) -> None:
+        """One server-sent event, flushed at once. The headers go out with the first event, so a failure before any
+        output can still be answered with a normal JSON error."""
+        try:
+            if not self.streaming:
+                self.streaming = True
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('X-Accel-Buffering', 'no')
+                self.end_headers()
+            self.wfile.write(f'event: {name}\ndata: {json.dumps(obj, ensure_ascii=False)}\n\n'.encode('utf-8'))
+            self.wfile.flush()
+        except OSError as exc:
+            raise ClientGone() from exc
+
+    def _assistant_error(self, code, error):
+        if not self.streaming:
+            return self._json(code, {'error': error})
+        try:
+            self._event('error', {'status': code, 'error': error})
+        except ClientGone:
+            pass
+        return None
 
     def log_message(self, fmt, *args):  # quieter logs
         pass  # Queries may contain sensitive information.
@@ -138,20 +197,43 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(400, {'error': {'code': 'invalid_request', 'message': 'Invalid page, page_size, or filter.'}})
             if u.path == '/api/v1/readiness':
                 con.execute('SELECT 1 FROM articles LIMIT 1').fetchone()
-                return self._json(200, {'database': 'ready', 'openai_configured': bool(os.getenv('OPENAI_API_KEY')),
-                                        'model_access_verified': False})
+                ai = provider_status()
+                sem = vectors.status(con)
+                # openai_configured is the frontend's "AI explanation configured" flag (any provider), kept for compatibility.
+                return self._json(200, {'database': 'ready', 'openai_configured': ai['configured'], 'ai_configured': ai['configured'],
+                                        'provider': ai['provider'], 'model': ai['model'], 'model_access_verified': ai['model_access_verified'],
+                                        'ai_detail': ai['detail'],
+                                        'semantic_index': {k: sem.get(k) for k in ('model', 'exists', 'indexed_articles', 'live_articles', 'complete')}})
+            if u.path == '/api/v1/search':
+                q = (qs.get('q') or [''])[0].strip()
+                try:
+                    page, size = page_args(qs)
+                    leg = int(qs['legislation_id'][0]) if 'legislation_id' in qs else None
+                except (ValueError, KeyError, IndexError):
+                    return self._json(400, {'error': {'code': 'invalid_request', 'message': 'Invalid page, page_size or legislation_id.'}})
+                if not 2 <= len(q) <= 500:
+                    return self._json(400, {'error': {'code': 'invalid_request', 'message': 'Query must contain 2–500 characters.'}})
+                return self._json(200, retrieve(con, q, page, size, leg))
             if u.path == '/api/v1/data-quality':
                 s = stats(con)
                 keys = ('sources', 'documentsDiscovered', 'documentsDownloaded', 'downloadFailed', 'legislation', 'legislationByType', 'articlesLive', 'articlesVerified', 'articlesUnverified', 'ocrArticlesAwaitingVerification', 'articlesSuperseded', 'extractedByMethod', 'lowQualityExtractions', 'needsOcr', 'extractionFailed', 'lastIngestion')
                 return self._json(200, {k: s[k] for k in keys})
             if u.path == '/api/health':
-                return self._json(200, {'ok': True, 'searchMode': 'keyword_fts5', 'semanticSearch': False, 'ai': False})
+                sem = vectors.semantic_enabled()
+                return self._json(200, {'ok': True, 'searchMode': 'keyword_vector_rrf' if sem else 'keyword_fts5', 'semanticSearch': sem,
+                                        'ai': provider_status()['configured']})
             if u.path == '/api/search':
                 q = (qs.get('q') or [''])[0][:500]
-                limit = max(1, min(10, int((qs.get('limit') or ['5'])[0])))
-                return self._json(200, search(con, q, limit))
+                try:
+                    limit = max(1, min(50, int((qs.get('limit') or ['5'])[0])))
+                except ValueError:
+                    limit = 5
+                return self._json(200, search_compat(con, q, limit))
             if u.path == '/api/stats':
-                return self._json(200, stats(con))
+                s = stats(con)
+                sem = vectors.semantic_enabled()
+                s['semanticSearch'], s['searchMode'] = sem, ('keyword_vector_rrf' if sem else 'keyword_fts5')
+                return self._json(200, s)
             if u.path == '/api/legislation':
                 return self._json(200, list_legislation(con))
             m = re.fullmatch(r'/api/legislation/(\d+)', u.path)
@@ -164,16 +246,12 @@ class Handler(BaseHTTPRequestHandler):
             m = re.fullmatch(r'/api/original/(\d+)', u.path)
             if m:
                 r = con.execute('SELECT path FROM document_versions WHERE id=?', (int(m.group(1)),)).fetchone()
-<<<<<<< HEAD
-                # Stored paths are relative to the project root that holds data/ (ROOT unless LAWSIMPLY_DB is set).
-                f = (db.DB_PATH.parent.parent / r['path']) if r else None
-                if not f or not f.exists():
-=======
-                source_root = Path(os.getenv('LAW_SOURCE_ROOT', str(db.ROOT))).resolve()
+                # Stored paths are relative to the project root that holds data/raw. LAW_SOURCE_ROOT overrides it;
+                # otherwise the root is the parent of the database's data/ folder.
+                source_root = Path(os.getenv('LAW_SOURCE_ROOT', str(db.configured_path().parent.parent))).resolve()
                 f = (source_root / r['path']).resolve() if r else None
                 raw_root = (source_root / 'data' / 'raw').resolve()
                 if not f or not f.is_relative_to(raw_root) or not f.is_file() or f.suffix.lower() != '.pdf':
->>>>>>> 9f840976c3344e0602a9744256efb636f05f6f9d
                     return self._json(404, {'error': 'not_found'})
                 data = f.read_bytes()
                 self.send_response(200)
@@ -214,29 +292,41 @@ class Handler(BaseHTTPRequestHandler):
             except (ValueError, UnicodeDecodeError):
                 return self._json(400, {'error': {'code': 'invalid_request', 'message': 'Question must contain 4–500 characters.'}})
             try:
-                con = db.connect_ro()
-                try:
-                    supplied = [v.strip() for v in context + facts]
-                    result = answer_question(con, q.strip(), context=supplied) if supplied else answer_question(con, q.strip())
-                finally:
-                    con.close()
+                supplied = [v.strip() for v in context + facts]
+                key = _answer_key(q, supplied)
+                result = cached_answer(key) if path != '/api/v1/simulate' else None
+                if result is None:
+                    options = {'context': supplied} if supplied else {}
+                    if path.endswith('/stream'):
+                        options['on_event'] = self._event
+                    con = db.connect_ro()
+                    try:
+                        result = answer_question(con, q.strip(), **options)
+                    finally:
+                        con.close()
+                    if path != '/api/v1/simulate':
+                        remember_answer(key, result)
                 if path == '/api/v1/simulate':
                     result['simulation_notice'] = 'توضيح تعليمي يعتمد على الوقائع المدخلة والنصوص المسترجعة، وليس توقعاً لنتيجة قضائية.'
                 if path.endswith('/stream'):
-                    # Buffer until all citation checks succeed; never stream unvalidated claims.
-                    data = ('event: answer\ndata: ' + json.dumps(result, ensure_ascii=False) + '\n\nevent: done\ndata: {}\n\n').encode('utf-8')
-                    self.send_response(200)
-                    self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
-                    self.send_header('Cache-Control', 'no-store')
-                    self.send_header('Content-Length', str(len(data)))
-                    self.end_headers()
-                    self.wfile.write(data)
+                    # Sources and checked claims were sent on the way; raw model text never is. `answer` is authoritative.
+                    self._event('answer', result)
+                    self._event('done', {})
                     return None
                 return self._json(200, result)
-            except (ProviderUnavailable, InvalidCitations):
-                return self._json(503, {'error': {'code': 'answer_unavailable', 'message': 'A validated answer is unavailable.'}})
-            except Exception:
-                return self._json(503, {'error': {'code': 'data_unavailable', 'message': 'The data service is unavailable.'}})
+            except ClientGone:
+                return None
+            except (ProviderUnavailable, InvalidCitations) as exc:
+                # Fixed reason codes only: exception text may contain provider details and is never echoed.
+                reason = 'invalid_citations' if isinstance(exc, InvalidCitations) else 'provider_unavailable'
+                # Server-side diagnostics: the exception messages are fixed strings (no question text, no keys).
+                msg = str(exc)
+                safe = msg[:200] if msg.startswith(SAFE_LOG_PREFIXES) else type(exc).__name__
+                print(f'[api] answer unavailable ({reason}): {safe}', file=sys.stderr, flush=True)
+                return self._assistant_error(503, {'code': 'answer_unavailable', 'message': 'A validated answer is unavailable.', 'reason': reason})
+            except Exception as exc:  # noqa: BLE001
+                print(f'[api] assistant error: {type(exc).__name__}', file=sys.stderr, flush=True)
+                return self._assistant_error(503, {'code': 'data_unavailable', 'message': 'The data service is unavailable.'})
         if urlparse(self.path).path == '/api/explain':
             if not self.authorized():
                 return self._json(401, {'error': 'unauthorized'})
@@ -292,7 +382,7 @@ REQUIRED_TABLES = ('legislation', 'articles', 'articles_fts', 'document_versions
 
 def check_database(path=None):
     """Startup diagnostic: read-only open, quick integrity check and schema presence. Raises on failure."""
-    path = path or db.DB_PATH
+    path = Path(path) if path else db.configured_path()
     print(f'[api] database: {path} (exists: {path.is_file()})', flush=True)
     con = db.connect_ro(path)
     try:
@@ -329,10 +419,35 @@ def main():
         print(f'[api] ERROR: {e}', file=sys.stderr, flush=True)
         sys.exit(2)
     except (sqlite3.Error, RuntimeError) as e:
-        print(f'[api] ERROR: database {db.DB_PATH} is not usable: {e}', file=sys.stderr, flush=True)
+        print(f'[api] ERROR: database {db.configured_path()} is not usable: {e}', file=sys.stderr, flush=True)
         sys.exit(3)
     print(f'LawSimply API on http://{a.host}:{a.port}', flush=True)
+    if os.getenv('LAW_WARMUP', '1') != '0':
+        threading.Thread(target=warm_up, daemon=True).start()
     ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
+
+
+def warm_up():
+    """Load the vector index, embedding model and reranker in the background so the first question is not slowed by
+    ~1 min of model loading. Failures only mean retrieval falls back (reported per request), so they are logged."""
+    t0 = time.time()
+    try:  # the LLM first: it needs the largest block of memory
+        provider = configured_provider()
+        if hasattr(provider, 'warm'):
+            provider.warm()
+            print(f'[api] {provider.model} loaded and warm ({time.time() - t0:.0f}s)', flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print(f'[api] LLM warm-up failed: {type(exc).__name__}', flush=True)
+    t0 = time.time()
+    try:
+        con = db.connect_ro()
+        try:
+            retrieve(con, 'إجازة العامل السنوية', page_size=1)
+        finally:
+            con.close()
+        print(f'[api] retrieval models ready ({time.time() - t0:.0f}s)', flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print(f'[api] warm-up failed: {type(exc).__name__}', flush=True)
 
 
 if __name__ == '__main__':

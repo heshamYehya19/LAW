@@ -1,0 +1,3896 @@
+[
+ {
+  "id": "labour-notice",
+  "question": "شو حقوقي إذا بدي أنهي عقد العمل؟ لازم أعطي إشعار؟",
+  "expected": [
+   16263
+  ],
+  "http": 200,
+  "seconds": 272.2,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3549,
+   "output_tokens": 437,
+   "total_tokens": 3986,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 263.3,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "إذا أردت أن تنهي عقد العمل، يجب أن تعطي إشعارا لصاحب العمل قبل شهر واحد على الأقل. هذا وفقاً لمادة من قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته.",
+    "citations": [
+     16263
+    ]
+   },
+   {
+    "text": "إذا كان الإشعار من صاحب العمل، فله أن يعفي العامل من العمل خلال مدته وله أن يشغله إلا في الأيام السبعة الأخيرة منها.",
+    "citations": [
+     16263
+    ]
+   },
+   {
+    "text": "إذا كان الإشعار من العامل، وترك العمل قبل انقضاء مدة الإشعار، فلا يستحق أجرا عن فترة تركه العمل.",
+    "citations": [
+     16263
+    ]
+   }
+  ],
+  "questions": [
+   "ماذا تفعل إذا أردت أن تنهي عقد العمل؟",
+   "هل يجب أن تعطي إشعارا لصاحب العمل قبل أن تنهي عقد العمل؟",
+   "ماذا تفعل إذا كان الإشعار من صاحب العمل؟"
+  ],
+  "citations_total": 3,
+  "citations_live_in_db": 3,
+  "citations_in_sources": 3,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   16263
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    16263,
+    16266,
+    16268,
+    16254,
+    16270,
+    16343,
+    17537,
+    13309
+   ],
+   "excerpted": [
+    16268,
+    17537,
+    13309
+   ],
+   "excluded": [
+    {
+     "id": 16273,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16317,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17759,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13279,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13235,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17355,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13683,
+     "reason": "context_budget"
+    },
+    {
+     "id": 14116,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17852,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16261,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17357,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15828,
+     "reason": "context_budget"
+    }
+   ],
+   "used_chars": 6817
+  },
+  "validation": {
+   "claims_received": 6,
+   "claims_kept": 3,
+   "dropped": [],
+   "citations_checked": 6,
+   "citations_pruned": 0,
+   "duplicates_removed": 3,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 170,
+  "sources": [
+   {
+    "id": 16263,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16266,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «7]» (غير مؤكد)"
+   },
+   {
+    "id": 16268,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «9]» (غير مؤكد)"
+   },
+   {
+    "id": 16254,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «0» (غير مؤكد)"
+   },
+   {
+    "id": 16270,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «١» (غير مؤكد)"
+   },
+   {
+    "id": 16343,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 17537,
+    "title": "قانون التجارة وتعديلاته رقم 12 لسنة 1966",
+    "label": "مادة — رقمها كما قرأه OCR «١» (غير مؤكد)"
+   },
+   {
+    "id": 13309,
+    "title": "قانون اصول المحاكمات المدنية وتعديلاته رقم 24 لسنة 1988",
+    "label": "مادة — رقمها كما قرأه OCR «( 94» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "labour-annual-leave",
+  "question": "كم يوم الإجازة السنوية للعامل في قانون العمل؟",
+  "expected": [
+   16295
+  ],
+  "http": 200,
+  "seconds": 264.9,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3258,
+   "output_tokens": 470,
+   "total_tokens": 3728,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 245.0,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "حسب قانون العمل، يحق للعامل الحصول على إجازة سنوية مدتها أربعة عشر يوماً عن كل سنة خدمة، مع استثناء إذا تم الاتفاق على أكثر من ذلك على أن مدة الإجازة السنوية تكون واحداً وعشرين يوماً إذا أمضى في الخدمة لدى صاحب العمل نفسه خمس سنوات متصلة.",
+    "citations": [
+     16295
+    ]
+   },
+   {
+    "text": "يمكن تأجيل إجازة العامل عن أي سنة بالاتفاق بين العامل وصاحب العمل إلى السنة التالية مباشرة لتلك السنة، ويسقط حق العامل في الإجازة المؤجلة إذا انقضت السنة التي أجلت إليه ولم يطلب استعمالها خلال تلك السنة.",
+    "citations": [
+     16295
+    ]
+   },
+   {
+    "text": "يحق للعامل الحصول على إجازة مدتها أربعة أشهر دون أجر إذا التحق للدراسة في جامعة أو معهد أو كلية معترف بها بصورة رسمية.",
+    "citations": [
+     16298
+    ]
+   },
+   {
+    "text": "يحق للعامل الحصول على إجازة أبوة مدتها ثلاثة أيام مدفوعة الأجر.",
+    "citations": [
+     16298
+    ]
+   },
+   {
+    "text": "يحق للعامل الحصول على إجازة مرضية مدتها أربعة عشر يوماً خلال السنة الواحدة بأجر كامل بناء على تقرير من الطبيب المعتمد من قبل المؤسسة.",
+    "citations": [
+     16297
+    ]
+   }
+  ],
+  "questions": [
+   "هل يمكن تأجيل إجازة العامل عن أي سنة؟",
+   "ما هي مدة الإجازة السنوية للعامل؟",
+   "هل يحق للعامل الحصول على إجازة دون أجر؟"
+  ],
+  "citations_total": 5,
+  "citations_live_in_db": 5,
+  "citations_in_sources": 5,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   16295,
+   16297,
+   16298
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    16295,
+    16298,
+    16297,
+    16293,
+    16265,
+    16300,
+    16296,
+    16271,
+    16267,
+    16266
+   ],
+   "excerpted": [
+    16295,
+    16271,
+    16266
+   ],
+   "excluded": [
+    {
+     "id": 16320,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16292,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16303,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16286,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16302,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16333,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16284,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16307,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16343,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16299,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 5929
+  },
+  "validation": {
+   "claims_received": 6,
+   "claims_kept": 5,
+   "dropped": [
+    {
+     "text": "يمكن تجديد الإجازة المرضية لمدة أربعة عشر يوماً أخرى بأجر كامل إذا كان نزيل أحد المستشفيات بناء على تقرير من الطبيب المعتمد.",
+     "reason": "not_about_the_question",
+     "score": -4.6
+    }
+   ],
+   "citations_checked": 6,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 49,
+  "sources": [
+   {
+    "id": 16295,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «09» (غير مؤكد)"
+   },
+   {
+    "id": 16298,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «717» (غير مؤكد)"
+   },
+   {
+    "id": 16297,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «716» (غير مؤكد)"
+   },
+   {
+    "id": 16293,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «1» (غير مؤكد)"
+   },
+   {
+    "id": 16265,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16300,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «710» (غير مؤكد)"
+   },
+   {
+    "id": 16296,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «7» (غير مؤكد)"
+   },
+   {
+    "id": 16271,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «]» (غير مؤكد)"
+   },
+   {
+    "id": 16267,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «0» (غير مؤكد)"
+   },
+   {
+    "id": 16266,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «7]» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "labour-arbitrary-dismissal",
+  "question": "صاحب الشغل فنشني بدون سبب، شو بعمل؟",
+  "expected": [
+   16265
+  ],
+  "http": 200,
+  "seconds": 231.2,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3578,
+   "output_tokens": 345,
+   "total_tokens": 3923,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 208.2,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "إذا كان الفصل من العمل تعسفياً، فيجب على صاحب العمل إعادة العامل إلى عمله الأصلي أو دفع تعويض له يعادل أجره نصف شهر عن كل سنة من سنوات خدمته.",
+    "citations": [
+     16265
+    ]
+   }
+  ],
+  "questions": [
+   "ما هي الحالات التي يُسمح فيها لصاحب العمل بفصل العامل دون إشعار؟",
+   "كم مدة يجب على صاحب العمل أن يرسل إنذارًا كتابيًا إلى العامل قبل الفصل؟",
+   "كم مدة يجب على صاحب العمل أن يرسل إنذارًا كتابيًا إلى العامل قبل إيقاف أي آلة؟"
+  ],
+  "citations_total": 1,
+  "citations_live_in_db": 1,
+  "citations_in_sources": 1,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   16265
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    16265,
+    16267,
+    16266,
+    16333,
+    16340,
+    16317,
+    16290,
+    16315,
+    17487
+   ],
+   "excerpted": [
+    16266,
+    16333,
+    16290
+   ],
+   "excluded": [
+    {
+     "id": 15601,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16286,
+     "reason": "context_budget"
+    },
+    {
+     "id": 14748,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16344,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16023,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16263,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16326,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16309,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16291,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16270,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16273,
+     "reason": "context_budget"
+    }
+   ],
+   "used_chars": 6796
+  },
+  "validation": {
+   "claims_received": 5,
+   "claims_kept": 1,
+   "dropped": [
+    {
+     "text": "يحق للعامل المطالبة بتعويض إضافي لا يقل عن أجور ستة أشهر ولا يزيد على اثني عشر شهراً.",
+     "reason": "not_about_the_question",
+     "score": -4.4
+    },
+    {
+     "text": "لا يجوز لأي صاحب عمل خلال النظر في النزاع العمالي لدى مندوب التوفيق أو مجلس التوفيق أو المحكمة العمالية القيام بأي من الأعمال.",
+     "reason": "not_about_the_question",
+     "score": -4.5
+    },
+    {
+     "text": "يجب على صاحب العمل أن يدفع للعامل أجور المحسومة بصورة غير قانونية.",
+     "reason": "not_about_the_question",
+     "score": -4.6
+    },
+    {
+     "text": "يحق للوزير إغلاق المؤسسة أو مكان العمل كلياً أو جزئياً أو إيقاف أي آلة فيهما.",
+     "reason": "not_about_the_question",
+     "score": -5.8
+    }
+   ],
+   "citations_checked": 5,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 176,
+  "sources": [
+   {
+    "id": 16265,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16267,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «0» (غير مؤكد)"
+   },
+   {
+    "id": 16266,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «7]» (غير مؤكد)"
+   },
+   {
+    "id": 16333,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16340,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «]» (غير مؤكد)"
+   },
+   {
+    "id": 16317,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «0» (غير مؤكد)"
+   },
+   {
+    "id": 16290,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «6» (غير مؤكد)"
+   },
+   {
+    "id": 16315,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «0» (غير مؤكد)"
+   },
+   {
+    "id": 17487,
+    "title": "قانون التجارة وتعديلاته رقم 12 لسنة 1966",
+    "label": "مادة — رقمها كما قرأه OCR «0» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "const-language",
+  "question": "ما هي اللغة الرسمية في الأردن حسب الدستور؟",
+  "expected": [
+   15364
+  ],
+  "http": 200,
+  "seconds": 194.9,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3133,
+   "output_tokens": 162,
+   "total_tokens": 3295,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 179.1,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "اللغة الرسمية في الأردن هي اللغة العربية، وفقًا لمادة من الدستور الأردني وتعديلاته.",
+    "citations": [
+     15364
+    ]
+   }
+  ],
+  "questions": [
+   "هل هناك أي تعديلات على اللغة الرسمية في الأردن؟",
+   "هل هناك أي معلومات أخرى عن اللغة الرسمية في الأردن؟"
+  ],
+  "citations_total": 1,
+  "citations_live_in_db": 1,
+  "citations_in_sources": 1,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   15364
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    15364,
+    15474,
+    15368,
+    15414,
+    15399,
+    15412,
+    15401,
+    15362,
+    15390,
+    15416
+   ],
+   "excerpted": [],
+   "excluded": [
+    {
+     "id": 15472,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15469,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15431,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15475,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15422,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15413,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15385,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15415,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15367,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15427,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 5355
+  },
+  "validation": {
+   "claims_received": 3,
+   "claims_kept": 1,
+   "dropped": [
+    {
+     "text": "لا توجد أي تعديلات على اللغة الرسمية في الأردن.",
+     "reason": "no_citation",
+     "invalid_refs": []
+    },
+    {
+     "text": "لا توجد أي معلومات أخرى في المصادر المرفقة عن اللغة الرسمية في الأردن.",
+     "reason": "no_citation",
+     "invalid_refs": []
+    }
+   ],
+   "citations_checked": 1,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 65,
+  "sources": [
+   {
+    "id": 15364,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 15474,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 15368,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «(7)» (غير مؤكد)"
+   },
+   {
+    "id": 15414,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «(09)\"» (غير مؤكد)"
+   },
+   {
+    "id": 15399,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «(47)» (غير مؤكد)"
+   },
+   {
+    "id": 15412,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 15401,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «(40)» (غير مؤكد)"
+   },
+   {
+    "id": 15362,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "الديباجة / العنوان"
+   },
+   {
+    "id": 15390,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «(4)» (غير مؤكد)"
+   },
+   {
+    "id": 15416,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «(21) \"» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "const-arrest",
+  "question": "هل يجوز القبض على شخص أو توقيفه بدون قانون؟",
+  "expected": [
+   15370
+  ],
+  "http": 200,
+  "seconds": 279.5,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3736,
+   "output_tokens": 315,
+   "total_tokens": 4051,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 252.5,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "لا يجوز القبض على شخص أو توقيفه بدون قانون، وفقًا للالدستور الأردني وتعديلاته.",
+    "citations": [
+     15370
+    ]
+   },
+   {
+    "text": "يمكن القبض على شخص أو توقيفه في حالات معينة، مثل التلبس بجريمة جنائية، وفقًا لقانون اصول المحاكمات الجزائية وتعديلاته رقم 9 لسنة 1961.",
+    "citations": [
+     14748
+    ]
+   },
+   {
+    "text": "لا يجوز ملاحقة القاضي إلا بعد الحصول على إذن من المجلس، وفقًا لقانون استقلال القضاء وتعديلاته رقم 29 لسنة 2014.",
+    "citations": [
+     13010
+    ]
+   },
+   {
+    "text": "لا يجوز التوقيف الاحتياطي للأشخاص إلا في حالات محددة، مثل جرم التهرب الجمركي، وفقًا لقانون الجمارك رقم 20 لسنة 1998 وتعديلاته.",
+    "citations": [
+     16894
+    ]
+   },
+   {
+    "text": "لا تحول دون الملاحقة في المملكة الأحكام الصادرة في الخارج في أي جريمة من الجرائم المبينة في قانون العقوبات وتعديلاته رقم 16 لسنة 1960.",
+    "citations": [
+     14908
+    ]
+   }
+  ],
+  "questions": [],
+  "citations_total": 5,
+  "citations_live_in_db": 5,
+  "citations_in_sources": 5,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   13010,
+   14748,
+   14908,
+   15370,
+   16894
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    15370,
+    14748,
+    13010,
+    14750,
+    16894,
+    15203,
+    14908,
+    14933,
+    14765,
+    15207
+   ],
+   "excerpted": [
+    14748,
+    14750,
+    15207
+   ],
+   "excluded": [
+    {
+     "id": 15377,
+     "reason": "item_limit"
+    },
+    {
+     "id": 14749,
+     "reason": "item_limit"
+    },
+    {
+     "id": 14751,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16924,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13192,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15251,
+     "reason": "item_limit"
+    },
+    {
+     "id": 14795,
+     "reason": "item_limit"
+    },
+    {
+     "id": 14685,
+     "reason": "item_limit"
+    },
+    {
+     "id": 14752,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15018,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 6980
+  },
+  "validation": {
+   "claims_received": 5,
+   "claims_kept": 5,
+   "dropped": [],
+   "citations_checked": 5,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 2,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 294,
+  "sources": [
+   {
+    "id": 15370,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 14748,
+    "title": "قانون اصول المحاكمات الجزائية وتعديلاته رقم 9 لسنة 1961",
+    "label": "مادة — رقمها كما قرأه OCR «( 94» (غير مؤكد)"
+   },
+   {
+    "id": 13010,
+    "title": "قانون استقلال القضاء وتعديلاته رقم 29 لسنة 2014",
+    "label": "مادة — رقمها كما قرأه OCR «( 78» (غير مؤكد)"
+   },
+   {
+    "id": 14750,
+    "title": "قانون اصول المحاكمات الجزائية وتعديلاته رقم 9 لسنة 1961",
+    "label": "مادة — رقمها كما قرأه OCR «١١6 مكررة» (غير مؤكد)"
+   },
+   {
+    "id": 16894,
+    "title": "قانون الجمارك رقم 20 لسنة1998 وتعديلاته",
+    "label": "المادة (192)"
+   },
+   {
+    "id": 15203,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 44» (غير مؤكد)"
+   },
+   {
+    "id": 14908,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 14933,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 41» (غير مؤكد)"
+   },
+   {
+    "id": 14765,
+    "title": "قانون اصول المحاكمات الجزائية وتعديلاته رقم 9 لسنة 1961",
+    "label": "مادة — رقمها كما قرأه OCR «( 705» (غير مؤكد)"
+   },
+   {
+    "id": 15207,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 47» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "const-home",
+  "question": "بيحقلهم للشرطة يدخلوا البيت بدون إذن؟",
+  "expected": [
+   15371
+  ],
+  "http": 200,
+  "seconds": 296.5,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3225,
+   "output_tokens": 500,
+   "total_tokens": 3725,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 278.3,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "ومع ذلك، هناك بعض الاستثناءات التي تسمح للشرطة دخول المنازل دون إذن، مثل إذا كان الشخص مشتبهاً في ارتكاب جريمة (قانون اصول المحاكمات الجزائية وتعديلاته رقم 9 لسنة 1961).",
+    "citations": [
+     14743
+    ]
+   },
+   {
+    "text": "كما يسمح للشرطة دخول المنازل دون إذن في حالات الاستجابة لنداء الساكن أو أحد الموجودين في المكان (قانون اصول المحاكمات الجزائية وتعديلاته رقم 9 لسنة 1961).",
+    "citations": [
+     14743
+    ]
+   }
+  ],
+  "questions": [
+   "هل هناك أي استثناءات أخرى التي تسمح للشرطة دخول المنازل دون إذن؟",
+   "كيف يتم الحصول على إذن من المحكمة أو الساكن أو أحد الموجودين في المكان؟",
+   "هل هناك أي إجراءات أخرى التي يجب على الشرطة اتباعها عند دخول المنازل دون إذن؟"
+  ],
+  "citations_total": 2,
+  "citations_live_in_db": 2,
+  "citations_in_sources": 2,
+  "expected_in_context": true,
+  "expected_cited": false,
+  "cited_ids": [
+   14743
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    14731,
+    15371,
+    17408,
+    14743,
+    16109,
+    14901,
+    14489,
+    14361,
+    13539,
+    17381
+   ],
+   "excerpted": [
+    17408,
+    14901,
+    17381
+   ],
+   "excluded": [
+    {
+     "id": 18000,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16856,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13119,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13192,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16255,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15208,
+     "reason": "item_limit"
+    },
+    {
+     "id": 14488,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13309,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16881,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13224,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 5539
+  },
+  "validation": {
+   "claims_received": 5,
+   "claims_kept": 2,
+   "dropped": [
+    {
+     "text": "لا، لا يحق للشرطة دخول المسكن بدون إذن، وفقًا لمادة من قانون اصول المحاكمات الجزائية وتعديلاته رقم 9 لسنة 1961.",
+     "reason": "unsupported_by_cited_sources",
+     "support": 0.07
+    },
+    {
+     "text": "ومع ذلك، يجب على الشرطة أن تتبع الإجراءات المنصوص عليها في القانون، مثل الحصول على مذكرة أو إذن من المحكمة (قانون اصول المحاكمات الجزائية وتعديلاته رقم 9 لسنة 1961).",
+     "reason": "unsupported_by_cited_sources",
+     "support": 0.05
+    },
+    {
+     "text": "كما يتعين على الشرطة أن تتبع الإجراءات المنصوص عليها في القانون، مثل الحصول على إذن من الساكن أو أحد الموجودين في المكان (قانون اصول المحاكمات الجزائية وتعديلاته رقم 9 لسنة 1961).",
+     "reason": "unsupported_by_cited_sources",
+     "support": 0.05
+    }
+   ],
+   "citations_checked": 5,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 4,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 156,
+  "sources": [
+   {
+    "id": 14731,
+    "title": "قانون اصول المحاكمات الجزائية وتعديلاته رقم 9 لسنة 1961",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 15371,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «(9)» (غير مؤكد)"
+   },
+   {
+    "id": 17408,
+    "title": "قانون حماية المستهلك رقم (7) لسنة 2017",
+    "label": "مادة — رقمها كما قرأه OCR «١]» (غير مؤكد)"
+   },
+   {
+    "id": 14743,
+    "title": "قانون اصول المحاكمات الجزائية وتعديلاته رقم 9 لسنة 1961",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 16109,
+    "title": "قانون الضمان الاجتماعي",
+    "label": "مادة — رقمها كما قرأه OCR «57» (غير مؤكد)"
+   },
+   {
+    "id": 14901,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "الديباجة / العنوان"
+   },
+   {
+    "id": 14489,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «( 177» (غير مؤكد)"
+   },
+   {
+    "id": 14361,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 13539,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 17381,
+    "title": "قانون ضريبة الدخل وتعديلاته رقم 34 لسنة 2014",
+    "label": "مادة — رقمها كما قرأه OCR «09» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "penal-theft",
+  "question": "ما هو تعريف السرقة في قانون العقوبات؟",
+  "expected": [
+   15261
+  ],
+  "http": 200,
+  "seconds": 229.5,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 2695,
+   "output_tokens": 375,
+   "total_tokens": 3070,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 208.4,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "تعريف السرقة في قانون العقوبات هو أخذ مال الغير المنقول دون رضاه، وتشمل لفظة (مال) القوى المحرزة.",
+    "citations": [
+     15261
+    ]
+   },
+   {
+    "text": "وتشمل السرقة أخذ المال وإزالته من مكانه ونقله، وإذا كان متصلاً بغير منقول ففصله عنه فصلاً تاماً ونقله.",
+    "citations": [
+     15261
+    ]
+   },
+   {
+    "text": "ويُعاقب بالحبس من سنتين إلى ثلاث سنوات على السرقات التي تحصل في حالات معينة، مثل السرقة في بيت السكن أو في مكان خاص أو مكان عبادة.",
+    "citations": [
+     15269
+    ]
+   },
+   {
+    "text": "ويُعاقب بالأشغال على السرقات التي تحصل في حالات العصيان أو الاضطرابات أو الحرب أو الحريق أو غرق سفينة أو أي نائبة أخرى.",
+    "citations": [
+     15267
+    ]
+   },
+   {
+    "text": "ويُعاقب بالأشغال المؤبدة أو المؤقتة مدة لا تنقص عن خمس عشرة سنة على السرقات التي تحصل في حالات معينة، مثل السرقة ليلاً أو بفعل شخصين أو أكثر.",
+    "citations": [
+     15262
+    ]
+   }
+  ],
+  "questions": [
+   "ما هي حالات السرقة التي تحصل فيها عقوبة الحبس من سنتين إلى ثلاث سنوات؟",
+   "ما هي حالات السرقة التي تحصل فيها عقوبة الأشغال؟",
+   "ما هي حالات السرقة التي تحصل فيها عقوبة الأشغال المؤبدة أو المؤقتة؟"
+  ],
+  "citations_total": 5,
+  "citations_live_in_db": 5,
+  "citations_in_sources": 5,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   15261,
+   15262,
+   15267,
+   15269
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    15271,
+    15272,
+    15261,
+    15269,
+    15267,
+    15262,
+    15270,
+    15276,
+    15200,
+    15275
+   ],
+   "excerpted": [],
+   "excluded": [
+    {
+     "id": 15265,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15274,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15273,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15266,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15263,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15264,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15065,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15008,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15107,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15108,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 4251
+  },
+  "validation": {
+   "claims_received": 5,
+   "claims_kept": 5,
+   "dropped": [],
+   "citations_checked": 5,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 150,
+  "sources": [
+   {
+    "id": 15271,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 508» (غير مؤكد)"
+   },
+   {
+    "id": 15272,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 504» (غير مؤكد)"
+   },
+   {
+    "id": 15261,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 19» (غير مؤكد)"
+   },
+   {
+    "id": 15269,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 505» (غير مؤكد)"
+   },
+   {
+    "id": 15267,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 505» (غير مؤكد)"
+   },
+   {
+    "id": 15262,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 406» (غير مؤكد)"
+   },
+   {
+    "id": 15270,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 15276,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 517» (غير مؤكد)"
+   },
+   {
+    "id": 15200,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 41» (غير مؤكد)"
+   },
+   {
+    "id": 15275,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 517» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "civil-void-contract",
+  "question": "ما حكم العقد الباطل في القانون المدني؟",
+  "expected": [
+   13500
+  ],
+  "http": 200,
+  "seconds": 221.9,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 2257,
+   "output_tokens": 419,
+   "total_tokens": 2676,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 204.6,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "حكم العقد الباطل في القانون المدني هو بطلان العقد كله، إلا إذا كانت حصة كل شق معينة، في البطلان في الشق الباطل ويبقى صحيحا في الباقي. (، باب 1، قانون مدني رقم 43 لسنة 1976)",
+    "citations": [
+     13501
+    ]
+   },
+   {
+    "text": "العقد الباطل هو الذي فرضه القانون لانعقاده ولا يترتب عليه أي اثر ولا ترد عليه الاجازة. (، باب 1، قانون مدني رقم 43 لسنة 1976)",
+    "citations": [
+     13500
+    ]
+   },
+   {
+    "text": "يمكن الرجوع عن الهبة رضاء أو قضاء، ويعتبر الرجوع عن الهبة بطلا لاثر العقد. (، باب 1، قانون مدني رقم 43 لسنة 1976)",
+    "citations": [
+     13893
+    ]
+   },
+   {
+    "text": "حكم العقد يثبت في المعقود عليه وبدله بمجرد انعقاده دون توقف على القبض أو أي شئ آخر. (، باب 1، قانون مدني رقم 43 لسنة 1976)",
+    "citations": [
+     13529
+    ]
+   },
+   {
+    "text": "يمكن فسخ العقد إذا ظهر أن البائع قد زاد في بيان مقدار راس المال، أو إذا لم يكن راس مال المبيع معروفا عند التعاقد. (، باب 1، قانون مدني رقم 43 لسنة 1976)",
+    "citations": [
+     13800
+    ]
+   }
+  ],
+  "questions": [
+   "ما هي الشروط التي تجعل العقد الباطل؟",
+   "ما هي آثار العقد بالنسبة للمتعاقدين؟",
+   "ما هي الحالات التي يمكن فيها الرجوع عن الهبة؟"
+  ],
+  "citations_total": 5,
+  "citations_live_in_db": 5,
+  "citations_in_sources": 5,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   13500,
+   13501,
+   13529,
+   13800,
+   13893
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    13501,
+    13500,
+    13495,
+    14220,
+    13893,
+    13529,
+    13903,
+    13449,
+    13491,
+    13800
+   ],
+   "excerpted": [],
+   "excluded": [
+    {
+     "id": 13534,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13493,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13508,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13442,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13440,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13426,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13930,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13352,
+     "reason": "item_limit"
+    },
+    {
+     "id": 14168,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13572,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 3317
+  },
+  "validation": {
+   "claims_received": 5,
+   "claims_kept": 5,
+   "dropped": [],
+   "citations_checked": 5,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 5,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 161,
+  "sources": [
+   {
+    "id": 13501,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 13500,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 13495,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 14220,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «( 974» (غير مؤكد)"
+   },
+   {
+    "id": 13893,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 13529,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 13903,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 13449,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 13491,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 13800,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «( 476» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "civil-tort",
+  "question": "واحد سببلي ضرر، بقدر أطالبه بتعويض؟",
+  "expected": [
+   13583
+  ],
+  "http": 200,
+  "seconds": 321.5,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 2333,
+   "output_tokens": 506,
+   "total_tokens": 2839,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 196.8,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "حسب القانون المدني، يلزم الفاعل الضار بضمان الضرر، سواء كان معروفاً أو غير معروف، ولو كان غير مميز بضمان الضرر.\n(مصدر:)",
+    "citations": [
+     13583
+    ]
+   },
+   {
+    "text": "ويجوز للمحكمة أن تنقص مقدار الضمان أو أن لا تحكم بضمان ما إذا كان المتضرر قد اشترك بفعله في احداث الضرر أو زاد فيه.\n(مصدر:)",
+    "citations": [
+     13591
+    ]
+   },
+   {
+    "text": "وما إذا كان المدين قد ادى ديناً، فلا يجوز أن يتمسك بضمانات هذا الحق اضراراً بالغير إلا إذا كان يجهل وجوده وكان له في ذلك عذر مقبول.\n(مصدر:)",
+    "citations": [
+     13676
+    ]
+   },
+   {
+    "text": "ويتحمل الشخص المفوض بادارة شركة التضامن مسؤولية ضمان أي ضرر يلحقه بالشركة أو يلحق بها بسبب اهماله أو تقصيره.\n(مصدر:)",
+    "citations": [
+     17752
+    ]
+   }
+  ],
+  "questions": [
+   "هل يلزم الفاعل الضار بضمان الضرر إذا كان غير مميز بضمان الضرر؟",
+   "كم مدة التي يسمح للمحكمة بتقدير مقدار الضمان؟",
+   "ما هي المدة التي يسمح للضامن أو المضمون عنه بتقديم الالتزام موضوع التنفيذ؟"
+  ],
+  "citations_total": 4,
+  "citations_live_in_db": 4,
+  "citations_in_sources": 4,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   13583,
+   13591,
+   13676,
+   17752
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    13615,
+    13583,
+    13591,
+    13687,
+    13648,
+    13676,
+    17752,
+    13594,
+    13684,
+    17212
+   ],
+   "excerpted": [
+    17752
+   ],
+   "excluded": [
+    {
+     "id": 13599,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13688,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13825,
+     "reason": "item_limit"
+    },
+    {
+     "id": 17080,
+     "reason": "item_limit"
+    },
+    {
+     "id": 17219,
+     "reason": "item_limit"
+    },
+    {
+     "id": 14222,
+     "reason": "item_limit"
+    },
+    {
+     "id": 17186,
+     "reason": "item_limit"
+    },
+    {
+     "id": 17210,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13584,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13588,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 3174
+  },
+  "validation": {
+   "claims_received": 6,
+   "claims_kept": 4,
+   "dropped": [
+    {
+     "text": "وما إذا كان الضمان مقدرا في القانون أو العقد، تقدر المحكمة مقدار الضمان بما يساوي الضرر الواقع فعلا.\n(مصدر:)",
+     "reason": "not_about_the_question",
+     "score": -4.0
+    },
+    {
+     "text": "ويترتب على اعذار الدائن أن يصير الشيء محل الالتزام في ضمان الدائن، ويكون للمدين الحق في ايداعه على نفقة الدائن.\n(مصدر:)",
+     "reason": "not_about_the_question",
+     "score": -3.3
+    }
+   ],
+   "citations_checked": 6,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": true,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 209,
+  "sources": [
+   {
+    "id": 13615,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 13583,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «( 755» (غير مؤكد)"
+   },
+   {
+    "id": 13591,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «( 776» (غير مؤكد)"
+   },
+   {
+    "id": 13687,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «( 77١» (غير مؤكد)"
+   },
+   {
+    "id": 13648,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 13676,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 17752,
+    "title": "قانون الشركات رقم (22) لسنة 1997  وتعديلاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 13594,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «( 719» (غير مؤكد)"
+   },
+   {
+    "id": 13684,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «( ٠١» (غير مؤكد)"
+   },
+   {
+    "id": 17212,
+    "title": "قانون ضمان الحقوق بالاموال المنقولة رقم 20 لسنة 2018​",
+    "label": "مادة — رقمها كما قرأه OCR «١» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "consumer-defect",
+  "question": "اشتريت بضاعة خربانة، بقدر أرجعها وآخذ مصاري؟",
+  "expected": [
+   17405,
+   17404
+  ],
+  "http": 200,
+  "seconds": 328.3,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3682,
+   "output_tokens": 484,
+   "total_tokens": 4166,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 301.7,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "حسناً، إذا اشتريت بضاعة خربانة، يمكنك إرجاعها واسترداد ثمنها إذا طلبت ذلك من المزود. هذا وفقًا لقانون حماية المستهلك رقم (7) لسنة 2017، المادة غير معروفة رقمًا.",
+    "citations": [
+     17405
+    ]
+   },
+   {
+    "text": "إذا لم يتمكن المزود من إرجاع السلعة بسبب ظهور العيب بعد استهلاك المستهلك لها، يلتزم المزود بدفع مبلغ يعادل قيمة الضرر. هذا وفقًا لقانون حماية المستهلك رقم (7) لسنة 2017، المادة غير معروفة رقمًا.",
+    "citations": [
+     17405
+    ]
+   },
+   {
+    "text": "يمكنك أيضًا استرداد ثمن السلعة إذا ظهر العيب في الخدمة بعد تلقي المستهلك منها. هذا وفقًا لقانون حماية المستهلك رقم (7) لسنة 2017، المادة غير معروفة رقمًا.",
+    "citations": [
+     17405
+    ]
+   },
+   {
+    "text": "إذا استهلكت السلعة ولم تكن معيبة عند الاستهلاك، لا يمكنك إرجاعها واسترداد ثمنها. هذا وفقًا لقانون حماية المستهلك رقم (7) لسنة 2017، المادة غير معروفة رقمًا.",
+    "citations": [
+     17405
+    ]
+   }
+  ],
+  "questions": [],
+  "citations_total": 4,
+  "citations_live_in_db": 4,
+  "citations_in_sources": 4,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   17405
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    17405,
+    13825,
+    13852,
+    13838,
+    14438,
+    17404,
+    13832,
+    17816,
+    13844,
+    17503
+   ],
+   "excerpted": [
+    17404,
+    17816,
+    17503
+   ],
+   "excluded": [
+    {
+     "id": 14190,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13526,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13819,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13842,
+     "reason": "item_limit"
+    },
+    {
+     "id": 14415,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13841,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13309,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13812,
+     "reason": "item_limit"
+    },
+    {
+     "id": 17403,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16814,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 6879
+  },
+  "validation": {
+   "claims_received": 6,
+   "claims_kept": 4,
+   "dropped": [],
+   "citations_checked": 6,
+   "citations_pruned": 0,
+   "duplicates_removed": 2,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 161,
+  "sources": [
+   {
+    "id": 17405,
+    "title": "قانون حماية المستهلك رقم (7) لسنة 2017",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 13825,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 13852,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 13838,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «( 574» (غير مؤكد)"
+   },
+   {
+    "id": 14438,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 17404,
+    "title": "قانون حماية المستهلك رقم (7) لسنة 2017",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 13832,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «( 518» (غير مؤكد)"
+   },
+   {
+    "id": 17816,
+    "title": "قانون الشركات رقم (22) لسنة 1997  وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «10 مكرر» (غير مؤكد)"
+   },
+   {
+    "id": 13844,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 17503,
+    "title": "قانون التجارة وتعديلاته رقم 12 لسنة 1966",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   }
+  ]
+ },
+ {
+  "id": "customs-smuggling",
+  "question": "ما هو تعريف التهريب في قانون الجمارك؟",
+  "expected": [
+   16905
+  ],
+  "http": 200,
+  "seconds": 277.8,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 2736,
+   "output_tokens": 525,
+   "total_tokens": 3261,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 257.8,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "التعريف القانوني للتهريب هو إدخال البضائع إلى بلاد أو إخراجها منها بصورة مخالفة للتشريعات المعمول بها دون أداء الرسوم الجمركية والرسوم والضرائب الأخرى كليًا أو جزئيًا أو خلافًا لأحكام المنع والتقييد الواردة في قانون الجمارك رقم 20 لسنة 1998 وتعديلاته.",
+    "citations": [
+     16905
+    ]
+   },
+   {
+    "text": "يمكن التحقق من جرائم التهريب واثباتها بجميع وسائل الاثبات، ولا يشترط أن يكون الأساس في ذلك حجز بضائع ضمن النطاق الجمركي أو خارجه.",
+    "citations": [
+     16890
+    ]
+   },
+   {
+    "text": "يستثنى من أحكام هذه المادة البضائع المشار إليها في المادة (197) من قانون الجمارك رقم 20 لسنة 1998 وتعديلاته.",
+    "citations": [
+     16905
+    ]
+   },
+   {
+    "text": "يتم تحديد المسؤولية الجزائية في جرم التهريب توفر القصد وتراعى النصوص الجزائية المعمول بها.",
+    "citations": [
+     16907
+    ]
+   }
+  ],
+  "questions": [
+   "ما هي العقوبات التي تُفرض على التهريب؟",
+   "من المسؤول عن التهريب؟",
+   "كيف يتم تحديد المسؤولية الجزائية في جرم التهريب؟"
+  ],
+  "citations_total": 4,
+  "citations_live_in_db": 4,
+  "citations_in_sources": 4,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   16890,
+   16905,
+   16907
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    16905,
+    16890,
+    16722,
+    16908,
+    16880,
+    16918,
+    16923,
+    16907,
+    16917,
+    16904
+   ],
+   "excerpted": [
+    16908
+   ],
+   "excluded": [
+    {
+     "id": 16895,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16888,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16883,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16882,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16913,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16943,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16884,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16887,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16870,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16938,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 4849
+  },
+  "validation": {
+   "claims_received": 6,
+   "claims_kept": 4,
+   "dropped": [
+    {
+     "text": "يعاقب على التهريب بما في حكمه وعلى الشروع في أي منهما بما يلي: بغرامة لا تقل عن 1000 دينار ولا تزيد عن 10000 دينار وعند التكرار يعاقب بالحبس لمدة لا تقل عن سنة وبغرامة لا تقل عن 5000 دينار.",
+     "reason": "not_about_the_question",
+     "score": -2.9
+    },
+    {
+     "text": "يتم تحديد المسؤولية المدنية في جرائم التهريب بتوافر أركانها، ويعفى من المسؤولية من أثبت أنه كان ضحية قوة قاهرة وكذلك من أثبت أنه لم يقدم على ارتكاب أي فعل من الافعال التي كونت المخالفة أو جريمة التهري",
+     "reason": "not_about_the_question",
+     "score": -3.2
+    }
+   ],
+   "citations_checked": 6,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 1,
+   "citations_pruned_by_attribution": 1,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 126,
+  "sources": [
+   {
+    "id": 16905,
+    "title": "قانون الجمارك رقم 20 لسنة1998 وتعديلاته",
+    "label": "المادة (203)"
+   },
+   {
+    "id": 16890,
+    "title": "قانون الجمارك رقم 20 لسنة1998 وتعديلاته",
+    "label": "المادة (188)"
+   },
+   {
+    "id": 16722,
+    "title": "قانون الجمارك رقم 20 لسنة1998 وتعديلاته",
+    "label": "المادة (20)"
+   },
+   {
+    "id": 16908,
+    "title": "قانون الجمارك رقم 20 لسنة1998 وتعديلاته",
+    "label": "المادة (206)"
+   },
+   {
+    "id": 16880,
+    "title": "قانون الجمارك رقم 20 لسنة1998 وتعديلاته",
+    "label": "المادة (178)"
+   },
+   {
+    "id": 16918,
+    "title": "قانون الجمارك رقم 20 لسنة1998 وتعديلاته",
+    "label": "المادة (216)"
+   },
+   {
+    "id": 16923,
+    "title": "قانون الجمارك رقم 20 لسنة1998 وتعديلاته",
+    "label": "المادة (221)"
+   },
+   {
+    "id": 16907,
+    "title": "قانون الجمارك رقم 20 لسنة1998 وتعديلاته",
+    "label": "المادة (205)"
+   },
+   {
+    "id": 16917,
+    "title": "قانون الجمارك رقم 20 لسنة1998 وتعديلاته",
+    "label": "المادة (215)"
+   },
+   {
+    "id": 16904,
+    "title": "قانون الجمارك رقم 20 لسنة1998 وتعديلاته",
+    "label": "المادة (202)"
+   }
+  ]
+ },
+ {
+  "id": "amnesty-exclusions",
+  "question": "ما الجرائم المستثناة من العفو العام لسنة 2024؟",
+  "expected": [
+   12880
+  ],
+  "http": 200,
+  "seconds": 560.8,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 2598,
+   "output_tokens": 1600,
+   "total_tokens": 4198,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 557.7,
+   "done_reason": "length",
+   "truncated": true
+  },
+  "insufficient_evidence": true,
+  "claims": [],
+  "questions": [],
+  "citations_total": 0,
+  "citations_live_in_db": 0,
+  "citations_in_sources": 0,
+  "expected_in_context": true,
+  "expected_cited": false,
+  "cited_ids": [],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    12880,
+    12879,
+    12877,
+    12881,
+    12878,
+    12882,
+    12883
+   ],
+   "excerpted": [
+    12880,
+    12883
+   ],
+   "excluded": [],
+   "used_chars": 4282
+  },
+  "validation": {
+   "claims_received": 4,
+   "claims_kept": 0,
+   "dropped": [
+    {
+     "text": "الجرائم المستثناة من العفو العام لسنة 2024 هي الجرائم التي وقعت قبل تاريخ 9/9/1974، ويشمل ذلك الجرائم الواقعة على أمن الدولة والمنصوص عليها في المواد من 11 إلى 10 من قانون العقوبات رقم 11 لسنة 1956، و",
+     "reason": "number_not_in_source",
+     "numbers": [
+      17,
+      18,
+      85,
+      87,
+      907,
+      1956,
+      1974,
+      1976
+     ]
+    },
+    {
+     "text": "ومن بين هذه الجرائم، لا يشمل الإعفاء المنصوص عليه في الفقرة 1 من المادة من هذا القانون الجرائم التالية: الجرائم الواقعة على أمن الدولة والمنصوص عليها في المواد من 11 إلى 10 من قانون العقوبات رقم 11 لس",
+     "reason": "number_not_in_source",
+     "numbers": [
+      17,
+      18,
+      85,
+      87,
+      907,
+      1956,
+      1976
+     ]
+    },
+    {
+     "text": "ومن بين هذه الجرائم، لا يشمل الإعفاء المنصوص عليه في الفقرة 1 من المادة من هذا القانون الجرائم التالية: الجرائم الواقعة على أمن الدولة والمنصوص عليها في المواد من 11 إلى 10 من قانون العقوبات رقم 11 لس",
+     "reason": "number_not_in_source",
+     "numbers": [
+      17,
+      18,
+      85,
+      87,
+      907,
+      1956,
+      1976
+     ]
+    },
+    {
+     "text": "ومن بين هذه الجرائم، لا يشمل الإعفاء المنصوص عليه في الفقرة 1 من المادة من هذا القانون الجرائم التالية: الجرائم الواقعة على أمن الدولة والمنصوص عليها في المواد من 11 إلى 10 من قانون العقوبات رقم 11 لس",
+     "reason": "number_not_in_source",
+     "numbers": [
+      17,
+      18,
+      85,
+      87,
+      907,
+      1956,
+      1976
+     ]
+    }
+   ],
+   "citations_checked": 5,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 4,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": null,
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 7,
+  "sources": [
+   {
+    "id": 12880,
+    "title": "قانون العفو العام رقم 5 لسنة 2024",
+    "label": "مادة — رقمها كما قرأه OCR «“» (غير مؤكد)"
+   },
+   {
+    "id": 12879,
+    "title": "قانون العفو العام رقم 5 لسنة 2024",
+    "label": "مادة — رقمها كما قرأه OCR «١» (غير مؤكد)"
+   },
+   {
+    "id": 12877,
+    "title": "قانون العفو العام رقم 5 لسنة 2024",
+    "label": "الديباجة / العنوان"
+   },
+   {
+    "id": 12881,
+    "title": "قانون العفو العام رقم 5 لسنة 2024",
+    "label": "مادة — رقمها كما قرأه OCR «4» (غير مؤكد)"
+   },
+   {
+    "id": 12878,
+    "title": "قانون العفو العام رقم 5 لسنة 2024",
+    "label": "مادة — رقمها كما قرأه OCR «١» (غير مؤكد)"
+   },
+   {
+    "id": 12882,
+    "title": "قانون العفو العام رقم 5 لسنة 2024",
+    "label": "مادة — رقمها كما قرأه OCR «5» (غير مؤكد)"
+   },
+   {
+    "id": 12883,
+    "title": "قانون العفو العام رقم 5 لسنة 2024",
+    "label": "مادة — رقمها كما قرأه OCR «7» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "article-constitution-2",
+  "question": "ما نص المادة 2 من الدستور الأردني؟",
+  "expected": [
+   15364
+  ],
+  "http": 200,
+  "seconds": 65.6,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 755,
+   "output_tokens": 25,
+   "total_tokens": 780,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 10.5,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": true,
+  "claims": [],
+  "questions": [],
+  "citations_total": 0,
+  "citations_live_in_db": 0,
+  "citations_in_sources": 0,
+  "expected_in_context": true,
+  "expected_cited": false,
+  "cited_ids": [],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    15364
+   ],
+   "excerpted": [],
+   "excluded": [],
+   "used_chars": 48
+  },
+  "validation": {
+   "claims_received": 0,
+   "claims_kept": 0,
+   "dropped": [],
+   "citations_checked": 0,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": true,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": null,
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 114,
+  "sources": [
+   {
+    "id": 15364,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "h-labour-juvenile",
+  "question": "ما هو أقل عمر مسموح فيه تشغيل الأولاد؟",
+  "expected": [
+   16305
+  ],
+  "http": 200,
+  "seconds": 261.3,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3962,
+   "output_tokens": 273,
+   "total_tokens": 4235,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 236.8,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "لا يجوز تشغيل الحدث الذي لم يكمل الثامنة عشرة من عمره في الاعمال الخطرة او المرهقة او المضرة بالصحة وتحدد هذه الاعمال بقرارات يصدرها الوزير بعد استطلاع آراء الجهات الرسمية المختصة.",
+    "citations": [
+     16306
+    ]
+   },
+   {
+    "text": "مع مراعاة الاحكام المتعلقة بالتدريب المهني لا يجوز بأي حال تشغيل الحدث الذي لم يكمل السادسة عشرة من عمره بأي صورة من الصور.",
+    "citations": [
+     16305
+    ]
+   }
+  ],
+  "questions": [
+   "ما هي الحالات التي تُعتبر اعمال خطرة او مرهقة او مضرة بالصحة؟",
+   "هل هناك أي استثناءات لتشغيل الحدث الذي لم يكمل السادسة عشرة من عمره؟",
+   "ما هي المدة التي يجب أن يتعينها الوزير لتحديد الاعمال الخطرة او المرهقة او المضرة بالصحة؟"
+  ],
+  "citations_total": 2,
+  "citations_live_in_db": 2,
+  "citations_in_sources": 2,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   16305,
+   16306
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    16306,
+    16305,
+    15385,
+    13046,
+    16093,
+    16118,
+    14987,
+    13452,
+    13003,
+    16255
+   ],
+   "excerpted": [
+    15385,
+    13046,
+    16093,
+    16118,
+    13003,
+    16255
+   ],
+   "excluded": [
+    {
+     "id": 15533,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13002,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15157,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15156,
+     "reason": "item_limit"
+    },
+    {
+     "id": 17982,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15331,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15148,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13384,
+     "reason": "item_limit"
+    },
+    {
+     "id": 15169,
+     "reason": "item_limit"
+    },
+    {
+     "id": 17880,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 6935
+  },
+  "validation": {
+   "claims_received": 3,
+   "claims_kept": 2,
+   "dropped": [],
+   "citations_checked": 3,
+   "citations_pruned": 0,
+   "duplicates_removed": 1,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 162,
+  "sources": [
+   {
+    "id": 16306,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16305,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «\"» (غير مؤكد)"
+   },
+   {
+    "id": 15385,
+    "title": "الدستور الأردني وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 13046,
+    "title": "قانون منع الاتجار بالبشر وتعديلاته رقم 9 لسنة 2009",
+    "label": "نص غير مقسّم إلى مواد"
+   },
+   {
+    "id": 16093,
+    "title": "قانون الضمان الاجتماعي",
+    "label": "مادة — رقمها كما قرأه OCR «١» (غير مؤكد)"
+   },
+   {
+    "id": 16118,
+    "title": "قانون الضمان الاجتماعي",
+    "label": "مادة — رقمها كما قرأه OCR «١١١» (غير مؤكد)"
+   },
+   {
+    "id": 14987,
+    "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+    "label": "مادة — رقمها كما قرأه OCR «( 94» (غير مؤكد)"
+   },
+   {
+    "id": 13452,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «(118» (غير مؤكد)"
+   },
+   {
+    "id": 13003,
+    "title": "قانون استقلال القضاء وتعديلاته رقم 29 لسنة 2014",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 16255,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «9» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "h-patent-term",
+  "question": "كم سنة مدة حماية براءة الاختراع؟",
+  "expected": [
+   16510
+  ],
+  "http": 200,
+  "seconds": 328.5,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3389,
+   "output_tokens": 577,
+   "total_tokens": 3966,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 306.5,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "حسناً، مدة حماية براءة الاختراع هي 20 سنة، تبدأ من تاريخ إيداع طلب تسجيلها وفقًا لأحكام قانون براءات الاختراع و تعديلاته رقم 32 لسنة 1999 (المادة 17).",
+    "citations": [
+     16510
+    ]
+   },
+   {
+    "text": "يمكن الحصول على براءة إضافية إذا تم تحسين أو تعديل الاختراع الأصلي، وتكون سارية المفعول للمدة المتبقية من مدة حماية الاختراع الأصلي، ما دام الاختراع الأصلي ساري المفعول ب (المادة 18).",
+    "citations": [
+     16511
+    ]
+   },
+   {
+    "text": "تنقضي البراءة والحقوق المترتبة عليها في أي من الحالات التالية: انقضاء مدة حماية البراءة المحددة وفقًا لأحكام هذا القانون، أو صدور حكم قطعي ببطلان البراءة من الجهة القضائية المختصة، أو التخلف عن دفع الرسوم السنوية وما يترتب عليها من مبالغ اضافية بعد مرور ستة أشهر من تاريخ استحقاقها، أو طلب مالك البراءة إلغاء البراءة (المادة 30).",
+    "citations": [
+     16523
+    ]
+   }
+  ],
+  "questions": [
+   "هل يمكن الحصول على براءة اختراع في المملكة عن طريق تقديم طلب للحصول على براءة اختراع في بلد آخر عضو في منطقة التجارة العالمية وتم منح البراءة؟",
+   "ما هي الحالات التي تنقضي فيها البراءة والحقوق المترتبة عليها؟",
+   "كم مدة حماية براءة الاختراع؟"
+  ],
+  "citations_total": 3,
+  "citations_live_in_db": 3,
+  "citations_in_sources": 3,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   16510,
+   16511,
+   16523
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    16510,
+    16511,
+    16529,
+    16523,
+    16514,
+    16496,
+    16525,
+    16506,
+    16494,
+    16497
+   ],
+   "excerpted": [
+    16529
+   ],
+   "excluded": [
+    {
+     "id": 16500,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16513,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16507,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16501,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16515,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16530,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16493,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16508,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16537,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16521,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 6669
+  },
+  "validation": {
+   "claims_received": 5,
+   "claims_kept": 3,
+   "dropped": [
+    {
+     "text": "لا يتم البت في طلبات تسجيل الاختراعات التي تتضمن حماية المنتج النهائي للمنتجات الكيميائية المتعلقة بالأدوية الطبية أو المركبات الصيدلانية أو الأغذية إلا بعد نفاذ أحكام المادة 36 من قانون براءات الاختر",
+     "reason": "not_about_the_question",
+     "score": -4.2
+    },
+    {
+     "text": "يمكن الحصول على براءة اختراع في المملكة عن طريق تقديم طلب للحصول على براءة اختراع في بلد آخر عضو في منطقة التجارة العالمية وتم منح البراءة، أو منح تصريح لتسويق المنتج في ذلك البلد الآخر، أو منح اجازة ",
+     "reason": "not_about_the_question",
+     "score": -7.2
+    }
+   ],
+   "citations_checked": 5,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 55,
+  "sources": [
+   {
+    "id": 16510,
+    "title": "قانون براءات الاختراع و تعديلاته رقم 32 لسنة 1999",
+    "label": "المادة (17)"
+   },
+   {
+    "id": 16511,
+    "title": "قانون براءات الاختراع و تعديلاته رقم 32 لسنة 1999",
+    "label": "المادة (18)"
+   },
+   {
+    "id": 16529,
+    "title": "قانون براءات الاختراع و تعديلاته رقم 32 لسنة 1999",
+    "label": "المادة (36)"
+   },
+   {
+    "id": 16523,
+    "title": "قانون براءات الاختراع و تعديلاته رقم 32 لسنة 1999",
+    "label": "المادة (30)"
+   },
+   {
+    "id": 16514,
+    "title": "قانون براءات الاختراع و تعديلاته رقم 32 لسنة 1999",
+    "label": "المادة (21)"
+   },
+   {
+    "id": 16496,
+    "title": "قانون براءات الاختراع و تعديلاته رقم 32 لسنة 1999",
+    "label": "المادة (3)"
+   },
+   {
+    "id": 16525,
+    "title": "قانون براءات الاختراع و تعديلاته رقم 32 لسنة 1999",
+    "label": "المادة (32)"
+   },
+   {
+    "id": 16506,
+    "title": "قانون براءات الاختراع و تعديلاته رقم 32 لسنة 1999",
+    "label": "المادة (13)"
+   },
+   {
+    "id": 16494,
+    "title": "قانون براءات الاختراع و تعديلاته رقم 32 لسنة 1999",
+    "label": "المادة (1)"
+   },
+   {
+    "id": 16497,
+    "title": "قانون براءات الاختراع و تعديلاته رقم 32 لسنة 1999",
+    "label": "المادة (4)"
+   }
+  ]
+ },
+ {
+  "id": "h2-ssc-oldage-age",
+  "question": "إيمتى بصير بحقلي راتب تقاعد الشيخوخة من الضمان الاجتماعي؟",
+  "expected": [
+   16075
+  ],
+  "http": 200,
+  "seconds": 361.3,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3525,
+   "output_tokens": 752,
+   "total_tokens": 4277,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 345.9,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": true,
+  "claims": [],
+  "questions": [
+   "هل يمكنني الحصول على راتب تقاعد الشيخوخة إذا لم أكن أستمر في العمل؟",
+   "كم عدد الأشتراكات التي يجب أن أبلغها لتحقيق الحق في راتب تقاعد الشيخوخة؟",
+   "كم عدد السنين التي يجب أن أبلغها لتحقيق الحق في راتب تقاعد الشيخوخة؟"
+  ],
+  "citations_total": 0,
+  "citations_live_in_db": 0,
+  "citations_in_sources": 0,
+  "expected_in_context": true,
+  "expected_cited": false,
+  "cited_ids": [],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    16076,
+    16075,
+    16077,
+    16097,
+    16082,
+    16023,
+    16088
+   ],
+   "excerpted": [
+    16077,
+    16097,
+    16023,
+    16088
+   ],
+   "excluded": [
+    {
+     "id": 16079,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16080,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16027,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16101,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16090,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16116,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16261,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15972,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16118,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15478,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15622,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16072,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16024,
+     "reason": "context_budget"
+    }
+   ],
+   "used_chars": 6808
+  },
+  "validation": {
+   "claims_received": 6,
+   "claims_kept": 0,
+   "dropped": [
+    {
+     "text": "حسب قانون الضمان الاجتماعي، يحق لك راتب تقاعد الشيخوخة إذا أكملت 60 سنة من العمر وبلغت 738 اشتراكاً على الأقل، مع مراعاة أنك يجب أن لا تتجاوز الزيادة من 9670 من أجرك في بداية 60 اشتراكاً الأخيرة، ولا ",
+     "reason": "number_not_in_source",
+     "numbers": [
+      60
+     ]
+    },
+    {
+     "text": "يمكنك الحصول على راتب تقاعد الشيخوخة بعد إكمال 60 سنة من العمر وبلغت 1830 اشتراكاً على الأقل، مع مراعاة أنك يجب أن لا تتجاوز الزيادة من 5,6 من أول ألف وخمسمائة دينار من متوسط أجرك الشهري، ولا يقل المت",
+     "reason": "number_not_in_source",
+     "numbers": [
+      60,
+      960
+     ]
+    },
+    {
+     "text": "يمكنك الحصول على راتب تقاعد الشيخوخة بعد إكمال 60 سنة من العمر وبلغت 1830 اشتراكاً على الأقل، مع مراعاة أنك يجب أن لا تتجاوز الزيادة من 5,6 من أول ألف وخمسمائة دينار من متوسط أجرك الشهري، ولا يقل المت",
+     "reason": "number_not_in_source",
+     "numbers": [
+      60,
+      960
+     ]
+    },
+    {
+     "text": "يمكنك الحصول على راتب تقاعد الشيخوخة بعد إكمال 60 سنة من العمر وبلغت 1830 اشتراكاً على الأقل، مع مراعاة أنك يجب أن لا تتجاوز الزيادة من 5,6 من أول ألف وخمسمائة دينار من متوسط أجرك الشهري، ولا يقل المت",
+     "reason": "number_not_in_source",
+     "numbers": [
+      60,
+      960
+     ]
+    },
+    {
+     "text": "يمكنك الحصول على راتب تقاعد الشيخوخة بعد إكمال 60 سنة من العمر وبلغت 1830 اشتراكاً على الأقل، مع مراعاة أنك يجب أن لا تتجاوز الزيادة من 5,6 من أول ألف وخمسمائة دينار من متوسط أجرك الشهري، ولا يقل المت",
+     "reason": "number_not_in_source",
+     "numbers": [
+      60,
+      960
+     ]
+    },
+    {
+     "text": "يمكنك الحصول على راتب تقاعد الشيخوخة بعد إكمال 60 سنة من العمر وبلغت 1830 اشتراكاً على الأقل، مع مراعاة أنك يجب أن لا تتجاوز الزيادة من 5,6 من أول ألف وخمسمائة دينار من متوسط أجرك الشهري، ولا يقل المت",
+     "reason": "number_not_in_source",
+     "numbers": [
+      60,
+      960
+     ]
+    }
+   ],
+   "citations_checked": 7,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 1,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": null,
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 120,
+  "sources": [
+   {
+    "id": 16076,
+    "title": "قانون الضمان الاجتماعي",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16075,
+    "title": "قانون الضمان الاجتماعي",
+    "label": "مادة — رقمها كما قرأه OCR «7» (غير مؤكد)"
+   },
+   {
+    "id": 16077,
+    "title": "قانون الضمان الاجتماعي",
+    "label": "مادة — رقمها كما قرأه OCR «7» (غير مؤكد)"
+   },
+   {
+    "id": 16097,
+    "title": "قانون الضمان الاجتماعي",
+    "label": "مادة — رقمها كما قرأه OCR «8» (غير مؤكد)"
+   },
+   {
+    "id": 16082,
+    "title": "قانون الضمان الاجتماعي",
+    "label": "مادة — رقمها كما قرأه OCR «67» (غير مؤكد)"
+   },
+   {
+    "id": 16023,
+    "title": "قانون الضمان الاجتماعي",
+    "label": "مادة — رقمها كما قرأه OCR «١» (غير مؤكد)"
+   },
+   {
+    "id": 16088,
+    "title": "قانون الضمان الاجتماعي",
+    "label": "مادة — رقمها كما قرأه OCR «١7» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "h2-exec-debtor-prison",
+  "question": "بقدر أطلب حبس المدين إذا ما دفعلي الدين؟",
+  "expected": [
+   13101
+  ],
+  "http": 200,
+  "seconds": 270.9,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 2869,
+   "output_tokens": 475,
+   "total_tokens": 3344,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 246.0,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "حسب قانون التنفيذ وتعديلاته رقم 25 لسنة 2007، يمكن للدائن أن يطلب حبس المدين إذا لم يدفع الدين أو يعرض تسوية تتناسب مع قدرته المالية خلال مدة الاخطار.",
+    "citations": [
+     13101
+    ]
+   },
+   {
+    "text": "لا يجوز حبس المدين إذا كان المحكوم به دينا بين الأزواج أو بين الاصول والفروع أو بين الأخوة مالم يكن الدين نفقة محكوماً بها.",
+    "citations": [
+     12976
+    ]
+   },
+   {
+    "text": "لا يحول عدم حبس المدين وفقا لأحكام هذه المادة دون اتخاذ أي من التدابير الاحتياطية بما فيها منع المحكوم عليه من السفر وفقاً لأحكام هذا القانون.",
+    "citations": [
+     12976
+    ]
+   },
+   {
+    "text": "لا يجوز حبس المدين إذا ثبت وجود أموال للمدين كافية لأداء الدين وقابلة للحجز عليها.",
+    "citations": [
+     13104
+    ]
+   },
+   {
+    "text": "لا يجوز حبس المدين إذا كان الدين موثقاً بتأمين عيني.",
+    "citations": [
+     12976
+    ]
+   },
+   {
+    "text": "لا يجوز حبس المدين إذا قل مجموع الدين المنفذ أو المبلغ المحكوم به عن خمسة آلاف دينار ما لم يكن بدل ايجار عقار أو حقوق عمالية.",
+    "citations": [
+     12976
+    ]
+   }
+  ],
+  "questions": [
+   "هل يمكن للدائن أن يطلب حبس المدين إذا كان الدين موثقاً بتأمين عيني؟",
+   "هل يمكن للدائن أن يطلب حبس المدين إذا قل مجموع الدين المنفذ أو المبلغ المحكوم به عن خمسة آلاف دينار؟",
+   "هل يمكن للدائن أن يطلب حبس المدين إذا ثبت وجود أموال للمدين كافية لأداء الدين وقابلة للحجز عليها؟"
+  ],
+  "citations_total": 6,
+  "citations_live_in_db": 6,
+  "citations_in_sources": 6,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   12976,
+   13101,
+   13104
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    13103,
+    13101,
+    13654,
+    13659,
+    13102,
+    13661,
+    13104,
+    12976,
+    13637,
+    13695
+   ],
+   "excerpted": [
+    12976
+   ],
+   "excluded": [
+    {
+     "id": 13653,
+     "reason": "item_limit"
+    },
+    {
+     "id": 17051,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13694,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13696,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13626,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13311,
+     "reason": "item_limit"
+    },
+    {
+     "id": 14915,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13646,
+     "reason": "item_limit"
+    },
+    {
+     "id": 13754,
+     "reason": "item_limit"
+    },
+    {
+     "id": 12977,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 4691
+  },
+  "validation": {
+   "claims_received": 6,
+   "claims_kept": 6,
+   "dropped": [],
+   "citations_checked": 6,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 1,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 354,
+  "sources": [
+   {
+    "id": 13103,
+    "title": "قانون التنفيذ وتعديلاته رقم 25 لسنة 2007",
+    "label": "مادة — رقمها كما قرأه OCR «9» (غير مؤكد)"
+   },
+   {
+    "id": 13101,
+    "title": "قانون التنفيذ وتعديلاته رقم 25 لسنة 2007",
+    "label": "مادة — رقمها كما قرأه OCR «97» (غير مؤكد)"
+   },
+   {
+    "id": 13654,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «( 3» (غير مؤكد)"
+   },
+   {
+    "id": 13659,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 13102,
+    "title": "قانون التنفيذ وتعديلاته رقم 25 لسنة 2007",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 13661,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 13104,
+    "title": "قانون التنفيذ وتعديلاته رقم 25 لسنة 2007",
+    "label": "مادة — رقمها كما قرأه OCR «91» (غير مؤكد)"
+   },
+   {
+    "id": 12976,
+    "title": "قانون معدل لقانون التنفيذ رقم 9 لسنة 2022",
+    "label": "مادة — رقمها كما قرأه OCR «١١» (غير مؤكد)"
+   },
+   {
+    "id": 13637,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   },
+   {
+    "id": 13695,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «(» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "h2-competition-pricefix",
+  "question": "هل يجوز للشركات أن تتفق فيما بينها على تحديد أسعار السلع؟",
+  "expected": [
+   17301
+  ],
+  "http": 200,
+  "seconds": 260.7,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3641,
+   "output_tokens": 361,
+   "total_tokens": 4002,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 230.3,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "لا يجوز للشركات أن تتفق فيما بينها على تحديد أسعار السلع، وفقاً لمادة من قانون المنافسة رقم (33) لسنة 2004 وتعديلاته، حيث يحظر على أي مؤسسة لها وضع مهيمن في السوق أو في جزء هام منه اساءة استغلال هذا الوضع للاخلال بالمنافسة أو الحد منها أو منعها بما في ذلك تحديد أو فرض أسعار أو شروط إعادة بيع السلع أو الخدمات.",
+    "citations": [
+     17301
+    ]
+   },
+   {
+    "text": "ومع ذلك، يمكن للوزير أن يحدد أسعار أي من المواد الأساسية أو أي سلعة أخرى يراها ضرورية، وفقاً لمادة (7) من قانون الصناعة والتجارة رقم 18 لسنة 1998 وتعديلاته.",
+    "citations": [
+     16975
+    ]
+   }
+  ],
+  "questions": [
+   "هل هناك أي استثناءات من هذه القواعد؟",
+   "كيف يمكن للوزير أن يحدد أسعار السلع؟",
+   "ما هي النتائج القانونية للقيام بأي من التصرفات المحظورة؟"
+  ],
+  "citations_total": 2,
+  "citations_live_in_db": 2,
+  "citations_in_sources": 2,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   16975,
+   17301
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    17301,
+    16975,
+    16980,
+    17816,
+    17410,
+    17880,
+    16979,
+    15673
+   ],
+   "excerpted": [
+    17301,
+    17816,
+    17410,
+    17880,
+    15673
+   ],
+   "excluded": [
+    {
+     "id": 15661,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13798,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17747,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13220,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17840,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17962,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17303,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16703,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17820,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13852,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17404,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17342,
+     "reason": "context_budget"
+    }
+   ],
+   "used_chars": 6974
+  },
+  "validation": {
+   "claims_received": 3,
+   "claims_kept": 2,
+   "dropped": [
+    {
+     "text": "كما يحظر على أي شخص القيام بأي من التصرفات المحظورة، بما في ذلك الاعلان عن تصفية محل ببيع موجوداته باسعار تصفية، وفقاً لمادة (12) من قانون الصناعة والتجارة رقم 18 لسنة 1998 وتعديلاته.",
+     "reason": "not_about_the_question",
+     "score": -4.5
+    }
+   ],
+   "citations_checked": 3,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 161,
+  "sources": [
+   {
+    "id": 17301,
+    "title": "قانون المنافسة رقم (33) لسنة 2004 وتعديلاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16975,
+    "title": "قانون الصناعة والتجارة رقم 18 لسنة 1998وتعديلاته",
+    "label": "المادة (7)"
+   },
+   {
+    "id": 16980,
+    "title": "قانون الصناعة والتجارة رقم 18 لسنة 1998وتعديلاته",
+    "label": "المادة (12)"
+   },
+   {
+    "id": 17816,
+    "title": "قانون الشركات رقم (22) لسنة 1997  وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «10 مكرر» (غير مؤكد)"
+   },
+   {
+    "id": 17410,
+    "title": "قانون حماية المستهلك رقم (7) لسنة 2017",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 17880,
+    "title": "قانون الشركات رقم (22) لسنة 1997  وتعديلاته",
+    "label": "مادة — رقمها كما قرأه OCR «111» (غير مؤكد)"
+   },
+   {
+    "id": 16979,
+    "title": "قانون الصناعة والتجارة رقم 18 لسنة 1998وتعديلاته",
+    "label": "المادة (11)"
+   },
+   {
+    "id": 15673,
+    "title": "قانون رسوم طوابع الواردات رقم 20 لسنة 2001",
+    "label": "مادة رقمها غير مقروء"
+   }
+  ]
+ },
+ {
+  "id": "h2-mediation-term",
+  "question": "كم مدة الوساطة لتسوية النزاعات المدنية؟",
+  "expected": [
+   13180
+  ],
+  "http": 200,
+  "seconds": 240.9,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3837,
+   "output_tokens": 275,
+   "total_tokens": 4112,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 219.3,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "مدة الوساطة هي ثلاثة أشهر من تاريخ احالة النزاع إلى الوسيط.",
+    "citations": [
+     13180,
+     13178
+    ]
+   },
+   {
+    "text": "يمكن أن تزيد مدة الوساطة إلى خمسة عشر يومًا من تاريخ الاحالة إذا لم يتم التوصل إلى تسوية.",
+    "citations": [
+     13178
+    ]
+   }
+  ],
+  "questions": [
+   "هل يمكن أن تزيد مدة الوساطة عن ثلاثة أشهر؟",
+   "ما هي المدة التي يمكن أن تزيد فيها مدة الوساطة؟",
+   "هل يمكن أن تزيد مدة الوساطة إلى خمسة عشر يومًا؟"
+  ],
+  "citations_total": 3,
+  "citations_live_in_db": 3,
+  "citations_in_sources": 3,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   13178,
+   13180
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    13180,
+    13175,
+    16290,
+    13178,
+    16335,
+    13179,
+    13182,
+    13273,
+    13177
+   ],
+   "excerpted": [
+    16290,
+    16335,
+    13273
+   ],
+   "excluded": [
+    {
+     "id": 16336,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13181,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13183,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13309,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13176,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16004,
+     "reason": "context_budget"
+    },
+    {
+     "id": 14385,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16339,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13274,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16342,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16338,
+     "reason": "context_budget"
+    }
+   ],
+   "used_chars": 6980
+  },
+  "validation": {
+   "claims_received": 5,
+   "claims_kept": 2,
+   "dropped": [],
+   "citations_checked": 6,
+   "citations_pruned": 0,
+   "duplicates_removed": 3,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 46,
+  "sources": [
+   {
+    "id": 13180,
+    "title": "قانون الوساطة لتسوية النزاعات المدنية وتعديلاته رقم 12 لسنة 2006",
+    "label": "مادة — رقمها كما قرأه OCR «( 1» (غير مؤكد)"
+   },
+   {
+    "id": 13175,
+    "title": "قانون الوساطة لتسوية النزاعات المدنية وتعديلاته رقم 12 لسنة 2006",
+    "label": "الديباجة / العنوان"
+   },
+   {
+    "id": 16290,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «6» (غير مؤكد)"
+   },
+   {
+    "id": 13178,
+    "title": "قانون الوساطة لتسوية النزاعات المدنية وتعديلاته رقم 12 لسنة 2006",
+    "label": "مادة — رقمها كما قرأه OCR «( 4» (غير مؤكد)"
+   },
+   {
+    "id": 16335,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «١19» (غير مؤكد)"
+   },
+   {
+    "id": 13179,
+    "title": "قانون الوساطة لتسوية النزاعات المدنية وتعديلاته رقم 12 لسنة 2006",
+    "label": "مادة — رقمها كما قرأه OCR «( 5» (غير مؤكد)"
+   },
+   {
+    "id": 13182,
+    "title": "قانون الوساطة لتسوية النزاعات المدنية وتعديلاته رقم 12 لسنة 2006",
+    "label": "مادة — رقمها كما قرأه OCR «( 9» (غير مؤكد)"
+   },
+   {
+    "id": 13273,
+    "title": "قانون اصول المحاكمات المدنية وتعديلاته رقم 24 لسنة 1988",
+    "label": "مادة — رقمها كما قرأه OCR «54 مكرر» (غير مؤكد)"
+   },
+   {
+    "id": 13177,
+    "title": "قانون الوساطة لتسوية النزاعات المدنية وتعديلاته رقم 12 لسنة 2006",
+    "label": "مادة — رقمها كما قرأه OCR «( 7\"» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "h2-data-consent",
+  "question": "هل يجوز معالجة بياناتي الشخصية بدون موافقتي؟",
+  "expected": [
+   15483
+  ],
+  "http": 200,
+  "seconds": 335.8,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3581,
+   "output_tokens": 493,
+   "total_tokens": 4074,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 307.8,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "لا يجوز معالجة بياناتك الشخصية بدون موافقتك، إلا في الحالات المصرحة بهذا القانون، مثل المعالجة التي تتم مباشرة من قبل جهة عامة مختصة أو في حالة ضرورة لأغراض إحصائية أو الأمن الوطني أو تحقيق المصلحة العامة.",
+    "citations": [
+     15483,
+     15485
+    ]
+   },
+   {
+    "text": "يجب على المسؤول المحافظة على سريّة البيانات التي تجري عليها المعالجة، وعدم نقل البيانات وتبادلها إلا في الحالات المصرحة بهذا القانون.",
+    "citations": [
+     15490
+    ]
+   },
+   {
+    "text": "يجب على المسؤول مراقبة إجراءات المسؤول المتعلقة بحماية البيانات وتوثيق مدى توافقها مع أحكام هذا القانون والتشريعات ذات العلاقة.",
+    "citations": [
+     15488
+    ]
+   }
+  ],
+  "questions": [
+   "ما هي الحالات التي يجوز فيها معالجة بياناتي الشخصية بدون موافقتي؟",
+   "ما هي المواعيد التي يجب على المسؤول إعلامي بها قبل البدء بالمعالجة؟",
+   "ما هي المواعيد التي يجب على المسؤول المحافظة على سريّة البيانات التي تجري عليها المعالجة؟"
+  ],
+  "citations_total": 4,
+  "citations_live_in_db": 4,
+  "citations_in_sources": 4,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   15483,
+   15485,
+   15488,
+   15490
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    15483,
+    15487,
+    15485,
+    15484,
+    15486,
+    15490,
+    15489,
+    15495,
+    15488
+   ],
+   "excerpted": [
+    15485,
+    15490,
+    15488
+   ],
+   "excluded": [
+    {
+     "id": 15491,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15482,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15493,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16629,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15348,
+     "reason": "context_budget"
+    },
+    {
+     "id": 18006,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13052,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17852,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16130,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15802,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17163,
+     "reason": "context_budget"
+    }
+   ],
+   "used_chars": 6820
+  },
+  "validation": {
+   "claims_received": 6,
+   "claims_kept": 3,
+   "dropped": [
+    {
+     "text": "يجب على المسؤول إعلامك خطيا أو إلكترونياً قبل البدء بالمعالجة، بما في ذلك البيانات التي ستتم معالجتها وتاريخ البدء، والغرض الذي تجرى من أجله معالجة بياناتك، والمدة الزمنية التي ستتم خلالها معالجة البي",
+     "reason": "not_about_the_question",
+     "score": -3.1
+    },
+    {
+     "text": "يجب على المسؤول إجراء المعالجة وتنفيذها وفقا للمتطلبات والشروط المنصوص عليها في هذا القانون والأنظمة والتعليمات الصادرة بمقتضاه.",
+     "reason": "not_about_the_question",
+     "score": -3.0
+    },
+    {
+     "text": "يجب على المسؤول تعيين المراقب في الحالات المحددة في القانون، مثل معالجة البيانات الحساسة أو البيانات التي تتضمن معلومات مالية أو نقل قواعد البيانات إلى خارج المملكة.",
+     "reason": "not_about_the_question",
+     "score": -4.0
+    }
+   ],
+   "citations_checked": 7,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 146,
+  "sources": [
+   {
+    "id": 15483,
+    "title": "قانون حماية البيانات الشخصية رقم ( 24 ) لسنة 2023",
+    "label": "مادة — رقمها كما قرأه OCR «“» (غير مؤكد)"
+   },
+   {
+    "id": 15487,
+    "title": "قانون حماية البيانات الشخصية رقم ( 24 ) لسنة 2023",
+    "label": "مادة — رقمها كما قرأه OCR «١٠» (غير مؤكد)"
+   },
+   {
+    "id": 15485,
+    "title": "قانون حماية البيانات الشخصية رقم ( 24 ) لسنة 2023",
+    "label": "مادة — رقمها كما قرأه OCR «\"» (غير مؤكد)"
+   },
+   {
+    "id": 15484,
+    "title": "قانون حماية البيانات الشخصية رقم ( 24 ) لسنة 2023",
+    "label": "مادة — رقمها كما قرأه OCR «5» (غير مؤكد)"
+   },
+   {
+    "id": 15486,
+    "title": "قانون حماية البيانات الشخصية رقم ( 24 ) لسنة 2023",
+    "label": "مادة — رقمها كما قرأه OCR «4» (غير مؤكد)"
+   },
+   {
+    "id": 15490,
+    "title": "قانون حماية البيانات الشخصية رقم ( 24 ) لسنة 2023",
+    "label": "مادة — رقمها كما قرأه OCR «١» (غير مؤكد)"
+   },
+   {
+    "id": 15489,
+    "title": "قانون حماية البيانات الشخصية رقم ( 24 ) لسنة 2023",
+    "label": "مادة — رقمها كما قرأه OCR «9» (غير مؤكد)"
+   },
+   {
+    "id": 15495,
+    "title": "قانون حماية البيانات الشخصية رقم ( 24 ) لسنة 2023",
+    "label": "مادة — رقمها كما قرأه OCR «“» (غير مؤكد)"
+   },
+   {
+    "id": 15488,
+    "title": "قانون حماية البيانات الشخصية رقم ( 24 ) لسنة 2023",
+    "label": "مادة — رقمها كما قرأه OCR «١» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "h2-tax-personal-exemption",
+  "question": "قديش الإعفاء الشخصي من ضريبة الدخل؟",
+  "expected": [
+   17341
+  ],
+  "http": 200,
+  "seconds": 479.3,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3611,
+   "output_tokens": 1028,
+   "total_tokens": 4639,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 458.1,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "الإعفاء الشخصي من ضريبة الدخل يعتمد على المادة من قانون ضريبة الدخل وتعديلاته رقم 34 لسنة 2014 والذي يحدد الإعفاءات مقابل نفقات العلاج والتعليم والإيجار وفوائد قروض الإسكان والمرابحة. الإعفاء الشخصي يصل إلى ألف دينار للمكلف، و 1 ألف دينار لزوج المكلف، و 1 ألف دينار لكل ولد وبحد أقصى 3 آلاف دينار.",
+    "citations": [
+     17341
+    ]
+   }
+  ],
+  "questions": [
+   "كم عدد سنوات الإعفاء الشخصي من ضريبة الدخل؟",
+   "كم عدد الأنشطة الاقتصادية التي يتمتع بالإعفاء من ضريبة الدخل؟",
+   "كم عدد الأنشطة الاقتصادية التي يتمتع بالتخفيض من ضريبة الدخل؟"
+  ],
+  "citations_total": 1,
+  "citations_live_in_db": 1,
+  "citations_in_sources": 1,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   17341
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    17389,
+    17982,
+    17341,
+    17335,
+    17338,
+    17996,
+    17337
+   ],
+   "excerpted": [
+    17341,
+    17335,
+    17338,
+    17337
+   ],
+   "excluded": [
+    {
+     "id": 17346,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17396,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17336,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17339,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17340,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17246,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17397,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17342,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17352,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17938,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17377,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17357,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17356,
+     "reason": "context_budget"
+    }
+   ],
+   "used_chars": 6923
+  },
+  "validation": {
+   "claims_received": 6,
+   "claims_kept": 1,
+   "dropped": [],
+   "citations_checked": 6,
+   "citations_pruned": 0,
+   "duplicates_removed": 5,
+   "article_numbers_removed": 0,
+   "retried_after_abstention": false,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder",
+   "citations_pruned_off_topic": 0
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 269,
+  "sources": [
+   {
+    "id": 17389,
+    "title": "قانون ضريبة الدخل وتعديلاته رقم 34 لسنة 2014",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 17982,
+    "title": "قانون البيئة الاستثمارية رقم (21) لسنة (2022)",
+    "label": "مادة — رقمها كما قرأه OCR «9» (غير مؤكد)"
+   },
+   {
+    "id": 17341,
+    "title": "قانون ضريبة الدخل وتعديلاته رقم 34 لسنة 2014",
+    "label": "مادة — رقمها كما قرأه OCR «9» (غير مؤكد)"
+   },
+   {
+    "id": 17335,
+    "title": "قانون ضريبة الدخل وتعديلاته رقم 34 لسنة 2014",
+    "label": "مادة — رقمها كما قرأه OCR «]» (غير مؤكد)"
+   },
+   {
+    "id": 17338,
+    "title": "قانون ضريبة الدخل وتعديلاته رقم 34 لسنة 2014",
+    "label": "مادة — رقمها كما قرأه OCR «٠» (غير مؤكد)"
+   },
+   {
+    "id": 17996,
+    "title": "قانون البيئة الاستثمارية رقم (21) لسنة (2022)",
+    "label": "مادة — رقمها كما قرأه OCR «9]» (غير مؤكد)"
+   },
+   {
+    "id": 17337,
+    "title": "قانون ضريبة الدخل وتعديلاته رقم 34 لسنة 2014",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   }
+  ]
+ }
+]

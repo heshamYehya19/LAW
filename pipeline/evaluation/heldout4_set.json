@@ -1,0 +1,95 @@
+{
+ "note": "Second blind dialect set, written after the dialect lexicon was frozen; judged by reading the database.",
+ "items": [
+  {
+   "id": "h4-service-cert",
+   "style": "dialect",
+   "question": "خلصت شغلي والمدير مش راضي يعطيني شهادة خبرة، بيحقله؟",
+   "legislation_id": 81,
+   "expected": [
+    16269
+   ]
+  },
+  {
+   "id": "h4-false-witness",
+   "style": "dialect",
+   "question": "واحد شهد زور ضدي بالمحكمة، شو بصير فيه؟",
+   "legislation_id": 26,
+   "expected": [
+    15074
+   ]
+  },
+  {
+   "id": "h4-kidnap-child",
+   "style": "dialect",
+   "question": "حدا أخذ ولد قاصر من أهله، قديش بنحبس؟",
+   "legislation_id": 26,
+   "expected": [
+    15150
+   ]
+  },
+  {
+   "id": "h4-deposit",
+   "style": "dialect",
+   "question": "دفعت عربون وغيرت رأيي، برجعلي؟",
+   "legislation_id": 27,
+   "expected": [
+    13443
+   ]
+  },
+  {
+   "id": "h4-dog-bite",
+   "style": "dialect",
+   "question": "كلب جيراني عضني، مين بتحمل المسؤولية؟",
+   "legislation_id": 27,
+   "expected": [
+    13616
+   ]
+  },
+  {
+   "id": "h4-wall-fell",
+   "style": "dialect",
+   "question": "وقع سور العمارة على سيارتي، مين بدفعلي؟",
+   "legislation_id": 27,
+   "expected": [
+    13617
+   ]
+  },
+  {
+   "id": "h4-full-age",
+   "style": "dialect",
+   "question": "بأي عمر بصير الواحد بالغ وبقدر يوقع عقود؟",
+   "legislation_id": 27,
+   "expected": [
+    13383
+   ]
+  },
+  {
+   "id": "h4-loan-back",
+   "style": "dialect",
+   "question": "استلفت من صاحبي مبلغ، لازم أرجعله نفس المبلغ لو تغيرت قيمته؟",
+   "legislation_id": 27,
+   "expected": [
+    13954
+   ]
+  },
+  {
+   "id": "h4-protest",
+   "style": "dialect",
+   "question": "بيحقلنا نعمل اجتماع أو نأسس حزب؟",
+   "legislation_id": 63,
+   "expected": [
+    15375
+   ]
+  },
+  {
+   "id": "h4-briber",
+   "style": "dialect",
+   "question": "اللي بدفع رشوة كمان بتعاقب؟",
+   "legislation_id": 26,
+   "expected": [
+    15041
+   ]
+  }
+ ]
+}

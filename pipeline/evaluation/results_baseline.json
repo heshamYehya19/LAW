@@ -1,0 +1,637 @@
+{
+ "mode": "baseline",
+ "summary": {
+  "recall@5": 0.483,
+  "recall@10": 0.586,
+  "recall@20": 0.759,
+  "hit@5": 0.483,
+  "hit@10": 0.586,
+  "hit@20": 0.759,
+  "mrr@20": 0.46,
+  "llm_context_recall": 0.483,
+  "questions": 29,
+  "seconds": 11.2,
+  "recall@10_by_style": {
+   "dialect": 0.333,
+   "formal": 0.688,
+   "broad": 0.5,
+   "specific_article": 0.667
+  }
+ },
+ "rows": [
+  {
+   "id": "labour-notice",
+   "style": "dialect",
+   "expected": [
+    16263
+   ],
+   "top5": [
+    16263,
+    16266,
+    16273,
+    16276,
+    14128
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "labour-arbitrary-dismissal",
+   "style": "dialect",
+   "expected": [
+    16265
+   ],
+   "top5": [
+    16266,
+    16290,
+    16274,
+    16315,
+    16267
+   ],
+   "first_rank": null,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 0.0,
+   "hit@10": 0.0,
+   "recall@20": 0.0,
+   "hit@20": 0.0
+  },
+  {
+   "id": "labour-annual-leave",
+   "style": "formal",
+   "expected": [
+    16295
+   ],
+   "top5": [
+    16295,
+    16297,
+    16298,
+    16296,
+    15578
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "labour-maternity",
+   "style": "formal",
+   "expected": [
+    16302
+   ],
+   "top5": [
+    16302,
+    16266,
+    16303,
+    15577,
+    16060
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "labour-sick-leave",
+   "style": "dialect",
+   "expected": [
+    16297
+   ],
+   "top5": [
+    15578,
+    16297,
+    15588,
+    16143,
+    16295
+   ],
+   "first_rank": 2,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "labour-overtime",
+   "style": "formal",
+   "expected": [
+    16293,
+    16295
+   ],
+   "top5": [
+    16293,
+    16295,
+    16292,
+    16256,
+    16250
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "labour-end-of-service",
+   "style": "formal",
+   "expected": [
+    16271
+   ],
+   "top5": [
+    16113,
+    16271,
+    16114,
+    16177,
+    16172
+   ],
+   "first_rank": 2,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "labour-pregnant-dismissal",
+   "style": "formal",
+   "expected": [
+    16266
+   ],
+   "top5": [
+    16266,
+    16267,
+    14118,
+    14119,
+    16498
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "const-language",
+   "style": "formal",
+   "expected": [
+    15364
+   ],
+   "top5": [
+    15364,
+    15504,
+    15498,
+    15503,
+    15502
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "const-arrest",
+   "style": "broad",
+   "expected": [
+    15370
+   ],
+   "top5": [
+    14748,
+    14933,
+    14750,
+    13010,
+    15762
+   ],
+   "first_rank": null,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 0.0,
+   "hit@10": 0.0,
+   "recall@20": 0.0,
+   "hit@20": 0.0
+  },
+  {
+   "id": "const-equality",
+   "style": "broad",
+   "expected": [
+    15368
+   ],
+   "top5": [
+    16290
+   ],
+   "first_rank": null,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 0.0,
+   "hit@10": 0.0,
+   "recall@20": 0.0,
+   "hit@20": 0.0
+  },
+  {
+   "id": "const-home",
+   "style": "dialect",
+   "expected": [
+    15371
+   ],
+   "top5": [
+    16769,
+    14620,
+    14901,
+    17536,
+    13224
+   ],
+   "first_rank": null,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 0.0,
+   "hit@10": 0.0,
+   "recall@20": 0.0,
+   "hit@20": 0.0
+  },
+  {
+   "id": "penal-legality",
+   "style": "formal",
+   "expected": [
+    14902
+   ],
+   "top5": [
+    14902,
+    17180,
+    14965,
+    14927,
+    14962
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "penal-theft",
+   "style": "formal",
+   "expected": [
+    15261
+   ],
+   "top5": [
+    15262,
+    15263,
+    15273,
+    15270,
+    15267
+   ],
+   "first_rank": 14,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 0.0,
+   "hit@10": 0.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "penal-fraud",
+   "style": "broad",
+   "expected": [
+    15280
+   ],
+   "top5": [
+    15280,
+    14994,
+    12933,
+    16380,
+    15088
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "civil-void-contract",
+   "style": "formal",
+   "expected": [
+    13500
+   ],
+   "top5": [
+    17232,
+    17469,
+    13501,
+    13491,
+    17228
+   ],
+   "first_rank": 8,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "civil-tort",
+   "style": "dialect",
+   "expected": [
+    13583
+   ],
+   "top5": [
+    15493,
+    17598
+   ],
+   "first_rank": null,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 0.0,
+   "hit@10": 0.0,
+   "recall@20": 0.0,
+   "hit@20": 0.0
+  },
+  {
+   "id": "commerce-merchant",
+   "style": "formal",
+   "expected": [
+    17428
+   ],
+   "top5": [
+    17448,
+    16390,
+    17427,
+    16979,
+    17447
+   ],
+   "first_rank": 19,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 0.0,
+   "hit@10": 0.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "consumer-defect",
+   "style": "dialect",
+   "expected": [
+    17404,
+    17405
+   ],
+   "top5": [],
+   "first_rank": null,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 0.0,
+   "hit@10": 0.0,
+   "recall@20": 0.0,
+   "hit@20": 0.0
+  },
+  {
+   "id": "civproc-appeal",
+   "style": "formal",
+   "expected": [
+    13319
+   ],
+   "top5": [
+    16931,
+    16928,
+    16925,
+    16927,
+    14820
+   ],
+   "first_rank": 6,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "companies-llc",
+   "style": "formal",
+   "expected": [
+    17782
+   ],
+   "top5": [
+    17789,
+    17786,
+    17783,
+    17794,
+    17795
+   ],
+   "first_rank": 12,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 0.0,
+   "hit@10": 0.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "crimproc-lapse",
+   "style": "formal",
+   "expected": [
+    14869
+   ],
+   "top5": [
+    14872,
+    16949,
+    14871,
+    17453,
+    17899
+   ],
+   "first_rank": 11,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 0.0,
+   "hit@10": 0.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "customs-smuggling",
+   "style": "formal",
+   "expected": [
+    16905
+   ],
+   "top5": [
+    16722,
+    16908,
+    16913,
+    16887,
+    16716
+   ],
+   "first_rank": 14,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 0.0,
+   "hit@10": 0.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "trademark-unregistrable",
+   "style": "formal",
+   "expected": [
+    16422
+   ],
+   "top5": [
+    16422,
+    16435,
+    16434,
+    16416,
+    16429
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "access-information",
+   "style": "broad",
+   "expected": [
+    13073
+   ],
+   "top5": [
+    13073,
+    13076,
+    16877,
+    12898,
+    12890
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "amnesty-exclusions",
+   "style": "formal",
+   "expected": [
+    12880
+   ],
+   "top5": [
+    12878,
+    12879,
+    12882,
+    12877,
+    16896
+   ],
+   "first_rank": 6,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "article-customs-203",
+   "style": "specific_article",
+   "expected": [
+    16905
+   ],
+   "top5": [
+    16905
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "article-trademarks-8",
+   "style": "specific_article",
+   "expected": [
+    16422
+   ],
+   "top5": [
+    16385,
+    16422
+   ],
+   "first_rank": 2,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "article-constitution-2",
+   "style": "specific_article",
+   "expected": [
+    15364
+   ],
+   "top5": [],
+   "first_rank": null,
+   "llm_context_recall": 0.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 0.0,
+   "hit@10": 0.0,
+   "recall@20": 0.0,
+   "hit@20": 0.0
+  }
+ ]
+}

@@ -1,5 +1,5 @@
-"""Keyword / full-text retrieval over article chunks (SQLite FTS5 + BM25).
-Semantic retrieval is NOT implemented (no local embedding model configured)."""
+"""Article payloads, statistics and the legacy keyword search (SQLite FTS5 + BM25).
+The API answers questions with pipeline.retrieval (hybrid keyword + semantic); this module is kept for the CLI and tests."""
 from __future__ import annotations
 
 import re

@@ -1,0 +1,13 @@
+{
+ "questions": 21,
+ "http_200": 21,
+ "answered_with_claims": 18,
+ "abstained": 3,
+ "citation_validity_live_db": 1.0,
+ "citation_in_returned_sources": 1.0,
+ "expected_article_in_llm_context": 1.0,
+ "expected_article_cited": 0.81,
+ "claims_dropped_by_validator": 30,
+ "citations_pruned_by_grounding": 0,
+ "median_seconds": 272.2
+}

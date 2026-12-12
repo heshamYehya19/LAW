@@ -1,0 +1,243 @@
+{
+ "mode": "new",
+ "set": "heldout_set.json",
+ "summary": {
+  "recall@5": 1.0,
+  "recall@10": 1.0,
+  "recall@20": 1.0,
+  "hit@5": 1.0,
+  "hit@10": 1.0,
+  "hit@20": 1.0,
+  "mrr@20": 0.758,
+  "llm_context_recall": 1.0,
+  "questions": 10,
+  "seconds": 82.8,
+  "recall@10_by_style": {
+   "broad": 1.0,
+   "dialect": 1.0,
+   "formal": 1.0
+  }
+ },
+ "rows": [
+  {
+   "id": "h-const-exile",
+   "style": "broad",
+   "expected": [
+    15371
+   ],
+   "top5": [
+    15371,
+    13046,
+    15376,
+    15365,
+    15368
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h-const-membership",
+   "style": "dialect",
+   "expected": [
+    15429
+   ],
+   "top5": [
+    15424,
+    16593,
+    15429,
+    15430,
+    15442
+   ],
+   "first_rank": 3,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h-penal-bribery",
+   "style": "formal",
+   "expected": [
+    15039
+   ],
+   "top5": [
+    15039,
+    15040,
+    15042,
+    15064,
+    15041
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h-penal-forgery",
+   "style": "dialect",
+   "expected": [
+    15119
+   ],
+   "top5": [
+    15119,
+    16382,
+    17524,
+    13298,
+    17584
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h-labour-hajj",
+   "style": "formal",
+   "expected": [
+    16298
+   ],
+   "top5": [
+    16298,
+    15583,
+    15577,
+    16266,
+    15582
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h-labour-juvenile",
+   "style": "dialect",
+   "expected": [
+    16305
+   ],
+   "top5": [
+    16306,
+    16305,
+    16093,
+    16118,
+    13046
+   ],
+   "first_rank": 2,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h-labour-nursing",
+   "style": "formal",
+   "expected": [
+    16303
+   ],
+   "top5": [
+    15582,
+    16303,
+    16292,
+    16307,
+    16302
+   ],
+   "first_rank": 2,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h-civil-contract",
+   "style": "formal",
+   "expected": [
+    13427
+   ],
+   "top5": [
+    13427,
+    13429,
+    13442,
+    13443,
+    13428
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h-patent-term",
+   "style": "formal",
+   "expected": [
+    16510
+   ],
+   "top5": [
+    16510,
+    16511,
+    16529,
+    16523,
+    16514
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h-insolvency",
+   "style": "formal",
+   "expected": [
+    17037
+   ],
+   "top5": [
+    17136,
+    17041,
+    17047,
+    17037,
+    17038
+   ],
+   "first_rank": 4,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  }
+ ]
+}

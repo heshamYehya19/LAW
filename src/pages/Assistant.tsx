@@ -11,7 +11,7 @@ import { AudioPlayer } from '../components/AudioPlayer';
 import { Icon } from '../components/Icon';
 import { Badge, ErrorState, Skeleton, useToast } from '../components/ui';
 
-type Mode = { kind: 'ai'; ai: AssistantAnswer } | { kind: 'retrieval'; why: string };
+type Mode = { kind: 'ai'; ai: AssistantAnswer; writing?: boolean } | { kind: 'retrieval'; why: string };
 type Turn = { id: string; q: string; answer?: Answer; mode?: Mode; error?: unknown };
 
 function Section({ n, title, tone = 'plain', children }: { n: number; title: string; tone?: 'plain' | 'ai' | 'law' | 'warn'; children: React.ReactNode }) {
@@ -39,8 +39,11 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
   const a = t.answer!;
   const hits = a.hits;
   const ai = t.mode?.kind === 'ai' ? t.mode.ai : null;
+  const writing = t.mode?.kind === 'ai' && !!t.mode.writing;
   const idx = (id: number) => hits.findIndex((h) => h.id === id);
-  const summary = ai?.insufficient_evidence || !hits.length
+  const summary = writing
+    ? `وجدنا مواد قد تتصل بسؤالك، أبرزها ${hits[0].article.label} من ${legCitation(hits[0])}. نصوصها الأصلية معروضة أدناه، والشرح المبسّط قيد الكتابة والتحقق من مصادره.`
+    : ai?.insufficient_evidence || !hits.length
     ? 'لا توجد في قاعدة البيانات نصوص كافية للإجابة عن هذا السؤال بثقة. لن نخمّن إجابة. جرّب صياغة أدق.'
     : ai ? `الشرح أدناه مولَّد من ${hits.length.toLocaleString('ar-JO')} ${hits.length > 2 ? 'مواد' : 'مادة'} مسترجعة، وكل جملة مرتبطة بمصدرها.`
     : `وجدنا ${hits.length.toLocaleString('ar-JO')} ${hits.length > 2 ? 'مواد' : 'مادة'} قد تتصل بسؤالك، أبرزها ${hits[0].article.label} من ${legCitation(hits[0])}. هذه نصوص مسترجعة وليست حكماً في حالتك.`;
@@ -54,6 +57,7 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
     <div className="card p-5 sm:p-7 animate-rise">
       <div className="flex flex-wrap gap-2 mb-4">
         {ai ? <Badge tone="green"><Icon name="sparkle" className="w-3.5 h-3.5" /> شرح بالذكاء الاصطناعي مقيّد بالمصادر</Badge> : <Badge>نصوص مسترجعة فقط</Badge>}
+        {ai?.cached && <Badge>إجابة محفوظة لسؤال سابق مطابق</Badge>}
         {ai && <Badge>{RETRIEVAL_LABEL[ai.retrieval] ?? ai.retrieval}</Badge>}
         {hits.some((h) => h.article.verification !== 'verified') && <Badge tone="gold">نصوص غير متحقق منها بشرياً</Badge>}
       </div>
@@ -71,8 +75,14 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
                 </li>
               ))}
             </ul>
-          ) : (
+          ) : writing ? null : (
             <p className="text-sm"><Icon name="info" className="w-4 h-4 inline text-gold-600 me-1" />{t.mode?.kind === 'retrieval' ? t.mode.why : 'لم يُنتج الخادم شرحاً لهذا السؤال.'} اقرأ النصوص الرسمية أدناه.</p>
+          )}
+          {writing && (
+            <p className={`flex items-center gap-2 text-sm text-ink-500 ${ai?.claims.length ? 'mt-3' : ''}`} role="status">
+              <span className="w-4 h-4 rounded-full border-2 border-gold-400 border-t-transparent animate-spin" />
+              {ai?.claims.length ? 'نكتب بقية الشرح…' : 'نقرأ المواد ونكتب الشرح. تظهر كل جملة بعد التحقق من مصدرها…'}
+            </p>
           )}
         </Section>
         <Section n={4} title="تطبيق النص على الحالة">
@@ -95,12 +105,12 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
             <a className="text-forest-700 underline" href={h.document.url} target="_blank" rel="noreferrer">الرابط الرسمي</a></li>)}
         </ol>
       </Section>}
-      <div className="mt-6 pt-5 border-t border-cream-200 flex flex-wrap gap-2 no-print">
+      {!writing && <div className="mt-6 pt-5 border-t border-cream-200 flex flex-wrap gap-2 no-print">
         <button className="btn-ghost" onClick={copy}><Icon name="copy" className="w-4 h-4" /> نسخ</button>
         <button className="btn-ghost" onClick={download} disabled={pdf || !hits.length}><Icon name="download" className="w-4 h-4" /> {pdf ? 'جارٍ الإنشاء…' : 'تنزيل التقرير PDF'}</button>
-      </div>
-      {hits.length > 0 && <div className="mt-4"><AudioPlayer text={plain} /></div>}
-      {followUps.length > 0 && (
+      </div>}
+      {!writing && hits.length > 0 && <div className="mt-4"><AudioPlayer text={plain} /></div>}
+      {!writing && followUps.length > 0 && (
         <div className="mt-5">
           <p className="text-xs font-semibold text-ink-500">{ai?.questions.length ? 'أسئلة يقترحها المساعد لاستكمال المعلومات' : 'أسئلة متابعة مقترحة'}</p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -135,8 +145,11 @@ export function AssistantPage({ initial }: { initial?: string }) {
     setQ(''); setBusy(true);
     try {
       try {
-        const ai = await v1.assistant(question);
-        const answer: Answer = { id, question, topic: detectTopic(question), hits: ai.sources, terms: [], reason: ai.insufficient_evidence ? 'insufficient_evidence' : null, createdAt: new Date().toISOString(), mode: ai.retrieval };
+        const toAnswer = (hits: Answer['hits'], ai?: AssistantAnswer): Answer => ({ id, question, topic: detectTopic(question), hits, terms: [], reason: ai?.insufficient_evidence ? 'insufficient_evidence' : null, createdAt: new Date().toISOString(), mode: ai?.retrieval ?? 'keyword_vector_rrf' });
+        const ai = await v1.assistant(question, ({ sources, claims }) => {
+          if (sources.length) patch(id, { answer: toAnswer(sources), mode: { kind: 'ai', writing: true, ai: { claims, questions: [], insufficient_evidence: false, sources, retrieval: 'keyword_vector_rrf' } } });
+        });
+        const answer = toAnswer(ai.sources, ai);
         patch(id, { answer, mode: { kind: 'ai', ai } });
         pushHistory(answer);
       } catch (e) {

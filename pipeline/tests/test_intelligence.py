@@ -29,14 +29,14 @@ class FakeProvider:
 class IntelligenceTests(unittest.TestCase):
     def test_missing_evidence_abstains_without_provider(self):
         provider = FakeProvider({})
-        with patch('pipeline.intelligence.search', return_value={'hits': []}):
+        with patch('pipeline.intelligence.retrieve', return_value={'hits': []}):
             result = answer_question(None, 'سؤال قانوني', provider)
         self.assertTrue(result['insufficient_evidence'])
         self.assertFalse(provider.called)
 
     def test_rejected_evidence_is_excluded(self):
         provider = FakeProvider({})
-        with patch('pipeline.intelligence.search', return_value={'hits': [hit(1, 'rejected')]}):
+        with patch('pipeline.intelligence.retrieve', return_value={'hits': [hit(1, 'rejected')]}):
             self.assertTrue(answer_question(None, 'سؤال قانوني', provider)['insufficient_evidence'])
         self.assertFalse(provider.called)
 

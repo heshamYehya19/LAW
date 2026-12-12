@@ -1,0 +1,584 @@
+{
+ "eval_set.json": {
+  "summary": {
+   "recall@5": 0.483,
+   "recall@10": 0.586,
+   "recall@20": 0.759,
+   "mrr@20": 0.46,
+   "llm_context_recall": 0.483
+  },
+  "rows": [
+   {
+    "id": "labour-notice",
+    "style": "dialect",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "labour-arbitrary-dismissal",
+    "style": "dialect",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "labour-annual-leave",
+    "style": "formal",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "labour-maternity",
+    "style": "formal",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "labour-sick-leave",
+    "style": "dialect",
+    "first_rank": 2,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "labour-overtime",
+    "style": "formal",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "labour-end-of-service",
+    "style": "formal",
+    "first_rank": 2,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "labour-pregnant-dismissal",
+    "style": "formal",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "const-language",
+    "style": "formal",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "const-arrest",
+    "style": "broad",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "const-equality",
+    "style": "broad",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "const-home",
+    "style": "dialect",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "penal-legality",
+    "style": "formal",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "penal-theft",
+    "style": "formal",
+    "first_rank": 14,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "penal-fraud",
+    "style": "broad",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "civil-void-contract",
+    "style": "formal",
+    "first_rank": 8,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "civil-tort",
+    "style": "dialect",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "commerce-merchant",
+    "style": "formal",
+    "first_rank": 19,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "consumer-defect",
+    "style": "dialect",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "civproc-appeal",
+    "style": "formal",
+    "first_rank": 6,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "companies-llc",
+    "style": "formal",
+    "first_rank": 12,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "crimproc-lapse",
+    "style": "formal",
+    "first_rank": 11,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "customs-smuggling",
+    "style": "formal",
+    "first_rank": 14,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "trademark-unregistrable",
+    "style": "formal",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "access-information",
+    "style": "broad",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "amnesty-exclusions",
+    "style": "formal",
+    "first_rank": 6,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "article-customs-203",
+    "style": "specific_article",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "article-trademarks-8",
+    "style": "specific_article",
+    "first_rank": 2,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "article-constitution-2",
+    "style": "specific_article",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   }
+  ]
+ },
+ "heldout_set.json": {
+  "summary": {
+   "recall@5": 0.6,
+   "recall@10": 0.7,
+   "recall@20": 0.7,
+   "mrr@20": 0.466,
+   "llm_context_recall": 0.5
+  },
+  "rows": [
+   {
+    "id": "h-const-exile",
+    "style": "broad",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "h-const-membership",
+    "style": "dialect",
+    "first_rank": 3,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h-penal-bribery",
+    "style": "formal",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h-penal-forgery",
+    "style": "dialect",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "h-labour-hajj",
+    "style": "formal",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h-labour-juvenile",
+    "style": "dialect",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "h-labour-nursing",
+    "style": "formal",
+    "first_rank": 5,
+    "llm_context_recall": 0.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h-civil-contract",
+    "style": "formal",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h-patent-term",
+    "style": "formal",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h-insolvency",
+    "style": "formal",
+    "first_rank": 8,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   }
+  ]
+ },
+ "heldout2_set.json": {
+  "summary": {
+   "recall@5": 0.5,
+   "recall@10": 0.727,
+   "recall@20": 0.773,
+   "mrr@20": 0.401,
+   "llm_context_recall": 0.455
+  },
+  "rows": [
+   {
+    "id": "h2-ssc-oldage-age",
+    "style": "dialect",
+    "first_rank": 7,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-ssc-work-injury",
+    "style": "formal",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "h2-exec-debtor-prison",
+    "style": "dialect",
+    "first_rank": 3,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-exec-no-prison",
+    "style": "formal",
+    "first_rank": 7,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-exec-all-prison",
+    "style": "list_all",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "h2-cs-leave-types",
+    "style": "formal",
+    "first_rank": 2,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-cs-article-98",
+    "style": "specific_article",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-competition-pricefix",
+    "style": "broad",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-notary-def",
+    "style": "formal",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-mediation-term",
+    "style": "formal",
+    "first_rank": 5,
+    "llm_context_recall": 0.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-leasing-article-5",
+    "style": "specific_article",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-prison-visits",
+    "style": "dialect",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "h2-tradename-conditions",
+    "style": "formal",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   },
+   {
+    "id": "h2-retirement-loss",
+    "style": "formal",
+    "first_rank": 7,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-data-consent",
+    "style": "broad",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-tax-personal-exemption",
+    "style": "dialect",
+    "first_rank": 6,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-aml-penalty",
+    "style": "formal",
+    "first_rank": 2,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-arabic-official-use",
+    "style": "broad",
+    "first_rank": 1,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-illicit-gain-penalty",
+    "style": "formal",
+    "first_rank": 2,
+    "llm_context_recall": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-civil-preemption",
+    "style": "formal",
+    "first_rank": 8,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 1.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-penal-defamation",
+    "style": "dialect",
+    "first_rank": 14,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 1.0
+   },
+   {
+    "id": "h2-customs-article-212",
+    "style": "specific_article",
+    "first_rank": null,
+    "llm_context_recall": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "recall@20": 0.0
+   }
+  ]
+ }
+}

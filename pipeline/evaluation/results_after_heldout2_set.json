@@ -1,0 +1,507 @@
+{
+ "mode": "new",
+ "set": "heldout2_set.json",
+ "summary": {
+  "recall@5": 0.833,
+  "recall@10": 0.985,
+  "recall@20": 1.0,
+  "hit@5": 0.864,
+  "hit@10": 1.0,
+  "hit@20": 1.0,
+  "mrr@20": 0.684,
+  "llm_context_recall": 0.985,
+  "questions": 22,
+  "seconds": 146.3,
+  "recall@10_by_style": {
+   "dialect": 1.0,
+   "formal": 1.0,
+   "list_all": 0.667,
+   "specific_article": 1.0,
+   "broad": 1.0
+  }
+ },
+ "rows": [
+  {
+   "id": "h2-ssc-oldage-age",
+   "style": "dialect",
+   "expected": [
+    16075
+   ],
+   "top5": [
+    16076,
+    16097,
+    16082,
+    16075,
+    16079
+   ],
+   "first_rank": 4,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-ssc-work-injury",
+   "style": "formal",
+   "expected": [
+    16023
+   ],
+   "top5": [
+    16054,
+    16042,
+    16045,
+    16057,
+    16047
+   ],
+   "first_rank": 10,
+   "llm_context_recall": 1.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-exec-debtor-prison",
+   "style": "dialect",
+   "expected": [
+    13101
+   ],
+   "top5": [
+    13101,
+    15305,
+    13102,
+    13104,
+    13103
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-exec-no-prison",
+   "style": "formal",
+   "expected": [
+    13102
+   ],
+   "top5": [
+    13104,
+    13102,
+    12976,
+    13103,
+    13101
+   ],
+   "first_rank": 2,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-exec-all-prison",
+   "style": "list_all",
+   "expected": [
+    13101,
+    13102,
+    13103
+   ],
+   "top5": [
+    13107,
+    13103,
+    13111,
+    13112,
+    13086
+   ],
+   "first_rank": 2,
+   "llm_context_recall": 0.6666666666666666,
+   "recall@5": 0.3333333333333333,
+   "hit@5": 1.0,
+   "recall@10": 0.6666666666666666,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-cs-leave-types",
+   "style": "formal",
+   "expected": [
+    15578
+   ],
+   "top5": [
+    15577,
+    15584,
+    15578,
+    15583,
+    15582
+   ],
+   "first_rank": 3,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-cs-article-98",
+   "style": "specific_article",
+   "expected": [
+    15578
+   ],
+   "top5": [
+    15578,
+    13438,
+    15520,
+    15568,
+    15531
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-competition-pricefix",
+   "style": "broad",
+   "expected": [
+    17301
+   ],
+   "top5": [
+    16975,
+    17301,
+    16980,
+    17816,
+    17410
+   ],
+   "first_rank": 2,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-notary-def",
+   "style": "formal",
+   "expected": [
+    15342
+   ],
+   "top5": [
+    15342,
+    15343,
+    15356,
+    12847,
+    12859
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-mediation-term",
+   "style": "formal",
+   "expected": [
+    13180
+   ],
+   "top5": [
+    13180,
+    13175,
+    16290,
+    13178,
+    13179
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-leasing-article-5",
+   "style": "specific_article",
+   "expected": [
+    17228
+   ],
+   "top5": [
+    17228,
+    17225,
+    17226,
+    17242,
+    17234
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-prison-visits",
+   "style": "dialect",
+   "expected": [
+    13192
+   ],
+   "top5": [
+    14912,
+    13190,
+    13193,
+    13209,
+    13192
+   ],
+   "first_rank": 5,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-tradename-conditions",
+   "style": "formal",
+   "expected": [
+    16681
+   ],
+   "top5": [
+    16680,
+    16687,
+    16683,
+    16682,
+    16686
+   ],
+   "first_rank": 6,
+   "llm_context_recall": 1.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-retirement-loss",
+   "style": "formal",
+   "expected": [
+    15980
+   ],
+   "top5": [
+    15980,
+    15987,
+    15993,
+    15995,
+    15971
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-data-consent",
+   "style": "broad",
+   "expected": [
+    15483
+   ],
+   "top5": [
+    15483,
+    15485,
+    15486,
+    15487,
+    16629
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-tax-personal-exemption",
+   "style": "dialect",
+   "expected": [
+    17341
+   ],
+   "top5": [
+    17341,
+    17389,
+    17340,
+    17335,
+    17336
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-aml-penalty",
+   "style": "formal",
+   "expected": [
+    17176
+   ],
+   "top5": [
+    17180,
+    17178,
+    17176,
+    17179,
+    17171
+   ],
+   "first_rank": 3,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-arabic-official-use",
+   "style": "broad",
+   "expected": [
+    15499
+   ],
+   "top5": [
+    15499,
+    15504,
+    15502,
+    15507,
+    17815
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-illicit-gain-penalty",
+   "style": "formal",
+   "expected": [
+    13042
+   ],
+   "top5": [
+    13042,
+    13043,
+    15034,
+    13036,
+    15268
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-civil-preemption",
+   "style": "formal",
+   "expected": [
+    14425
+   ],
+   "top5": [
+    14425,
+    14430,
+    14431,
+    14429,
+    14436
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-penal-defamation",
+   "style": "dialect",
+   "expected": [
+    15053
+   ],
+   "top5": [
+    15224,
+    15061,
+    15054,
+    15057,
+    15060
+   ],
+   "first_rank": 6,
+   "llm_context_recall": 1.0,
+   "recall@5": 0.0,
+   "hit@5": 0.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  },
+  {
+   "id": "h2-customs-article-212",
+   "style": "specific_article",
+   "expected": [
+    16914
+   ],
+   "top5": [
+    16914
+   ],
+   "first_rank": 1,
+   "llm_context_recall": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "recall@20": 1.0,
+   "hit@20": 1.0
+  }
+ ]
+}

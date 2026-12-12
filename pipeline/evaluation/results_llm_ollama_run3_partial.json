@@ -1,0 +1,531 @@
+[
+ {
+  "id": "labour-notice",
+  "question": "شو حقوقي إذا بدي أنهي عقد العمل؟ لازم أعطي إشعار؟",
+  "expected": [
+   16263
+  ],
+  "http": 200,
+  "seconds": 175.6,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3490,
+   "output_tokens": 130,
+   "total_tokens": 3620,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 169.5,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "إذا بدي أنهي عقد العمل، فلازم أعطي إشعار لصاحب العمل قبل شهر واحد على الأقل. هذا وفقاً للمادة (أ) من قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته (ref 1).",
+    "citations": [
+     16263
+    ]
+   }
+  ],
+  "questions": [
+   "ماذا يحدث إذا لم أعطي الإشعار؟",
+   "هل يمكنني أن أترك العمل دون إشعار؟"
+  ],
+  "citations_total": 1,
+  "citations_live_in_db": 1,
+  "citations_in_sources": 1,
+  "expected_in_context": true,
+  "expected_cited": true,
+  "cited_ids": [
+   16263
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    16263,
+    16266,
+    16268,
+    16270,
+    17060,
+    14128,
+    16273,
+    16276,
+    16343
+   ],
+   "excerpted": [
+    16266,
+    16268,
+    16273
+   ],
+   "excluded": [
+    {
+     "id": 16274,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16280,
+     "reason": "context_budget"
+    },
+    {
+     "id": 13582,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15615,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17542,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17058,
+     "reason": "context_budget"
+    },
+    {
+     "id": 17537,
+     "reason": "context_budget"
+    },
+    {
+     "id": 14126,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15588,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16332,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15552,
+     "reason": "context_budget"
+    }
+   ],
+   "used_chars": 6884
+  },
+  "validation": {
+   "claims_received": 1,
+   "claims_kept": 1,
+   "dropped": [],
+   "citations_checked": 1,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder"
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 168,
+  "sources": [
+   {
+    "id": 16263,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16266,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «7]» (غير مؤكد)"
+   },
+   {
+    "id": 16268,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «9]» (غير مؤكد)"
+   },
+   {
+    "id": 16270,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «١» (غير مؤكد)"
+   },
+   {
+    "id": 17060,
+    "title": "قانون الإعسار رقم 21 لسنة 2018",
+    "label": "مادة — رقمها كما قرأه OCR «١ \"» (غير مؤكد)"
+   },
+   {
+    "id": 14128,
+    "title": "القانون المدني رقم 43 لسنة 1976",
+    "label": "مادة — رقمها كما قرأه OCR «)» (غير مؤكد)"
+   },
+   {
+    "id": 16273,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16276,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16343,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   }
+  ]
+ },
+ {
+  "id": "labour-annual-leave",
+  "question": "كم يوم الإجازة السنوية للعامل في قانون العمل؟",
+  "expected": [
+   16295
+  ],
+  "http": 200,
+  "seconds": 139.0,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3333,
+   "output_tokens": 26,
+   "total_tokens": 3359,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 133.8,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": true,
+  "claims": [],
+  "questions": [],
+  "citations_total": 0,
+  "citations_live_in_db": 0,
+  "citations_in_sources": 0,
+  "expected_in_context": true,
+  "expected_cited": false,
+  "cited_ids": [],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    16298,
+    16295,
+    16297,
+    16293,
+    16265,
+    16300,
+    16266,
+    16296,
+    16320,
+    16271
+   ],
+   "excerpted": [
+    16295,
+    16266,
+    16271
+   ],
+   "excluded": [
+    {
+     "id": 16292,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16303,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16302,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16307,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16284,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16267,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16299,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16280,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16343,
+     "reason": "item_limit"
+    },
+    {
+     "id": 16255,
+     "reason": "item_limit"
+    }
+   ],
+   "used_chars": 6371
+  },
+  "validation": {
+   "claims_received": 0,
+   "claims_kept": 0,
+   "dropped": [],
+   "citations_checked": 0,
+   "citations_pruned": 0,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": null
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 47,
+  "sources": [
+   {
+    "id": 16298,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «717» (غير مؤكد)"
+   },
+   {
+    "id": 16295,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «09» (غير مؤكد)"
+   },
+   {
+    "id": 16297,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «716» (غير مؤكد)"
+   },
+   {
+    "id": 16293,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «1» (غير مؤكد)"
+   },
+   {
+    "id": 16265,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16300,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «710» (غير مؤكد)"
+   },
+   {
+    "id": 16266,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «7]» (غير مؤكد)"
+   },
+   {
+    "id": 16296,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «7» (غير مؤكد)"
+   },
+   {
+    "id": 16320,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16271,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «]» (غير مؤكد)"
+   }
+  ]
+ },
+ {
+  "id": "labour-arbitrary-dismissal",
+  "question": "صاحب الشغل فنشني بدون سبب، شو بعمل؟",
+  "expected": [
+   16265
+  ],
+  "http": 200,
+  "seconds": 277.6,
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "usage": {
+   "input_tokens": 3471,
+   "output_tokens": 518,
+   "total_tokens": 3989,
+   "model": "llama3.1:8b",
+   "estimated_cost": 0,
+   "seconds": 265.7,
+   "done_reason": "stop",
+   "truncated": false
+  },
+  "insufficient_evidence": false,
+  "claims": [
+   {
+    "text": "يمكنك فصل العامل دون اشعار إذا ارتكب خطأً نشأً عنه خسارة مادية جسيمة لصاحب العمل، بشرط أن يبلغ صاحب العمل الجهة أو الجهات المختصة بالحادث خلال خمسة أيام من وقت علمه بوقوعه.",
+    "citations": [
+     16267
+    ]
+   },
+   {
+    "text": "لا يجوز لأي صاحب عمل خلال النظر في النزاع العمالي لدى مندوب التوفيق أو مجلس التوفيق أو المحكمة العمالية القيام بأي من الأعمال، مثل تغيير شروط الاستخدام السارية المفعول أو فصل أي عامل دون الحصول على إذن كتابي من مندوب التوفيق أو المجلس أو المحكمة العمالية.",
+    "citations": [
+     16340
+    ]
+   },
+   {
+    "text": "يمكنك فصل العامل دون اشعار إذا أفشى العامل الأسرار الخاصة بالعمل.",
+    "citations": [
+     16267
+    ]
+   },
+   {
+    "text": "يمكنك فصل العامل دون اشعار إذا أدين العامل بحكم قضائي اكتسب الدرجة القطعية بجناية أو بجنحة مسهلة بالشرف والأخلاق العامة.",
+    "citations": [
+     16267
+    ]
+   },
+   {
+    "text": "يمكنك فصل العامل دون اشعار إذا اعتدى العامل على صاحب العمل أو المدير المسؤول أو أحد رؤسائه أو أي عامل أو على أي شخص آخر أثناء العمل أو بسببه.",
+    "citations": [
+     16267
+    ]
+   },
+   {
+    "text": "يمكنك فصل العامل دون اشعار إذا تغيب العامل دون سبب مشروع أكثر من عشرين يوماً مقتضية خلال السنة الواحدة أو أكثر من عشرة أيام متتالية.",
+    "citations": [
+     16267
+    ]
+   }
+  ],
+  "questions": [
+   "ما هي الحالات التي يمكن فيها فصل العامل دون اشعار؟",
+   "ما هي المدة التي يجب أن تبلغ فيها الجهة المختصة بالحادث إذا ارتكب العامل خطأً نشأً عنه خسارة مادية جسيمة لصاحب العمل؟",
+   "ما هي العقوبة التي يتعرض لها صاحب العمل إذا مخالفة أحكام الفقرة (أ) من المادة 0/6 من قانون العمل؟"
+  ],
+  "citations_total": 6,
+  "citations_live_in_db": 6,
+  "citations_in_sources": 6,
+  "expected_in_context": true,
+  "expected_cited": false,
+  "cited_ids": [
+   16267,
+   16340
+  ],
+  "context": {
+   "budget_chars": 7000,
+   "included": [
+    16267,
+    16340,
+    16333,
+    16317,
+    16270,
+    16273,
+    16265,
+    16315,
+    17487
+   ],
+   "excerpted": [
+    16333,
+    16273,
+    17487
+   ],
+   "excluded": [
+    {
+     "id": 14095,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16266,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16257,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16312,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16309,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16259,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15617,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16274,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16285,
+     "reason": "context_budget"
+    },
+    {
+     "id": 16023,
+     "reason": "context_budget"
+    },
+    {
+     "id": 15549,
+     "reason": "context_budget"
+    }
+   ],
+   "used_chars": 6877
+  },
+  "validation": {
+   "claims_received": 6,
+   "claims_kept": 6,
+   "dropped": [],
+   "citations_checked": 14,
+   "citations_pruned": 8,
+   "duplicates_removed": 0,
+   "article_numbers_removed": 0,
+   "citations_added_by_attribution": 0,
+   "citations_pruned_by_attribution": 0,
+   "attribution": "cross_encoder"
+  },
+  "retrieval": "keyword_vector_rrf",
+  "retrieval_total": 165,
+  "sources": [
+   {
+    "id": 16267,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «0» (غير مؤكد)"
+   },
+   {
+    "id": 16340,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «]» (غير مؤكد)"
+   },
+   {
+    "id": 16333,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16317,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «0» (غير مؤكد)"
+   },
+   {
+    "id": 16270,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «١» (غير مؤكد)"
+   },
+   {
+    "id": 16273,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16265,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها غير مقروء (OCR)"
+   },
+   {
+    "id": 16315,
+    "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+    "label": "مادة — رقمها كما قرأه OCR «0» (غير مؤكد)"
+   },
+   {
+    "id": 17487,
+    "title": "قانون التجارة وتعديلاته رقم 12 لسنة 1966",
+    "label": "مادة — رقمها كما قرأه OCR «0» (غير مؤكد)"
+   }
+  ]
+ }
+]

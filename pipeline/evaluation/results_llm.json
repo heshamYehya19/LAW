@@ -1,0 +1,18 @@
+[
+ {
+  "id": "labour-notice",
+  "question": "شو حقوقي إذا بدي أنهي عقد العمل؟ لازم أعطي إشعار؟",
+  "expected": [
+   16263
+  ],
+  "http": 503,
+  "seconds": 132.2,
+  "error": {
+   "error": {
+    "code": "answer_unavailable",
+    "message": "A validated answer is unavailable.",
+    "reason": "provider_unavailable"
+   }
+  }
+ }
+]

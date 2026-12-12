@@ -115,8 +115,10 @@ def main(argv=None):
             for e in s['errors'][:10]:
                 print(f"    {e['at']} {e['stage']}: {e['message'][:120]}")
     if a.cmd == 'search':
-        r = search(con, a.query or '')
-        print('terms:', r['terms'], 'article#:', r['articleNumbers'], 'reason:', r['reason'])
+        from .retrieval import retrieve
+        r = retrieve(con, a.query or '', page_size=10)
+        print('concepts:', r['concepts'], 'article#:', r['articleNumbers'], 'legislation:', r['legislation']['titles'],
+              'mode:', r['mode'], 'total:', r['total'], 'reason:', r['reason'])
         for h in r['hits']:
             print(f"- [{h['article']['verification']}/{h['article']['method']} {h['article']['confidence']}] {h['legislation']['title']} — {h['article']['label']} "
                   f"p{h['article']['pageFrom']} score={h['score']} matched={h['matchedTerms']}\n    {h['article']['text'][:220]!r}")

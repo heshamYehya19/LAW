@@ -1,0 +1,15 @@
+{
+  "description": "Held-out judged set. Questions were written and ground truth located by reading the database BEFORE any retrieval run on them; query-expansion vocabulary was not changed after seeing these results.",
+  "items": [
+    {"id": "h-const-exile", "style": "broad", "question": "هل يجوز إبعاد المواطن الأردني من بلده؟", "legislation_id": 63, "expected": [15371], "evidence": "لا يجوز ابعاد اردني من ديار المملكه"},
+    {"id": "h-const-membership", "style": "dialect", "question": "مين ما بيحقله يكون عضو في مجلس النواب؟", "legislation_id": 63, "expected": [15429], "evidence": "لا يكون عضوا في مجلسي الاعيان والنواب"},
+    {"id": "h-penal-bribery", "style": "formal", "question": "ما عقوبة الموظف الذي يأخذ رشوة؟", "legislation_id": 26, "expected": [15039], "evidence": "الرشوه ... كل موظف وكل شخص ندب الي خدمه عامه"},
+    {"id": "h-penal-forgery", "style": "dialect", "question": "شو يعني تزوير بالقانون؟", "legislation_id": 26, "expected": [15119], "evidence": "التزوير هو تحريف مفتعل للحقيقه"},
+    {"id": "h-labour-hajj", "style": "formal", "question": "هل للعامل إجازة لأداء فريضة الحج؟", "legislation_id": 81, "expected": [16298], "evidence": "لاداء فريضه الحج"},
+    {"id": "h-labour-juvenile", "style": "dialect", "question": "ما هو أقل عمر مسموح فيه تشغيل الأولاد؟", "legislation_id": 81, "expected": [16305], "evidence": "لا يجوز باي حال تشغيل الحدث الذي لم يكمل السادسه عشره من عمره"},
+    {"id": "h-labour-nursing", "style": "formal", "question": "المرضعة العاملة هل لها ساعة رضاعة؟", "legislation_id": 81, "expected": [16303], "evidence": "فتره او فترات مدفوعه الاجر بقصد ارضاع مولودها الجديد"},
+    {"id": "h-civil-contract", "style": "formal", "question": "متى ينعقد العقد؟", "legislation_id": 27, "expected": [13427], "evidence": "ينعقد العقد بمجرد ارتباط الايجاب بالقبول"},
+    {"id": "h-patent-term", "style": "formal", "question": "كم سنة مدة حماية براءة الاختراع؟", "legislation_id": 15, "expected": [16510], "evidence": "مده حمايه الاختراع عشرون سنه"},
+    {"id": "h-insolvency", "style": "formal", "question": "من يحق له تقديم طلب إشهار الإعسار؟", "legislation_id": 88, "expected": [17037], "evidence": "للمدين و لاي من داينيه ... ان يتقدم للمحكمه بطلب اشهار الاعسار"}
+  ]
+}

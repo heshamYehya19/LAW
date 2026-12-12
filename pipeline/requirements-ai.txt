@@ -1,1 +1,4 @@
 openai>=1.0,<3.0
+# local semantic search + reranking (no data leaves the machine)
+sentence-transformers>=3.0
+numpy>=1.24

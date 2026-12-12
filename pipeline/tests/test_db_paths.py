@@ -86,7 +86,7 @@ class DbPathTests(unittest.TestCase):
 
     def env(self, **extra):
         # No PYTHONIOENCODING/PYTHONUTF8: reproduce a plain Windows pipe (cp1252) with an Arabic path.
-        env = {k: v for k, v in os.environ.items() if k not in ('PYTHONIOENCODING', 'PYTHONUTF8')}
+        env = {k: v for k, v in os.environ.items() if k not in ('PYTHONIOENCODING', 'PYTHONUTF8', 'LAW_DB_PATH')}
         return {**env, **extra}
 
     def test_env_override_resolves_absolute(self):
