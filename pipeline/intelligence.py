@@ -10,6 +10,7 @@ import sqlite3
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 from typing import Protocol
 
 from .search import article_payload
@@ -29,6 +30,10 @@ class ClientGone(Exception):
 
 
 class InvalidCitations(Exception):
+    pass
+
+
+class ProviderConsentRequired(Exception):
     pass
 
 
@@ -831,7 +836,26 @@ def _memo_scorer():
     return score
 
 
-def answer_question(con, question, provider=None, context=None, retrieval_k=20, on_event=None):
+def approved_evidence(hit):
+    """Conservative metadata gate; human review must establish the underlying facts."""
+    article, law, doc = hit.get('article', {}), hit.get('legislation', {}), hit.get('document', {})
+    try:
+        source = urlsplit(doc.get('url') or '')
+        host = (source.hostname or '').lower()
+        official_url = (source.scheme == 'https' and not source.username and not source.password
+                        and (host == 'gov.jo' or host.endswith('.gov.jo')))
+    except ValueError:
+        return False
+    return (article.get('verification') == 'verified' and bool(article.get('verifiedBy'))
+            and bool(article.get('verifiedAt')) and article.get('kind') == 'article'
+            and type(article.get('number')) is int and article['number'] > 0
+            and type(article.get('pageFrom')) is int and article['pageFrom'] > 0
+            and article.get('superseded') is False and doc.get('isCurrent') is True
+            and bool(doc.get('versionId')) and bool(re.fullmatch(r'[a-fA-F0-9]{64}', doc.get('sha256') or ''))
+            and law.get('status') == 'in_force' and bool(law.get('statusNote')) and official_url)
+
+
+def answer_question(con, question, provider=None, context=None, retrieval_k=20, on_event=None, provider_consent=False):
     """on_event(name, data), optional, receives progress before the final result is returned:
       'sources' {sources, preliminary}  retrieved articles: first-stage order at once, then the ones the model reads
       'claims'  {claims}                claims so far, each already through every citation check
@@ -841,7 +865,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     retrieval_question = ' '.join([*context, question]) if context else question
     if on_event:
         def first_stage(ordered, _qa):
-            early = [h for h in (article_payload(con, a) for a in ordered[:4]) if h and h['article']['verification'] != 'rejected']
+            early = [h for h in (article_payload(con, a) for a in ordered[:4]) if h and approved_evidence(h)]
             if early:
                 on_event('sources', {'sources': early, 'preliminary': True})
         retrieved = retrieve(con, retrieval_question, page=1, page_size=retrieval_k, on_candidates=first_stage)
@@ -855,10 +879,14 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     base = {'retrieval': retrieved.get('mode', 'keyword_fts5'), 'retrieval_fallback': retrieved.get('semanticNote'),
             'retrieval_total': retrieved.get('total', len(hits)), 'legislation_detected': retrieved.get('legislation'),
             'article_numbers': retrieved.get('articleNumbers', []), 'model_fallback': False}
+    had_hits = bool(hits)
+    hits = [h for h in hits if approved_evidence(h)]
     if not hits:
-        return {**base, 'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'additional_sources': [],
+        return {**base, 'evidence_reason': 'no_approved_evidence' if had_hits else 'no_results', 'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'additional_sources': [],
                 'usage': None, 'provider': None, 'model': None, 'context': None, 'validation': None,
                 'reason': retrieved.get('reason') or 'insufficient_evidence'}
+    if not provider_consent:
+        raise ProviderConsentRequired('Provider consent is required')
     provider = provider or configured_provider()
     budget = getattr(provider, 'context_chars', 7000)
     max_items = getattr(provider, 'context_items', None) or int(os.getenv('LAW_CONTEXT_ITEMS', '16'))

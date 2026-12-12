@@ -80,6 +80,14 @@ class ApiTests(unittest.TestCase):
         with patch.dict(os.environ, {'LAW_API_TOKEN': 'test-token'}):
             self.assertEqual(self.request('/api/v1/assistant', {'question': 'سؤال قانوني', 'context': ['a'] * 4}, 'test-token')[0], 400)
             self.assertEqual(self.request('/api/v1/simulate', {'question': 'سؤال قانوني', 'facts': [False]}, 'test-token')[0], 400)
+            self.assertEqual(self.request('/api/v1/assistant', {'question': 'سؤال قانوني', 'provider_consent': 'yes'}, 'test-token')[0], 400)
+
+    def test_provider_consent_error_is_explicit(self):
+        from pipeline.intelligence import ProviderConsentRequired
+        with patch.dict(os.environ, {'LAW_API_TOKEN': 'test-token'}), patch('pipeline.api.db.connect_ro'), patch('pipeline.api.answer_question', side_effect=ProviderConsentRequired()):
+            status, body = self.request('/api/v1/assistant', {'question': 'سؤال قانوني'}, 'test-token')
+        self.assertEqual(status, 403)
+        self.assertEqual(json.loads(body)['error']['code'], 'provider_consent_required')
 
     def test_simulation_uses_provided_facts(self):
         result = {'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'retrieval': 'keyword_fts5'}

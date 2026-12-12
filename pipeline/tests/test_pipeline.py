@@ -25,6 +25,18 @@ class ArabicTests(unittest.TestCase):
         self.assertIn(arabic.stem('عمل'), terms)
         self.assertIn(arabic.stem('انهاء'), terms)
 
+    def test_dialect_synonyms_are_one_concept(self):
+        groups = arabic.query_term_groups('فنشني من الشغل')
+        self.assertEqual(len(groups), 2)
+        self.assertIn(arabic.stem('انهاء'), groups[0])
+        self.assertIn(arabic.stem('عمل'), groups[1])
+
+    def test_ambiguous_dialect_variant_keeps_alternative_meanings(self):
+        groups = arabic.query_term_groups('طردتني من الشغل')
+        self.assertIn(arabic.stem('فصل'), groups[0])
+        self.assertIn(arabic.stem('اخلاء'), groups[0])
+        self.assertIn(arabic.stem('عمل'), groups[1])
+
     def test_visual_reorder(self):
         self.assertEqual(arabic.reverse_visual_line('( 16 ) المادة'), 'المادة ( 16 )')
 
@@ -123,6 +135,30 @@ class DatabaseTests(unittest.TestCase):
         s = stats(self.con)
         self.assertEqual(s['ocrArticlesAwaitingVerification'], 1)
         self.assertEqual(s['articlesVerified'], 0)
+
+    def test_rejected_article_is_not_returned(self):
+        self._version('d' * 64, 'المادة 1- لا يجوز إنهاء عقد العمل إلا بإشعار خطي\n')
+        self.assertTrue(search(self.con, 'إنهاء عقد العمل إشعار')['hits'])
+        self.con.execute("UPDATE articles SET verification_status='rejected'")
+        self.con.commit()
+        self.assertEqual(search(self.con, 'إنهاء عقد العمل إشعار')['hits'], [])
+
+    def test_title_match_does_not_replace_body_evidence(self):
+        self._version('e' * 64, 'المادة 1- يسمى هذا القانون ويعمل به من تاريخ نشره\n')
+        self.assertEqual(search(self.con, 'إنهاء عقد العمل إشعار')['hits'], [])
+
+    def test_jordanian_dialect_retrieves_formal_provision(self):
+        self._version('f' * 64, 'المادة 1- إنهاء عقد العمل يتطلب إشعاراً خطياً\n')
+        hits = search(self.con, 'فنشني من الشغل')['hits']
+        self.assertTrue(hits)
+        self.assertEqual(hits[0]['article']['number'], 1)
+        self.assertEqual(hits[0]['article']['verification'], 'unverified')
+
+    def test_ambiguous_dialect_without_context_abstains(self):
+        self._version('1' * 64, 'المادة 1- إنهاء عقد العمل يتطلب إشعاراً خطياً\n')
+        result = search(self.con, 'فنشني')
+        self.assertEqual(result['hits'], [])
+        self.assertEqual(result['reason'], 'insufficient_evidence')
 
 
 if __name__ == '__main__':

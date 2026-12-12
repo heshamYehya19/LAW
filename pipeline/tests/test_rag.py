@@ -106,7 +106,8 @@ class CorpusTests(unittest.TestCase):
                 self.evidence = evidence
                 return {'claims': [{'text': 'يجب الإشعار قبل شهر [1]', 'citations': [1]}], 'questions': [], 'insufficient_evidence': False}
         p = P()
-        result = answer_question(self.con, 'هل يلزم اشعار لانهاء عقد العمل', provider=p)
+        with patch('pipeline.intelligence.approved_evidence', return_value=True):
+            result = answer_question(self.con, 'هل يلزم اشعار لانهاء عقد العمل', provider=p, provider_consent=True)
         cited = result['claims'][0]['citations'][0]
         self.assertEqual(cited, p.evidence[0]['id'])
         self.assertIn(cited, [s['id'] for s in result['sources']])
@@ -405,8 +406,8 @@ class AbstentionRetryTests(unittest.TestCase):
                     return {'claims': [], 'questions': [], 'insufficient_evidence': True}
                 return {'claims': [{'text': 'نص المادة', 'citations': [1]}], 'questions': [], 'insufficient_evidence': False}
         retrieved = {'hits': [hit(7)], 'concepts': [['نص']], 'mode': 'keyword_fts5', 'total': 1}
-        with patch.object(I, 'retrieve', return_value=retrieved), patch.object(I, 'attribute_citations', side_effect=lambda a, e, r: a):
-            out = I.answer_question(None, 'سؤال', provider=P())
+        with patch.object(I, 'retrieve', return_value=retrieved), patch.object(I, 'approved_evidence', return_value=True), patch.object(I, 'attribute_citations', side_effect=lambda a, e, r: a):
+            out = I.answer_question(None, 'سؤال', provider=P(), provider_consent=True)
         self.assertEqual(len(calls), 2)
         self.assertEqual(out['claims'], [{'text': 'نص المادة', 'citations': [7]}])
         self.assertTrue(out['validation']['retried_after_abstention'])
@@ -423,8 +424,8 @@ class AbstentionRetryTests(unittest.TestCase):
                 calls.append(q)
                 return {'claims': [{'text': 'نص المادة', 'citations': [1]}], 'questions': [], 'insufficient_evidence': False}
         retrieved = {'hits': [hit(7)], 'concepts': [['نص']], 'mode': 'keyword_fts5', 'total': 1}
-        with patch.object(I, 'retrieve', return_value=retrieved), patch.object(I, 'attribute_citations', side_effect=lambda a, e, r: a):
-            I.answer_question(None, 'سؤال', provider=P())
+        with patch.object(I, 'retrieve', return_value=retrieved), patch.object(I, 'approved_evidence', return_value=True), patch.object(I, 'attribute_citations', side_effect=lambda a, e, r: a):
+            I.answer_question(None, 'سؤال', provider=P(), provider_consent=True)
         self.assertEqual(len(calls), 1)
 
 

@@ -7,13 +7,20 @@ import io
 from pathlib import Path
 from unittest.mock import patch
 
-from pipeline.intelligence import InvalidCitations, answer_question, validate_answer, rank_hybrid, GroqProvider, ProviderUnavailable
+from pipeline.intelligence import InvalidCitations, answer_question, validate_answer, rank_hybrid, GroqProvider, ProviderUnavailable, ProviderConsentRequired, approved_evidence
 from pipeline.embeddings import open_index, build_index
 
 
 def hit(identifier=1, verification='unverified'):
     return {'id': identifier, 'legislation': {'title': 'قانون', 'status': 'unknown'},
             'article': {'label': 'المادة 1', 'text': 'نص', 'verification': verification}}
+
+
+def reviewed_hit():
+    return {'id': 1, 'legislation': {'title': 'قانون', 'status': 'in_force', 'statusNote': 'reviewed against source'},
+            'article': {'label': 'المادة 1', 'text': 'نص', 'verification': 'verified', 'verifiedBy': 'reviewer',
+                        'verifiedAt': '2026-01-01', 'kind': 'article', 'number': 1, 'pageFrom': 2, 'superseded': False},
+            'document': {'url': 'https://www.moj.gov.jo/test.pdf', 'versionId': 1, 'isCurrent': True, 'sha256': 'a' * 64}}
 
 
 class FakeProvider:
@@ -26,7 +33,57 @@ class FakeProvider:
         return self.result
 
 
+class RecoveredCorpusTests(unittest.TestCase):
+    @unittest.skipUnless(os.getenv('LAW_TEST_RECOVERED_DB'), 'recovered corpus not configured')
+    def test_unverified_corpus_abstains_without_provider_call(self):
+        path = Path(os.environ['LAW_TEST_RECOVERED_DB']).resolve()
+        con = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True)
+        con.row_factory = sqlite3.Row
+        self.addCleanup(con.close)
+        cases = Path(__file__).resolve().parents[1] / 'evaluation' / 'diagnostic_unreviewed.jsonl'
+        question = json.loads(cases.read_text(encoding='utf-8').splitlines()[0])['question']
+        with patch.dict(os.environ, {'LAW_ENABLE_SEMANTIC': '0'}), patch('pipeline.intelligence.configured_provider') as provider:
+            result = answer_question(con, question, provider_consent=True)
+        self.assertTrue(result['insufficient_evidence'])
+        self.assertEqual(result['evidence_reason'], 'no_approved_evidence')
+        self.assertEqual(result['claims'], [])
+        self.assertEqual(result['sources'], [])
+        provider.assert_not_called()
+
+
 class IntelligenceTests(unittest.TestCase):
+    def test_unverified_evidence_never_reaches_provider(self):
+        provider = FakeProvider({})
+        with patch('pipeline.intelligence.retrieve', return_value={'hits': [hit(1)]}), patch.dict(os.environ, {'LAW_ENABLE_SEMANTIC': '0'}):
+            result = answer_question(None, 'سؤال قانوني', provider, provider_consent=True)
+        self.assertTrue(result['insufficient_evidence'])
+        self.assertEqual(result['evidence_reason'], 'no_approved_evidence')
+        self.assertFalse(provider.called)
+
+    def test_verified_record_needs_explicit_provider_consent(self):
+        provider = FakeProvider({'claims': [{'text': 'نص', 'citations': [1]}], 'questions': [], 'insufficient_evidence': False})
+        with patch('pipeline.intelligence.retrieve', return_value={'hits': [reviewed_hit()]}), patch.dict(os.environ, {'LAW_ENABLE_SEMANTIC': '0'}):
+            with self.assertRaises(ProviderConsentRequired):
+                answer_question(None, 'سؤال قانوني', provider)
+            self.assertFalse(provider.called)
+        self.assertFalse(provider.called)
+
+    def test_evidence_gate_rejects_missing_provenance_and_uncertain_status(self):
+        h = reviewed_hit()
+        self.assertTrue(approved_evidence(h))
+        for key, value in [('status', 'unknown'), ('statusNote', None)]:
+            h = reviewed_hit()
+            h['legislation'][key] = value
+            self.assertFalse(approved_evidence(h))
+        for key, value in [('verifiedAt', None), ('number', None), ('pageFrom', None), ('superseded', True)]:
+            h = reviewed_hit()
+            h['article'][key] = value
+            self.assertFalse(approved_evidence(h))
+        for key, value in [('sha256', None), ('isCurrent', False), ('url', 'https://example.com/a')]:
+            h = reviewed_hit()
+            h['document'][key] = value
+            self.assertFalse(approved_evidence(h))
+
     def test_missing_evidence_abstains_without_provider(self):
         provider = FakeProvider({})
         with patch('pipeline.intelligence.retrieve', return_value={'hits': []}):
