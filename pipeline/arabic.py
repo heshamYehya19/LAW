@@ -22,13 +22,23 @@ STOPWORDS = {
 
 # Dialect / everyday words -> formal legal vocabulary. Search-time query expansion only; never stored as law.
 EXPANSIONS = {
-    'فنش': ['انهاء', 'فصل'], 'فنشني': ['انهاء', 'فصل'], 'فنشوني': ['انهاء', 'فصل'], 'طردوني': ['فصل', 'انهاء'],
+    'فنش': ['انهاء', 'فصل'], 'فنشني': ['انهاء', 'فصل'], 'فنشوني': ['انهاء', 'فصل'], 'فصلني': ['انهاء', 'فصل'], 'فصلوني': ['انهاء', 'فصل'], 'طردوني': ['فصل', 'انهاء'],
     'رفدوني': ['فصل'], 'شغل': ['عمل'], 'الشغل': ['عمل'], 'شغلي': ['عمل'], 'معاش': ['اجر', 'راتب'], 'راتبي': ['اجر', 'راتب'],
     'اجار': ['ايجار', 'اجره'], 'الاجار': ['ايجار', 'اجره'], 'يطلعني': ['اخلاء'], 'طلعني': ['اخلاء'],
     'بضاعه': ['سلعه'], 'خربانه': ['عيب'], 'خربان': ['عيب'], 'معيوب': ['عيب'], 'يرجعها': ['اعاده', 'استرداد'],
     'ترجيع': ['اعاده', 'استرداد'], 'اوفرتايم': ['اضافي'], 'اجازه': ['اجازه'], 'سجن': ['حبس'], 'حبسوني': ['حبس', 'توقيف'],
     'وقفوني': ['توقيف', 'قبض'], 'انهي': ['انهاء'], 'انهى': ['انهاء'], 'نهى': ['انهاء'], 'مسكوني': ['قبض'], 'مخالفه': ['مخالفه'], 'العربيه': ['العربيه', 'لغه'],
 }
+
+# Common variants are search alternatives only. In particular, "طرد" can
+# refer to dismissal or eviction; the other query concepts must disambiguate.
+EXPANSIONS.update({
+    'طردني': ['فصل', 'اخلاء'], 'طردتني': ['فصل', 'اخلاء'],
+    'طردونا': ['فصل', 'اخلاء'], 'طردته': ['فصل', 'اخلاء'],
+    'اشتغلت': ['عمل'], 'بشتغل': ['عمل'], 'يشتغل': ['عمل'],
+    'رواتب': ['اجر', 'راتب'], 'راتبنا': ['اجر', 'راتب'],
+    'معاشي': ['اجر', 'راتب'], 'اجور': ['اجر', 'راتب'],
+})
 
 PREFIXES = ('وبال', 'وال', 'بال', 'كال', 'فال', 'لل', 'ال', 'وب', 'ول', 'و')
 SUFFIXES = ('هما', 'كما', 'ات', 'ون', 'ين', 'ها', 'هم', 'ية', 'يه', 'ه', 'ة', 'ي')
@@ -84,14 +94,27 @@ def _stop() -> set:
     return _STOP_NORM
 
 
-def query_terms(q: str) -> list[str]:
+def query_term_groups(q: str) -> list[list[str]]:
+    """Keep synonyms as alternatives for one concept, not independent evidence."""
     toks = [t for t in normalize(q).split() if t not in _stop() and len(t) > 1]
-    out: list[str] = []
+    groups: list[list[str]] = []
     for t in toks:
+        group: list[str] = []
         for x in [t, *EXPANSIONS.get(t, [])]:
             st = stem(x)
-            if st not in out and st not in _stop():
-                out.append(st)
+            if st not in group and st not in _stop():
+                group.append(st)
+        if group and group not in groups:
+            groups.append(group)
+    return groups
+
+
+def query_terms(q: str) -> list[str]:
+    out: list[str] = []
+    for group in query_term_groups(q):
+        for term in group:
+            if term not in out:
+                out.append(term)
     return out
 
 

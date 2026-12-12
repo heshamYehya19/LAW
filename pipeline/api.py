@@ -27,7 +27,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import db
 from .search import article_payload, legislation_articles, list_legislation, search, stats
-from .intelligence import answer_question, InvalidCitations, ProviderUnavailable
+from .intelligence import answer_question, InvalidCitations, ProviderUnavailable, ProviderConsentRequired
 from .explorer import page_args, legislation_page, articles_page, amendment_page, compare_articles, article_versions, knowledge_graph
 
 _rate_lock = threading.Lock()
@@ -62,6 +62,17 @@ def load_config():
 
 class Handler(BaseHTTPRequestHandler):
     server_version = 'LawSimplyAPI/0.1'
+
+    def _discard_small_body(self):
+        """Drain a bounded rejected request so Windows can deliver the error response."""
+        try:
+            size = int(self.headers.get('Content-Length', '0'))
+            if 0 < size <= 4096:
+                self.connection.settimeout(3)
+                self.rfile.read(size)
+        except (ValueError, OSError):
+            pass
+        self.close_connection = True
 
     def _json(self, code: int, obj) -> None:
         body = json.dumps(obj, ensure_ascii=False).encode('utf-8')
@@ -185,10 +196,13 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path in ('/api/v1/assistant', '/api/v1/assistant/stream', '/api/v1/simulate'):
             if not self.authorized():
+                self._discard_small_body()
                 return self._json(401, {'error': {'code': 'unauthorized', 'message': 'Authentication required.'}})
             if not allow_request(self.client_address[0]):
+                self._discard_small_body()
                 return self._json(429, {'error': {'code': 'rate_limited', 'message': 'Try again later.'}})
             if self.headers.get_content_type() != 'application/json':
+                self._discard_small_body()
                 return self._json(415, {'error': {'code': 'unsupported_media_type', 'message': 'Use application/json.'}})
             try:
                 length = int(self.headers.get('Content-Length', '0'))
@@ -204,13 +218,21 @@ class Handler(BaseHTTPRequestHandler):
                 facts = body.get('facts', []) if path == '/api/v1/simulate' else []
                 if not isinstance(facts, list) or len(facts) > 3 or any(not isinstance(v, str) or not 1 <= len(v.strip()) <= 300 for v in facts) or len(context) + len(facts) > 3:
                     raise ValueError()
+                consent = body.get('provider_consent', False)
+                if type(consent) is not bool:
+                    raise ValueError()
             except (ValueError, UnicodeDecodeError):
                 return self._json(400, {'error': {'code': 'invalid_request', 'message': 'Question must contain 4–500 characters.'}})
             try:
                 con = db.connect_ro()
                 try:
                     supplied = [v.strip() for v in context + facts]
-                    result = answer_question(con, q.strip(), context=supplied) if supplied else answer_question(con, q.strip())
+                    options = {}
+                    if supplied:
+                        options['context'] = supplied
+                    if consent:
+                        options['provider_consent'] = True
+                    result = answer_question(con, q.strip(), **options)
                 finally:
                     con.close()
                 if path == '/api/v1/simulate':
@@ -226,17 +248,22 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(data)
                     return None
                 return self._json(200, result)
+            except ProviderConsentRequired:
+                return self._json(403, {'error': {'code': 'provider_consent_required', 'message': 'Explicit provider consent is required.'}})
             except (ProviderUnavailable, InvalidCitations):
                 return self._json(503, {'error': {'code': 'answer_unavailable', 'message': 'A validated answer is unavailable.'}})
             except Exception:
                 return self._json(503, {'error': {'code': 'data_unavailable', 'message': 'The data service is unavailable.'}})
         if urlparse(self.path).path == '/api/explain':
             if not self.authorized():
+                self._discard_small_body()
                 return self._json(401, {'error': 'unauthorized'})
             if not allow_request(self.client_address[0]):
+                self._discard_small_body()
                 return self._json(429, {'error': 'rate_limited'})
             try:
                 if self.headers.get_content_type() != 'application/json':
+                    self._discard_small_body()
                     return self._json(415, {'error': 'unsupported_content_type'})
                 length = int(self.headers.get('Content-Length', '0'))
                 if length < 1 or length > 4096:
@@ -252,9 +279,12 @@ class Handler(BaseHTTPRequestHandler):
                 shown_ids = data.get('articleIds') if legacy else None
                 if legacy and (not isinstance(shown_ids, list) or len(shown_ids) > 10 or any(type(i) is not int for i in shown_ids)):
                     return self._json(400, {'error': 'invalid_request'})
+                consent = data.get('provider_consent', False)
+                if type(consent) is not bool:
+                    return self._json(400, {'error': 'invalid_request'})
                 con = db.connect_ro()
                 try:
-                    result = answer_question(con, q.strip())
+                    result = answer_question(con, q.strip(), provider_consent=True) if consent else answer_question(con, q.strip())
                 finally:
                     con.close()
                 if legacy:
@@ -267,6 +297,8 @@ class Handler(BaseHTTPRequestHandler):
                                         'reason': 'insufficient_evidence' if result['insufficient_evidence'] else None})
             except (ValueError, UnicodeDecodeError):
                 return self._json(400, {'error': 'invalid_request'})
+            except ProviderConsentRequired:
+                return self._json(403, {'error': 'provider_consent_required'})
             except (ProviderUnavailable, InvalidCitations):
                 return self._json(503, {'error': 'answer_unavailable'})
             except Exception:

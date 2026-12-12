@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from .arabic import index_text, normalize, query_terms, to_western_digits
+from .arabic import index_text, normalize, query_term_groups, query_terms, to_western_digits
 
 ARTICLE_Q = re.compile(r'(?:ال)?ماد[ةه]\s*\(?\s*(\d{1,3})\s*\)?|\bم\s*\.?\s*(\d{1,3})\b')
 MIN_MATCHED = 2  # distinct query terms that must appear in a chunk (or its title) to count as evidence
@@ -50,9 +50,13 @@ def search(con, q: str, limit: int = 5) -> dict:
     qn = to_western_digits(q)
     art_nums = [int(a or b) for a, b in ARTICLE_Q.findall(qn)]
     rest = ARTICLE_Q.sub(' ', qn)
+    groups = query_term_groups(rest)
     terms = query_terms(rest)
     if not terms and not art_nums:
         return {'query': q, 'terms': [], 'articleNumbers': [], 'hits': [], 'mode': 'keyword_fts5', 'reason': 'no_terms'}
+    # One ambiguous colloquial concept is not enough to identify a legal issue.
+    if not art_nums and len(groups) == 1 and len(groups[0]) > 1:
+        return {'query': q, 'terms': terms, 'articleNumbers': [], 'hits': [], 'mode': 'keyword_fts5', 'reason': 'insufficient_evidence'}
 
     candidates: dict[int, float] = {}
     if terms:
@@ -68,19 +72,37 @@ def search(con, q: str, limit: int = 5) -> dict:
         if terms:  # number + words: keep those whose title/body matches the words
             candidates = {i: s for i, s in candidates.items() if s != 0.0} or candidates
 
+    # Fetch candidate text once per bounded batch rather than issuing a query per hit.
+    # Article-number lookups can exceed SQLite's variable limit, so chunk them.
+    candidate_rows = {}
+    ids = list(candidates)
+    for start in range(0, len(ids), 400):
+        batch = ids[start:start + 400]
+        placeholders = ','.join('?' for _ in batch)
+        rows = con.execute(
+            'SELECT f.rowid AS id, f.title, f.body, a.legislation_id, a.article_number, a.kind, a.extraction_method, a.verification_status '
+            'FROM articles_fts f JOIN articles a ON a.id=f.rowid WHERE f.rowid IN (' + placeholders + ')', batch)
+        candidate_rows.update((r['id'], r) for r in rows)
+
     scored = []
     for aid, bm in candidates.items():
-        row = con.execute('SELECT f.title, f.body, a.legislation_id, a.article_number, a.kind, a.extraction_method, a.verification_status FROM articles_fts f '
-                          'JOIN articles a ON a.id=f.rowid WHERE f.rowid=?', (aid,)).fetchone()
+        row = candidate_rows.get(aid)
+        if not row or row['verification_status'] == 'rejected':
+            continue
         title_toks, body_toks = set(row['title'].split()), set(row['body'].split())
         matched = [t for t in terms if any(x.startswith(t) for x in body_toks | title_toks)]
         in_body = [t for t in terms if any(x.startswith(t) for x in body_toks)]
-        need = min(len(terms), max(MIN_MATCHED, -(-len(terms) // 2)))  # at least half of the meaningful terms, min 2
-        if terms and len(set(matched)) < need:
+        in_title = [t for t in terms if any(x.startswith(t) for x in title_toks)]
+        matched_groups = sum(any(t in matched for t in group) for group in groups)
+        title_groups = sum(any(t in in_title for t in group) for group in groups)
+        need = min(len(groups), max(MIN_MATCHED, -(-len(groups) // 2)))
+        if groups and matched_groups < need:
             continue
         if terms and not in_body and not art_nums:
             continue  # title-only matches are not evidence about the question
-        rank = -bm + 1.5 * len(set(matched)) + (2 if row['kind'] == 'article' else -1) + (1 if row['extraction_method'] == 'pdf_text' else 0) \
+        # A matching law title is useful context, but cannot pass the evidence
+        # threshold alone; only body matches qualify above.
+        rank = -bm + 1.5 * matched_groups + min(4, 2 * title_groups) + (2 if row['kind'] == 'article' else -1) + (1 if row['extraction_method'] == 'pdf_text' else 0) \
             + (3 if row['verification_status'] == 'verified' else 0)
         scored.append((rank, aid, row['legislation_id'], row['article_number'], matched))
     scored.sort(reverse=True)

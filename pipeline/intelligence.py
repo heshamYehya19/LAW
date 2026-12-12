@@ -6,6 +6,7 @@ import re
 import urllib.request
 import urllib.error
 import time
+from urllib.parse import urlsplit
 from typing import Protocol
 
 from .search import search, article_payload
@@ -17,6 +18,10 @@ class ProviderUnavailable(Exception):
 
 
 class InvalidCitations(Exception):
+    pass
+
+
+class ProviderConsentRequired(Exception):
     pass
 
 
@@ -179,14 +184,33 @@ def validate_answer(result, hits):
     return result
 
 
-def answer_question(con, question, provider=None, context=None):
+def approved_evidence(hit):
+    """Conservative metadata gate; human review must establish the underlying facts."""
+    article, law, doc = hit.get('article', {}), hit.get('legislation', {}), hit.get('document', {})
+    try:
+        source = urlsplit(doc.get('url') or '')
+        host = (source.hostname or '').lower()
+        official_url = (source.scheme == 'https' and not source.username and not source.password
+                        and (host == 'gov.jo' or host.endswith('.gov.jo')))
+    except ValueError:
+        return False
+    return (article.get('verification') == 'verified' and bool(article.get('verifiedBy'))
+            and bool(article.get('verifiedAt')) and article.get('kind') == 'article'
+            and type(article.get('number')) is int and article['number'] > 0
+            and type(article.get('pageFrom')) is int and article['pageFrom'] > 0
+            and article.get('superseded') is False and doc.get('isCurrent') is True
+            and bool(doc.get('versionId')) and bool(re.fullmatch(r'[a-fA-F0-9]{64}', doc.get('sha256') or ''))
+            and law.get('status') == 'in_force' and bool(law.get('statusNote')) and official_url)
+
+
+def answer_question(con, question, provider=None, context=None, provider_consent=False):
     # Client-supplied context is untrusted user data, never a source or system instruction.
     context = context or []
     retrieval_question = ' '.join([*context, question]) if context else question
     retrieved = search(con, retrieval_question, 10)
     hits = [h for h in retrieved['hits'] if h['article']['verification'] != 'rejected']
     mode, fallback = 'keyword_fts5', None
-    if os.getenv('LAW_ENABLE_SEMANTIC') == '1':
+    if os.getenv('LAW_ENABLE_SEMANTIC') == '1' and provider_consent:
         try:
             # Query embeddings are supplied by OpenAI regardless of answer provider.
             provider = provider or configured_provider()
@@ -194,13 +218,20 @@ def answer_question(con, question, provider=None, context=None):
             hits, mode, fallback = rank_hybrid(con, retrieval_question, hits, embedding_provider)
         except ProviderUnavailable:
             fallback = 'provider_unavailable'
+    elif os.getenv('LAW_ENABLE_SEMANTIC') == '1':
+        fallback = 'provider_consent_required'
     # Never broaden an explicit article-number query to different article numbers.
     if retrieved.get('articleNumbers'):
         hits = [h for h in hits if h['article']['number'] in retrieved['articleNumbers']]
-    if not hits:
-        return {'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'retrieval': mode, 'retrieval_fallback': fallback, 'usage': None, 'model_fallback': False, 'provider': None}
+    eligible = [hit for hit in hits if approved_evidence(hit)]
+    if not eligible:
+        return {'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'retrieval': mode,
+                'retrieval_fallback': fallback, 'usage': None, 'model_fallback': False, 'provider': None,
+                'evidence_reason': 'no_approved_evidence' if hits else 'no_results'}
+    if not provider_consent:
+        raise ProviderConsentRequired('Provider consent is required')
     provider = provider or configured_provider()
-    hits = hits[:4]
+    hits = eligible[:4]
     evidence = [{'id': h['id'], 'title': h['legislation']['title'], 'label': h['article']['label'],
                  'text': h['article']['text'][:6000], 'status': h['legislation']['status'],
                  'verification': h['article']['verification']} for h in hits]
@@ -208,4 +239,4 @@ def answer_question(con, question, provider=None, context=None):
     result = validate_answer(provider.answer(question_data, evidence), hits)
     return {**result, 'sources': hits, 'retrieval': mode, 'retrieval_fallback': fallback,
             'usage': getattr(provider, 'usage', None), 'model_fallback': getattr(provider, 'fallback_used', False),
-            'provider': getattr(provider, 'name', 'custom')}
+            'provider': getattr(provider, 'name', 'custom'), 'evidence_reason': None}
