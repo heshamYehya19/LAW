@@ -2,6 +2,7 @@
 unsupported details. No model is called."""
 import os
 import unittest
+from unittest.mock import patch
 
 from pipeline import legal_issues as L
 from pipeline import matching as M
@@ -12,6 +13,30 @@ def keys(q, context=None):
 
 
 class DetectionTests(unittest.TestCase):
+    def test_medical_report_alone_does_not_establish_assault(self):
+        from pipeline.situations import detect_area
+        self.assertNotIn('assault_injury', keys('مرضت وجبت تقرير طبي من الدكتور'))
+        area = detect_area('مرضت وجبت تقرير طبي من الدكتور')
+        self.assertTrue(area is None or area['key'] != 'assault')
+
+    def test_intoxication_alone_does_not_establish_employment(self):
+        self.assertNotIn('dismissal_cases', keys('واحد سكران عمل مشاكل بالشارع'))
+        self.assertIn('dismissal_cases', keys('المدير فصل العامل لأنه كان سكران في العمل'))
+
+    def test_service_certificate_dialect_is_detected(self):
+        from pipeline.legal_issues import detect
+        for question in ('المدير مش راضي يعطيني شهادة خبرة', 'كيف أطلب شهادة خدمة من صاحب العمل؟'):
+            with self.subTest(question=question):
+                self.assertIn('service_certificate', [i['key'] for i in detect(question)])
+
+    def test_imprisonment_question_is_not_automatically_a_debt(self):
+        from pipeline.legal_issues import detect
+        self.assertNotIn('debtor_unable', [i['key'] for i in detect('حدا أخذ ولد قاصر من أهله، قديش بنحبس؟')])
+
+    def test_debt_context_identifies_a_prison_follow_up(self):
+        from pipeline.legal_issues import detect
+        issues = detect('بحبسوني؟', ['علي دين وما بقدر ادفع'])
+        self.assertIn('debtor_unable', [i['key'] for i in issues])
     def test_everyday_wording_reaches_the_rule(self):
         cases = {
             'شغلوني تحت التجربة وبعد شهرين قالولي ما بدنا اياك': 'probation',
@@ -78,6 +103,14 @@ class CorpusTests(unittest.TestCase):
 
     def tearDown(self):
         self.con.close()
+
+    def test_employment_certificate_retrieval_with_unverified_disclosure(self):
+        from pipeline.intelligence import answer_question
+        with patch.dict(os.environ, {'LAW_ALLOW_UNVERIFIED': '1', 'LAW_ENABLE_SEMANTIC': '0'}):
+            result = answer_question(self.con, 'مديري رفض يعطيني شهادة خبرة بعد ما تركت الشغل', evidence_only=True)
+        self.assertIn(16269, [h['id'] for h in result['sources']])
+        self.assertEqual(result['claims'], [])
+        self.assertNotEqual(next(h for h in result['sources'] if h['id'] == 16269)['article']['verification'], 'verified')
 
     def test_every_issue_with_a_held_text_finds_its_article(self):
         from pipeline.intelligence import evidence_status
