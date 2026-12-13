@@ -906,7 +906,11 @@ def support_kind(claim, sources):
     if len([x for x in per if x >= SUPPORT_MIN]) >= 2 and max(per) < 0.85:
         return 'inference'
     best = max(per)
-    return 'quote' if best >= 0.85 else 'paraphrase' if best >= 0.6 else 'explanation'
+    # Word overlap alone does not make generated prose a quotation: it may reverse a duty or omit a condition.
+    exact = normalize(claim)
+    if exact and any(exact in normalize(t) for t in sources if t):
+        return 'quote'
+    return 'paraphrase' if best >= 0.6 else 'explanation'
 
 
 def _support(claim_words, source_words):
@@ -1146,6 +1150,26 @@ def reversed_conditions(claim, sources):
     return sorted(set(bad))
 
 
+def unsupported_mandatory_action(claim, sources):
+    """Reject two obligation reversals that overlap-only checks can miss.
+
+    A permission to exempt a worker is not a duty to exempt, and a conditional
+    reference to a claim filed is not a duty to file one. This is not general entailment.
+    """
+    c = normalize(claim)
+    texts = [normalize(t) for t in sources]
+    mandatory = r'(?:يجب|يتوجب|يلزم|يتعين|ملزم|الزامي)'
+    if re.search(mandatory + r'.{0,65}(?:يعفي|يعفى|اعفاء|اعفائه)', c):
+        obligatory = mandatory + r'.{0,65}(?:يعفي|يعفى|اعفاء|اعفائه)'
+        if not any(re.search(obligatory, t) for t in texts):
+            return True
+    if re.search(mandatory + r'.{0,65}(?:رفع|اقام|اقامه|تقديم).{0,30}(?:دعوي|الدعوي|قضيه)', c):
+        obligatory = mandatory + r'.{0,65}(?:رفع|اقام|اقامه|تقديم).{0,30}(?:دعوي|الدعوي|قضيه)'
+        if not any(re.search(obligatory, t) for t in texts):
+            return True
+    return False
+
+
 def sanitize_answer(raw, evidence, con=None, question=''):
     """Map provider refs to real article ids, drop claims whose citations are missing or invalid, and verify every
     cited id against the live database. Article numbers a claim states must be real numbers of its cited articles
@@ -1254,6 +1278,9 @@ def sanitize_answer(raw, evidence, con=None, question=''):
                 continue
         # A condition must keep its direction: «إذا لم ينجم ... تعطيل تزيد مدته على عشرة أيام» is «ten days or less».
         cited_texts = [ev_of[a].get('text', '') for a in ids if a in ev_of]
+        if cited_texts and unsupported_mandatory_action(text, cited_texts):
+            report['dropped'].append({'text': text[:200], 'reason': 'mandatory_action_not_in_source'})
+            continue
         reversed_at = reversed_conditions(text, cited_texts) or complaint_rule_reversed(text, cited_texts)
         if reversed_at:
             report['dropped'].append({'text': text[:200], 'reason': 'condition_reversed', 'numbers': reversed_at})

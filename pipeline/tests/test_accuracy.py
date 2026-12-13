@@ -47,6 +47,27 @@ class NumberTests(unittest.TestCase):
 
 
 class ArticleAttributionTests(unittest.TestCase):
+    def test_high_overlap_is_not_a_verbatim_quote(self):
+        from pipeline.intelligence import support_kind
+        source = 'إذا كان الإشعار من طرف صاحب العمل فله أن يعفي العامل من العمل خلال مدته'
+        claim = 'إذا كان الإشعار من صاحب العمل يجب أن يعفى العامل من العمل خلال مدته'
+        self.assertNotEqual(support_kind(claim, [source]), 'quote')
+        self.assertEqual(support_kind(source, [source]), 'quote')
+
+    def test_permission_to_exempt_is_not_a_mandatory_exemption(self):
+        src = 'إذا كان الإشعار من طرف صاحب العمل فله أن يعفي العامل من العمل خلال مدته وله أن يشغله'
+        claim = 'إذا كان الإشعار من صاحب العمل يجب أن يعفى العامل من العمل خلال مدة الإشعار'
+        out, report = sanitize_answer(answer((claim, [1], 'rule')), evidence(src))
+        self.assertEqual(out['claims'], [])
+        self.assertIn('mandatory_action_not_in_source', [x['reason'] for x in report['dropped']])
+
+    def test_conditional_filing_is_not_an_order_to_sue(self):
+        src = 'إذا تبين للمحكمة في دعوى أقامها العامل خلال ستين يوما أن الفصل كان تعسفيا جاز لها إصدار أمر'
+        claim = 'يجب على العامل رفع دعوى خلال ستين يوما من تاريخ فصله'
+        out, report = sanitize_answer(answer((claim, [1], 'step')), evidence(src))
+        self.assertEqual(out['claims'], [])
+        self.assertIn('mandatory_action_not_in_source', [x['reason'] for x in report['dropped']])
+
     def test_final_citations_are_rechecked_after_attribution(self):
         from pipeline.intelligence import revalidate_final_citations
         sources = evidence(LEAVE, WAGES)
