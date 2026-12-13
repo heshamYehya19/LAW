@@ -7,9 +7,6 @@ import { Home } from './pages/Home';
 const AnswerPage = lazy(() => import('./pages/AnswerPage').then((m) => ({ default: m.AnswerPage })));
 const AssistantPage = lazy(() => import('./pages/Assistant').then((m) => ({ default: m.AssistantPage })));
 const SimulatorPage = lazy(() => import('./pages/Simulator').then((m) => ({ default: m.SimulatorPage })));
-const ExplorerPage = lazy(() => import('./pages/Explorer').then((m) => ({ default: m.ExplorerPage })));
-const GraphPage = lazy(() => import('./pages/Graph').then((m) => ({ default: m.GraphPage })));
-const ComparePage = lazy(() => import('./pages/Compare').then((m) => ({ default: m.ComparePage })));
 const ReportsPage = lazy(() => import('./pages/Reports').then((m) => ({ default: m.ReportsPage })));
 const HowPage = lazy(() => import('./pages/Info').then((m) => ({ default: m.HowPage })));
 const FaqPage = lazy(() => import('./pages/Info').then((m) => ({ default: m.FaqPage })));
@@ -28,9 +25,6 @@ export default function App() {
           {route.name === 'answer' && <AnswerPage key={route.q + (route.topic ?? '')} q={route.q} topic={route.topic} />}
           {route.name === 'assistant' && <AssistantPage initial={route.q} />}
           {route.name === 'simulator' && <SimulatorPage />}
-          {route.name === 'explorer' && <ExplorerPage id={route.id} />}
-          {route.name === 'graph' && <GraphPage />}
-          {route.name === 'compare' && <ComparePage />}
           {route.name === 'reports' && <ReportsPage />}
           {route.name === 'history' && <HistoryPage />}
           {route.name === 'about' && <AboutPage />}

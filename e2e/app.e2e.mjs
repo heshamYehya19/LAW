@@ -122,13 +122,7 @@ await page.goto(BASE + '#/answer?q=' + encodeURIComponent('المادة 12 قا�
 await page.waitForFunction(() => document.querySelector('[data-evidence]') || document.querySelector('[data-no-source]'), { timeout: 15000 });
 ok('article-number search', (await text(page)).includes('المادة (12)'));
 
-// 9. Legislation browser + data status
-await page.goto(BASE + '#/sources', { waitUntil: 'networkidle0' });
-await page.waitForSelector('[data-legislation-list] li', { timeout: 10000 });
-const nLeg = (await page.$$('[data-legislation-list] > li')).length;
-ok('legislation list = DB count', nLeg === apiStats.legislation, `${nLeg} vs ${apiStats.legislation}`);
-(await page.$$('[data-legislation-list] > li button'))[0].click();
-await page.waitForSelector('[data-legislation-list] [data-evidence]', { timeout: 10000 }).then(() => ok('legislation expands to articles', true)).catch(() => ok('legislation expands to articles', false));
+// 9. Data status
 await page.goto(BASE + '#/data', { waitUntil: 'networkidle0' });
 await page.waitForSelector('[data-stats]', { timeout: 10000 });
 const dataTxt = await text(page);

@@ -5,10 +5,7 @@ import type { Route } from '../lib/route';
 const NAV = [
   { href: '#/', label: 'الرئيسية', match: 'home', icon: 'home' },
   { href: '#/assistant', label: 'المساعد القانوني', match: 'assistant', icon: 'chat' },
-  { href: '#/explorer', label: 'مكتبة التشريعات', match: 'explorer', icon: 'book' },
   { href: '#/simulator', label: 'المحاكي', match: 'simulator', icon: 'route' },
-  { href: '#/graph', label: 'الخريطة القانونية', match: 'graph', icon: 'graph' },
-  { href: '#/compare', label: 'مقارنة التشريعات', match: 'compare', icon: 'diff' },
   { href: '#/reports', label: 'التقارير', match: 'reports', icon: 'doc' },
   { href: '#/data', label: 'جودة البيانات', match: 'data', icon: 'chart' },
   { href: '#/how', label: 'كيف تعمل؟', match: 'how', icon: 'route' },
@@ -42,10 +39,10 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
       <header className="sticky top-0 z-30 bg-cream-50/85 backdrop-blur-md border-b border-cream-200 no-print">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Logo />
-          <nav className="hidden xl:flex items-center gap-0.5" aria-label="التنقل الرئيسي">
-            {NAV.slice(1, 9).map((n) => (
+          <nav className="hidden xl:flex flex-1 items-center justify-center gap-1.5" aria-label="التنقل الرئيسي">
+            {NAV.slice(1, 6).map((n) => (
               <a key={n.href} href={n.href} aria-current={route.name === n.match ? 'page' : undefined}
-                className={`px-2.5 py-2 rounded-lg text-[13.5px] font-medium transition whitespace-nowrap ${route.name === n.match ? 'text-forest-900 bg-cream-200' : 'text-ink-500 hover:text-forest-800 hover:bg-cream-100'}`}>
+                className={`px-3 py-2 rounded-lg text-[13.5px] transition whitespace-nowrap ${route.name === n.match ? 'font-semibold text-forest-900 bg-cream-200' : n.match === 'assistant' ? 'font-semibold text-forest-800 hover:bg-cream-100' : 'font-medium text-ink-500 hover:text-forest-800 hover:bg-cream-100'}`}>
                 {n.label}
               </a>
             ))}
@@ -80,11 +77,11 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
           </div>
           <div>
             <p className="text-xs font-bold tracking-widest text-gold-300">المنتج</p>
-            <ul className="mt-3 space-y-2 text-sm">{NAV.slice(1, 8).map((n) => <li key={n.href}><a className="hover:text-white" href={n.href}>{n.label}</a></li>)}</ul>
+            <ul className="mt-3 space-y-2 text-sm">{NAV.slice(1, 5).map((n) => <li key={n.href}><a className="hover:text-white" href={n.href}>{n.label}</a></li>)}</ul>
           </div>
           <div>
             <p className="text-xs font-bold tracking-widest text-gold-300">الشفافية</p>
-            <ul className="mt-3 space-y-2 text-sm">{NAV.slice(8).map((n) => <li key={n.href}><a className="hover:text-white" href={n.href}>{n.label}</a></li>)}<li><a className="hover:text-white" href="#/history">أسئلتي السابقة</a></li></ul>
+            <ul className="mt-3 space-y-2 text-sm">{NAV.slice(5).map((n) => <li key={n.href}><a className="hover:text-white" href={n.href}>{n.label}</a></li>)}<li><a className="hover:text-white" href="#/history">أسئلتي السابقة</a></li></ul>
           </div>
         </div>
         <div className="border-t border-white/10 text-center text-xs py-4 text-cream-200/60">© {new Date().getFullYear()} LAW SIMPLY · قانونك ببساطة</div>

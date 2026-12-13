@@ -26,7 +26,7 @@ async function done(p, name) {
 }
 
 const d = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-const ROUTES = ['', 'assistant', 'explorer', 'simulator', 'graph', 'compare', 'reports', 'data', 'how', 'about', 'faq', 'disclaimer', 'history'];
+const ROUTES = ['', 'assistant', 'simulator', 'reports', 'data', 'how', 'about', 'faq', 'disclaimer', 'history'];
 for (const r of ROUTES) {
   const p = await page(d, '#/' + r, r || 'home');
   check(`#/${r}: has h1`, (await p.locator('h1').count()) > 0);
@@ -42,8 +42,7 @@ for (const r of ROUTES) {
   check('assistant: original legal text cards', (await p.locator('[id^=src-]').count()) > 0);
   check('assistant: fallback states the reason', (await p.locator('text=نصوص مسترجعة فقط').count()) > 0);
   const n = await p.locator('section >> text=المصادر').count(); check('assistant: sources section', n > 0);
-  await p.locator('a:has-text("افتح السجل")').first().click(); await p.waitForURL(/explorer\?id=/);
-  await p.waitForSelector('text=سجل نسخ الوثيقة', { timeout: 15000 }); check('source link opens real legislation record', true);
+  check('assistant: sources link the stored official file', (await p.locator('a:has-text("النسخة المحفوظة")').first().getAttribute('href') || '').startsWith('/api/original/'));
   await p.close();
 }
 
@@ -63,21 +62,6 @@ for (const r of ROUTES) {
   await p.screenshot({ path: path.join(OUT, 'assistant-ai-ui.png') }); await p.close();
 }
 
-// Explorer filters + article-number search
-{
-  const p = await page(d, '#/explorer', 'explorer-flow');
-  const before = await p.locator('ul.card li').count();
-  await p.selectOption('select[aria-label="نوع التشريع"]', 'law'); const after = await p.locator('ul.card li').count();
-  check('explorer: type filter narrows list', after > 0 && after < before, `${before} → ${after}`);
-  await p.fill('input[type=search] >> nth=0', 'قانون العمل'); await p.waitForTimeout(200);
-  await p.locator('ul.card li button').first().click(); await p.waitForSelector('[data-evidence]', { timeout: 20000 });
-  const all = await p.locator('[data-evidence]').count();
-  await p.fill('input[type=search] >> nth=1', '3'); await p.waitForTimeout(300);
-  const one = await p.locator('[data-evidence]').count();
-  check('explorer: article-number search narrows to that article', one < all && one <= 2, `${all} → ${one}`);
-  await p.close();
-}
-
 // Simulator progression
 {
   const p = await page(d, '#/simulator', 'sim');
@@ -86,33 +70,6 @@ for (const r of ROUTES) {
   const n = await choices.count(); check('simulator: steps render choices', n > 0, `${n} buttons`);
   if (n) await choices.first().click();
   await p.screenshot({ path: path.join(OUT, 'simulator-step.png') }); await p.close();
-}
-
-// Graph: amendment edges + selection
-{
-  const p = await page(d, '#/graph', 'graph-flow');
-  await p.waitForTimeout(600);
-  check('graph: amendment edges drawn from /api/v1/amendments', (await p.locator('line[stroke-dasharray]').count()) > 0);
-  await p.getByRole('tab', { name: 'التعديلات' }).click();
-  check('graph: relation filter hides type edges', (await p.locator('line:not([stroke-dasharray])').count()) === 0);
-  await p.locator('g[role=button]').last().click(); check('graph: node details', (await p.locator('text=اقرأ النصوص').count()) > 0);
-  await p.close();
-}
-
-// Compare: backend version diff
-{
-  const p = await page(d, '#/compare', 'compare-flow');
-  await p.selectOption('select[aria-label="التشريع"]', { label: (await p.locator('select[aria-label="التشريع"] option').nth(26).textContent()) });
-  await p.waitForSelector('select[aria-label="المادة"]', { timeout: 20000 });
-  const opts = await p.locator('select[aria-label="المادة"] option').count();
-  if (opts > 1) {
-    await p.selectOption('select[aria-label="المادة"]', { index: 1 }); await p.waitForSelector('text=موضع تغيير', { timeout: 15000 });
-    check('compare: /api/v1/compare result rendered', true);
-  } else check('compare: legislation has versioned articles', false, 'none found');
-  await p.screenshot({ path: path.join(OUT, 'compare-versions.png'), fullPage: false });
-  await p.getByRole('tab', { name: 'القانون وتعديله' }).click(); await p.waitForTimeout(500);
-  check('compare: amendment links listed', (await p.locator('text=التشريع المعدِّل').count()) > 0);
-  await p.close();
 }
 
 // Reports + PDF download
@@ -135,13 +92,13 @@ for (const r of ROUTES) {
 
 // Mobile
 const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-for (const r of ['', 'assistant', 'explorer', 'graph', 'compare', 'how']) await done(await page(m, '#/' + r, 'm-' + (r || 'home')), 'm-' + (r || 'home'));
+for (const r of ['', 'assistant', 'how']) await done(await page(m, '#/' + r, 'm-' + (r || 'home')), 'm-' + (r || 'home'));
 {
   const p = await page(m, '#/', 'm-menu'); await p.click('button[aria-controls=mnav]');
-  check('mobile menu lists all pages', (await p.locator('#mnav a').count()) === 12); await p.screenshot({ path: path.join(OUT, 'm-menu.png') }); await p.close();
+  check('mobile menu lists all pages', (await p.locator('#mnav a').count()) === 9); await p.screenshot({ path: path.join(OUT, 'm-menu.png') }); await p.close();
 }
 const t = await browser.newContext({ viewport: { width: 820, height: 1180 } });
-await done(await page(t, '#/explorer', 'tablet-explorer'), 'tablet-explorer');
+await done(await page(t, '#/assistant', 'tablet-assistant'), 'tablet-assistant');
 
 check('no uncaught page errors', errs.length === 0, errs.join(' | '));
 await browser.close();

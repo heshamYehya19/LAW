@@ -20,8 +20,6 @@ const GUIDES = [
   { t: 'لماذا يهم التحقق من المصدر؟', d: 'النصوص المستخرجة آلياً قد تحتوي أخطاء، والتشريع قد يكون عُدّل. لذلك نعرض حالة التحقق البشري وطريقة الاستخراج لكل مادة.' },
   { t: 'ماذا لو لم تكفِ الأدلة؟', d: 'نقول بوضوح إنه لا يوجد نص كافٍ، ولا نخمّن إجابة.' },
   { t: 'المحاكي', d: 'اختر مجالاً وامشِ في موقف خطوة بخطوة؛ النتيجة ملخص لاختياراتك مع المواد المرتبطة، وليست حكماً.', href: '#/simulator' },
-  { t: 'مكتبة التشريعات', d: 'ابحث بالعنوان أو السنة أو رقم المادة، وافتح أي تشريع لقراءة مواده.', href: '#/explorer' },
-  { t: 'مقارنة التعديلات', d: 'قارن نسختين محفوظتين للمادة نفسها، أو قانوناً بقانونه المعدِّل.', href: '#/compare' },
   { t: 'التقارير', d: 'أنشئ معاينة لأي سؤال ونزّلها PDF أو اطبعها.', href: '#/reports' },
 ];
 
@@ -44,7 +42,7 @@ export function HowPage() {
         ))}
       </ol>
       <h2 className="font-display font-semibold text-3xl text-forest-900 mt-16">أسئلة تهمك قبل البدء</h2>
-      <div className="mt-6 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="mt-6 grid md:grid-cols-2 xl:grid-cols-4 gap-4">
         {GUIDES.map((g) => (
           <div key={g.t} className="card p-5">
             <p className="font-semibold text-forest-900">{g.t}</p>

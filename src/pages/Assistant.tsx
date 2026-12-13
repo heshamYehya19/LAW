@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { answerQuestion, evidenceCaveats, type Answer } from '../lib/match';
-import { apiErrorCode, v1, type AssistantAnswer, type Claim, type ClaimKind, type Readiness } from '../lib/api';
+import { apiErrorCode, originalUrl, v1, type AssistantAnswer, type Claim, type ClaimKind, type Readiness } from '../lib/api';
 import { detectTopic } from '../data/topics';
 import { pushHistory, loadHistory } from '../lib/storage';
 import { downloadReportPdf } from '../lib/pdf';
@@ -56,7 +56,8 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
     : ai ? `الشرح أدناه مولَّد من ${hits.length.toLocaleString('ar-JO')} ${hits.length > 2 ? 'مواد' : 'مادة'} مسترجعة، وكل جملة مرتبطة بمصدرها.`
     : `وجدنا ${hits.length.toLocaleString('ar-JO')} ${hits.length > 2 ? 'مواد' : 'مادة'} قد تتصل بسؤالك، أبرزها ${hits[0].article.label} من ${legCitation(hits[0])}. هذه نصوص مسترجعة وليست حكماً في حالتك.`;
   const plain = [summary, ...(ai?.claims.map((c) => c.text) ?? []), ...hits.map((h) => `${h.article.label} من ${legCitation(h)}: ${h.article.text.slice(0, 600)}`)].join('\n\n');
-  const followUps = ai?.questions.length ? ai.questions.slice(0, 4) : hits.slice(0, 2).map((h) => `ما المواد الأخرى في ${h.legislation.title}؟`);
+  // Unique suggestions: two sources from the same law used to give the same chip twice (and a duplicate React key).
+  const followUps = [...new Set(ai?.questions.length ? ai.questions : hits.map((h) => `ما المواد الأخرى في ${h.legislation.title}؟`))].slice(0, ai?.questions.length ? 4 : 2);
   const copy = async () => { try { await navigator.clipboard.writeText(plain); toast('نُسخت الإجابة'); } catch { toast('تعذّر النسخ'); } };
   const download = async () => { setPdf(true); try { await downloadReportPdf(a, null); toast('تم تنزيل ملف PDF'); } catch { toast('تعذّر إنشاء PDF'); } finally { setPdf(false); } };
   const jump = (id: number) => document.getElementById(`src-${t.id}-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -126,7 +127,7 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
       {hits.length > 0 && <Section n={7} title="المصادر">
         <ol className="list-decimal ps-5 space-y-1.5 text-sm">
           {hits.map((h) => <li key={h.id}>{legCitation(h)} — {h.article.label} · {h.document.sourceName}{' · '}
-            <a className="text-forest-700 underline" href={`#/explorer?id=${h.legislation.id}`}>افتح السجل</a>{' · '}
+            <a className="text-forest-700 underline" href={originalUrl(h.document.versionId)} target="_blank" rel="noreferrer">النسخة المحفوظة</a>{' · '}
             <a className="text-forest-700 underline" href={h.document.url} target="_blank" rel="noreferrer">الرابط الرسمي</a></li>)}
         </ol>
       </Section>}
