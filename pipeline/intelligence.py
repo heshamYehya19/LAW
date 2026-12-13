@@ -4,6 +4,7 @@ Providers (LAW_AI_PROVIDER): auto (default: OpenAI if OPENAI_API_KEY, else Groq 
 Ollama server if it is running and has the model), openai, groq, ollama.
 """
 import json
+import math
 import os
 import re
 import sys
@@ -622,6 +623,10 @@ SUPPORT_MIN_ACTION = 0.3
 # the claim's content far better than every cited one is the article that actually governs the claim.
 REATTRIB_MIN = 0.4
 REATTRIB_GAP = 0.15
+# Grounding weighted by how rare each word is among the sources the model saw: words every lease article shares (مستأجر،
+# أجرة، فسخ) say little, the claim's own condition (تخلف عن دفع) must be in the cited article. Measured on 30 live answers:
+# a rent-default claim cited to the article on unit counts scored 0.11 (plain support 0.58); supported claims scored 0.13+.
+WEIGHTED_SUPPORT_MIN = 0.12
 # A model-given citation is pruned only when it is weak in absolute terms or far weaker than the best cited source.
 # (A small relative margin pruned correct citations: e.g. the annual-leave article, 0.77 support, was dropped in favour
 # of a hajj-leave article sharing more surface words, 1.0.)
@@ -723,6 +728,8 @@ def _number_word(tok):
                 return table[t], table
         if t.startswith('ال') and t[2:] in _UNITS:
             return _UNITS[t[2:]], _UNITS
+        if t.startswith('ال') and t[2:] in _TENS:
+            return _TENS[t[2:]], _TENS     # «العشرين يوما»
     return None, None
 
 
@@ -806,6 +813,149 @@ def _support(claim_words, source_words):
     return sum(1 for w in claim_words if w in source_words or any(s.startswith(w) or w.startswith(s) for s in source_words if len(s) >= 4 and len(w) >= 4)) / len(claim_words)
 
 
+def _idf(words_of):
+    df = {}
+    for ws in words_of.values():
+        for w in ws:
+            df[w] = df.get(w, 0) + 1
+    n = len(words_of)
+    out = {w: math.log((n + 1) / (d + 0.5)) for w, d in df.items()}
+    out[None] = math.log((n + 1) / 0.5)  # a word no source has
+    return out
+
+
+def _weighted_support(claim_words, source_words, idf):
+    total = sum(idf.get(w, idf[None]) for w in claim_words)
+    if not total:
+        return 0.0
+    hit = sum(idf.get(w, idf[None]) for w in claim_words if w in source_words or any(
+        s.startswith(w) or w.startswith(s) for s in source_words if len(s) >= 4 and len(w) >= 4))
+    return hit / total
+
+
+# ---- direction of a threshold condition: «تزيد على عشرة أيام» (above) vs «لم تزد على / لا تتجاوز عشرة أيام» (at most)
+_ABOVE = re.compile(r'^(?:[وف]?(?:ت|ي)?(?:زيد|زد|زاد|زادت|تجاوز|يتجاوز|تتجاوز|جاوز|اكثر)|اكثر|فاكثر|يزيد|تزيد|تزد|يزد)$')
+_BELOW = re.compile(r'^(?:[وف]?(?:ت|ي)?(?:قل|نقص)|اقل|فاقل|تقل|يقل|دون)$')
+_NEGATION = {'لا', 'لم', 'غير', 'عدم', 'ولا', 'ولم', 'فلا', 'فلم', 'اذالم', 'ليس', 'ليست'}
+_CLAUSE_END = re.compile(r'[.؛:!?؟]|(?:^|\s)-\s*\d')  # OCR line breaks are not clause ends
+_UNIT_WORDS = re.compile(r'^(?:ال)?(?:يوم|يوما|ايام|اسبوع|اسابيع|شهر|شهرا|اشهر|شهور|سنه|سنوات|سنتين|ساعه|ساعات|دينار|دينارا|دنانير)$')
+
+
+_CONDITION = {'اذا', 'واذا', 'فاذا', 'ان', 'وان', 'متي', 'حال', 'حاله', 'ما', 'لو', 'كلما', 'شرط', 'بشرط'}
+
+
+def _thresholds(text):
+    """{(value, 'above'|'below')} for each duration or amount the text puts in a comparison, negations applied: a negation
+    counts from the condition that opens it («إذا لم ينجم ... تعطيل تزيد مدته على عشرة أيام», «في حال عدم ...») or right
+    before the comparison («لم تزد», «لا تتجاوز»)."""
+    out = set()
+    for clause in _CLAUSE_END.split(normalize_keep_marks(text)):
+        toks = normalize(clause).split()
+        for i, tok in enumerate(toks):
+            val = int(tok) if tok.isdigit() and len(tok) <= 4 else _number_word(tok)[0]
+            if val is None or not (i + 1 < len(toks) and _UNIT_WORDS.match(toks[i + 1])):
+                continue
+            cmp_, at = None, None
+            for j in range(i - 1, max(-1, i - 8), -1):
+                if _ABOVE.match(toks[j]) or _BELOW.match(toks[j]):
+                    cmp_, at = ('above' if _ABOVE.match(toks[j]) else 'below'), j
+                    break
+            if cmp_ is None:
+                tail = [w for w in toks[i + 2:i + 4] if w in ('اقل', 'فاقل', 'اكثر', 'فاكثر')]
+                if not tail:
+                    continue
+                cmp_, at = ('below' if 'اقل' in tail[0] else 'above'), i
+            near = toks[max(0, at - 2):at]
+            if any(w in _NEGATION for w in near):
+                span = near                # «لم تزد», «لا تتجاوز»: the negation of the comparison itself
+            else:
+                opener = next((k for k in range(at - 1, -1, -1) if toks[k] in _CONDITION), None)
+                span = toks[opener + 1:at] if opener is not None else []
+            if sum(w in _NEGATION for w in span) % 2:
+                cmp_ = 'below' if cmp_ == 'above' else 'above'
+            out.add((val, cmp_))
+    return out
+
+
+def normalize_keep_marks(text):
+    """The text with clause punctuation kept (normalize() removes it), digits western."""
+    return to_western_digits(text).replace('،', ' ')
+
+
+# ---- whether prosecution waits for the victim's complaint («لا يجوز تعقب الدعوى بدون شكوى» / «تعلق الملاحقة على شكوى»)
+_NEEDS_COMPLAINT = re.compile(
+    r'(?:لا يجوز|لا تجوز|فلا يجوز|لا يمكن|لا تتم|لا تقام|لا تحرك)[^.،؛]{0,40}(?:بدون|دون|الا ب\S*|الا بناء علي)\s*(?:وجود |تقديم )?(?:ال)?شكو'
+    r'|(?:تعلق|تعليق|معلق|معلقه|يتوقف|تتوقف|متوقف|متوقفه|تعتمد|يعتمد|مرهون|مرهونه|مشروط|مشروطه|تتطلب|يتطلب|تستلزم|يستلزم)[^.،؛]{0,30}شكو'
+    r'|بناء علي (?:ال)?شكو|الا (?:ب|بوجود |بتقديم )(?:ال)?شكو')
+_NO_COMPLAINT = re.compile(r'(?:دون|بدون|من غير)\s+(?:الحاجه الي |حاجه الي |تقديم |وجود )?(?:ال)?شكو|(?:لا|ولا) (?:تحتاج|يحتاج|تتطلب|يتطلب|يشترط|تشترط)[^.،؛]{0,20}شكو'
+                           r'|(?:تلقائيا|من تلقاء)|(?:طواعيه|اختياري|اختياريا|مستحب|يستحب|دون شرط)')
+
+
+def _complaint_rule(text):
+    """True: prosecution needs the complaint; False: it does not; None: the text says neither."""
+    t = normalize_keep_marks(text)
+    n = ' '.join(normalize(x) for x in re.split(r'([.،؛:])', t))
+    if _NEEDS_COMPLAINT.search(n):
+        return True
+    if 'شكو' in n and _NO_COMPLAINT.search(n):
+        return False
+    return None
+
+
+def complaint_rule_reversed(claim, sources):
+    """A claim tying a duration to whether a complaint is needed, against the article: «up to ten days: complaint needed»
+    is also «over ten days: no complaint needed»; any other pairing reverses the article. Returns the values, or []."""
+    needs = _complaint_rule(claim)
+    stated = _thresholds(claim)
+    if needs is None or not stated:
+        return []
+    rules = set()
+    for text in sources:
+        clauses = _CLAUSE_END.split(normalize_keep_marks(text))
+        for i, clause in enumerate(clauses):
+            here = _thresholds(clause)
+            if not here:
+                continue
+            rule = _complaint_rule(' '.join(clauses[i:i + 2]))
+            if rule is not None:
+                rules |= {(v, rule != (d == 'above')) for v, d in here}
+    bad = []
+    for v, d in stated:
+        known = {key for val, key in rules if val == v}
+        if known and (needs != (d == 'above')) not in known:
+            bad.append(v)
+    return sorted(set(bad))
+
+
+# ---- a claim about not paying (rent, a debt, a price) must cite a source about paying it
+_DEFAULT = re.compile(r'(?:عدم|لم|دون|بدون|تخلف\S*(?: \S+){0,2} عن|امتنع\S*(?: \S+){0,2} عن|امتناع\S* عن|تاخر\S* (?:في|عن)|التاخر (?:في|عن)|ما)\s+'
+                      r'(?:ال)?(?:دفع|يدفع|تدفع|سداد|يسدد|تسديد|اداء|يؤد|الوفاء|وفاء|يوف)')
+_PAYMENT = re.compile(r'(?:دفع|يدفع|تدفع|سداد|يسدد|تسديد|اداء|يؤدي|تؤدي|تودي|يودي|الوفاء|وفاء|يوفي|تعجيل|تاجيل|تقسيط|استحقت|استحقاق|ميعاد)')
+
+
+def payment_default_unsupported(claim, sources):
+    """True when the claim turns on a failure to pay but no cited source speaks of paying at all («المادة on unit counts»
+    cited for eviction over unpaid rent)."""
+    if not _DEFAULT.search(normalize(claim)):
+        return False
+    return not any(_PAYMENT.search(normalize(t)) for t in sources)
+
+
+def reversed_conditions(claim, sources):
+    """Thresholds the claim states in one direction while every cited source that states the same threshold states it
+    only in the other: the claim reversed the article's condition. Returns the values, or []."""
+    stated = _thresholds(claim)
+    if not stated or not sources:
+        return []
+    in_sources = set().union(*(_thresholds(t) for t in sources))
+    bad = []
+    for val, direction in stated:
+        directions = {d for v, d in in_sources if v == val}
+        if directions and direction not in directions:
+            bad.append(val)
+    return sorted(set(bad))
+
+
 def sanitize_answer(raw, evidence, con=None, question=''):
     """Map provider refs to real article ids, drop claims whose citations are missing or invalid, and verify every
     cited id against the live database. Article numbers a claim states must be real numbers of its cited articles
@@ -815,6 +965,7 @@ def sanitize_answer(raw, evidence, con=None, question=''):
     ev_of = {e['id']: e for e in evidence}
     question_numbers = numbers_in(question or '')
     words_of = {e['id']: _content(e['text']) for e in evidence if e.get('text')}
+    idf = _idf(words_of)
     allowed_ids = _live_ids(con, set(ref_to_id.values()))
     report = {'claims_received': 0, 'claims_kept': 0, 'dropped': [], 'citations_checked': 0, 'citations_pruned': 0, 'duplicates_removed': 0,
               'article_numbers_removed': 0}
@@ -897,6 +1048,19 @@ def sanitize_answer(raw, evidence, con=None, question=''):
             kept = [aid for aid in ids if support[aid] >= max(SUPPORT_KEEP, SUPPORT_RATIO * best)] or [max(ids, key=lambda a: support[a])]
             report['citations_pruned'] += len(ids) - len(kept)
             ids = kept
+            weighted = max(_weighted_support(cw, words_of.get(a, set()), idf) for a in ids)
+            if len(words_of) >= 4 and weighted < WEIGHTED_SUPPORT_MIN:
+                report['dropped'].append({'text': text[:200], 'reason': 'distinctive_words_not_in_source', 'support': round(weighted, 2)})
+                continue
+        # A condition must keep its direction: «إذا لم ينجم ... تعطيل تزيد مدته على عشرة أيام» is «ten days or less».
+        cited_texts = [ev_of[a].get('text', '') for a in ids if a in ev_of]
+        reversed_at = reversed_conditions(text, cited_texts) or complaint_rule_reversed(text, cited_texts)
+        if reversed_at:
+            report['dropped'].append({'text': text[:200], 'reason': 'condition_reversed', 'numbers': reversed_at})
+            continue
+        if cited_texts and payment_default_unsupported(text, cited_texts):
+            report['dropped'].append({'text': text[:200], 'reason': 'payment_default_not_in_source'})
+            continue
         # Every court, prosecutor or agency the claim names must be named in a cited source (or in another source the
         # model saw, which then becomes a citation); otherwise the claim invents where to go.
         named = authorities_in(text)

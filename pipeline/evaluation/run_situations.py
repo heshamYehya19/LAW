@@ -1,5 +1,5 @@
 """Run the 15 situation scenarios live and record law, claims, citations and timing. Usage: python pipeline/evaluation/run_situations.py <repo_root> <out.json> [runs] [ids,...]; PACE=<seconds> waits between questions (Groq per-minute limits)."""
-import json, sys, time
+import json, os, sys, time
 from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
@@ -9,7 +9,7 @@ from pipeline.intelligence import answer_question  # noqa
 
 api.load_config()
 runs = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-cases = [json.loads(l) for l in (root / 'pipeline/evaluation/situations.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
+cases = [json.loads(l) for l in Path(os.getenv('CASES', str(root / 'pipeline/evaluation/situations.jsonl'))).read_text(encoding='utf-8').splitlines() if l.strip()]
 only = sys.argv[4].split(',') if len(sys.argv) > 4 else None
 con = db.connect_ro()
 out = []
@@ -38,7 +38,7 @@ for r in range(runs):
                'area': (res.get('area') or {}).get('key'), 'insufficient': res.get('insufficient_evidence'), 'laws': laws,
                'right_law_or_refusal': bool(ok_law), 'n_claims': len(claims), 'claims': claims,
                'dropped': (res.get('validation') or {}).get('dropped'), 'reattributed': (res.get('validation') or {}).get('citations_reattributed', 0),
-               'model': res.get('model'), 'error': err, 'notice': res.get('notice')}
+               'model': res.get('model'), 'error': err, 'notice': res.get('notice'), 'disclosure': (res.get('evidence_disclosure') or {}).get('notice')}
         out.append(rec)
         print(f"{r} {case['id']:20s} {dt:5.2f}s first={rec['first_claims_s']:4.2f} ok={rec['right_law_or_refusal']} n={len(claims)} drop={len(rec['dropped'] or [])} reattr={rec['reattributed']} {err or ''}", flush=True)
 Path(sys.argv[2]).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
