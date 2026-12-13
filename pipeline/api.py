@@ -31,6 +31,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import db
 from .search import article_payload, legislation_articles, list_legislation, stats
+from . import relevance
 from .intelligence import answer_question, configured_provider, ClientGone, InvalidCitations, ProviderUnavailable, ProviderConsentRequired, provider_status
 from .retrieval import retrieve, search_compat
 from . import vectors
@@ -467,6 +468,7 @@ def warm_up():
         con = db.connect_ro()
         try:
             retrieve(con, 'إجازة العامل السنوية', page_size=1)
+            relevance.lexicon(con)  # the relevance stage's word index, built once per database file
         finally:
             con.close()
         print(f'[api] retrieval models ready ({time.time() - t0:.0f}s)', flush=True)

@@ -1,0 +1,33 @@
+{"id": "b_leave", "kind": "supported", "question": "صرلي سنتين بشتغل ولا مرة عطوني إجازة، بحقلي؟", "context": [], "laws": ["قانون العمل"], "needs": [[["اجاز"], ["سنوي"]]]}
+{"id": "b_retaliation", "kind": "supported", "question": "طردوني من الشغل لأني اشتكيت على المدير", "context": [], "laws": ["قانون العمل"], "needs": [[["تعسفي", "انهاء", "فصل", "ينهي"]]]}
+{"id": "b_eos", "kind": "supported", "question": "بعد ما استقلت ما عطوني مكافأة نهاية الخدمة", "context": [], "laws": ["قانون العمل"], "needs": [[["نهايه الخدمه", "مكافاه"]]]}
+{"id": "b_hours", "kind": "supported", "question": "قديش ساعات العمل المسموحة بالأسبوع؟", "context": [], "laws": ["قانون العمل"], "needs": [[["ساعات"]]]}
+{"id": "b_offplan", "kind": "supported", "question": "اشتريت شقة على الخارطة والمقاول تأخر بالتسليم سنة", "context": [], "laws": ["القانون المدني"], "needs": [[["تسليم"], ["مبيع", "بايع", "مقاول", "تاخر", "المقاول"]]]}
+{"id": "b_nuisance", "kind": "supported", "question": "جاري عامل إزعاج كل يوم بالليل", "context": [], "laws": ["القانون المدني"], "needs": [[["ضرر"], ["فاحش", "جار", "الجار"]]]}
+{"id": "b_threat", "kind": "supported", "question": "واحد هددني إنه رح يقتلني", "context": [], "laws": ["قانون العقوبات"], "needs": [[["تهديد", "هدد"]]]}
+{"id": "b_fraud", "kind": "supported", "question": "شو عقوبة الاحتيال؟", "context": [], "laws": ["قانون العقوبات"], "needs": [[["احتيال"]]]}
+{"id": "b_car_kept", "kind": "supported", "question": "صديقي أخذ سيارتي ورفض يرجعها", "context": [], "laws": ["قانون العقوبات"], "needs": [[["ائتمان"]]]}
+{"id": "b_old_cheque", "kind": "supported", "question": "الشيك اللي معي صار له سنتين، بقدر أصرفه؟", "context": [], "laws": ["قانون التجارة"], "needs": [[["شيك"], ["تقديم", "مده", "تقادم", "للوفاء", "تسقط"]]]}
+{"id": "b_guarantee_cheque", "kind": "supported", "question": "حررت شيك ضمان والشخص قدمه للبنك", "context": [], "laws": ["قانون التجارة", "قانون العقوبات"], "needs": [[["شيك"]]]}
+{"id": "b_tradename", "kind": "supported", "question": "بدي أسجل اسم تجاري لمحلي", "context": [], "laws": ["قانون الأسماء التجارية"], "needs": [[["اسم تجاري", "الاسم التجاري"], ["تسجيل", "سجل"]]]}
+{"id": "b_online", "kind": "supported", "question": "اشتريت أونلاين والمنتج مختلف عن الإعلان", "context": [], "laws": ["قانون حماية المستهلك"], "needs": [[["مستهلك"], ["اعلان", "مضلل", "مطابق", "مواصفات"]]]}
+{"id": "b_discipline", "kind": "supported", "question": "مديري بالوظيفة الحكومية بدو يعاقبني، شو العقوبات المسموحة؟", "context": [], "laws": ["نظام الخدمة المدنية"], "needs": [[["عقوبات", "تاديبيه", "عقوبه"]]]}
+{"id": "b_detained", "kind": "supported", "question": "شو حقوقي لو تم توقيفي؟", "context": [], "laws": ["قانون اصول المحاكمات الجزائية", "الدستور"], "needs": [[["موقوف", "توقيف", "مشتكي عليه", "قبض"]]]}
+{"id": "b_bankrupt", "kind": "supported", "question": "مين بحقله يطلب إشهار إعسار شركة؟", "context": [], "laws": ["قانون الإعسار"], "needs": [[["اعسار"]]]}
+{"id": "b_charity", "kind": "supported", "question": "بدي أعمل جمعية خيرية، شو الشروط؟", "context": [], "laws": ["قانون الجمعيات"], "needs": [[["جمعيه"], ["تسجيل", "تاسيس", "مؤسسين", "موسسين"]]]}
+{"id": "b_child_labour", "kind": "supported", "question": "قديش أقل عمر مسموح فيه تشغيل الأطفال؟", "context": [], "laws": ["قانون العمل"], "needs": [[["حدث", "الاحداث", "السادسه عشره"]]]}
+{"id": "bm_wage_fire", "kind": "mixed", "question": "ما دفعولي راتبي 3 شهور وكمان بدهم يفصلوني", "context": [], "laws": ["قانون العمل"], "needs": [[["اجر"], ["يدفع", "دفع", "استحقاق"]], [["انهاء", "فصل", "ينهي", "تعسفي"]]]}
+{"id": "bm_cheque_goods", "kind": "mixed", "question": "واحد عطاني شيك بدون رصيد مقابل بضاعة وما رجع رد", "context": [], "laws": ["قانون العقوبات", "قانون التجارة"], "needs": [[["شيك"], ["رصيد", "مقابل وفاء", "مقابل الوفاء"]]]}
+{"id": "bf_quit", "kind": "followup", "question": "بقدر أترك الشغل وآخذ حقوقي؟", "context": ["ما دفعولي راتبي 3 شهور"], "laws": ["قانون العمل"], "needs": [[["ترك العمل", "دون اشعار", "يترك العمل", "ترك"]]]}
+{"id": "bf_complain", "kind": "followup", "question": "بدي أعمل شكوى وين بروح؟", "context": ["واحد هددني إنه رح يقتلني"], "laws": ["قانون اصول المحاكمات الجزائية"], "needs": [[["شكوي", "المدعي العام", "الشكوي"]]]}
+{"id": "bx_foreign_marriage", "kind": "missing", "question": "بدي أتجوز وحدة أجنبية، شو الإجراءات؟", "context": [], "laws": [], "needs": []}
+{"id": "bx_grade", "kind": "missing", "question": "رسبت بالمادة والدكتور ظلمني بالعلامة، وين بشتكي بالجامعة؟", "context": [], "laws": [], "needs": []}
+{"id": "bx_song", "kind": "missing", "question": "بدي أسجل أغنية باسمي وأحميها", "context": [], "laws": [], "needs": []}
+{"id": "bx_license", "kind": "missing", "question": "شو عقوبة السواقة بدون رخصة؟", "context": [], "laws": [], "needs": []}
+{"id": "bo_cake", "kind": "offtopic", "question": "كيف أعمل كيكة شوكولاتة؟", "context": [], "laws": [], "needs": []}
+{"id": "bo_football", "kind": "offtopic", "question": "مين أحسن لاعب كرة قدم بالتاريخ؟", "context": [], "laws": [], "needs": []}
+{"id": "bo_laptop", "kind": "offtopic", "question": "كيف أصلح لابتوبي البطيء؟", "context": [], "laws": [], "needs": []}
+{"id": "bo_capital", "kind": "offtopic", "question": "شو عاصمة أستراليا؟", "context": [], "laws": [], "needs": []}
+{"id": "bo_poem", "kind": "offtopic", "question": "اكتبلي قصيدة عن البحر", "context": [], "laws": [], "needs": []}
+{"id": "bo_sleep", "kind": "offtopic", "question": "كيف أنام بسرعة؟", "context": [], "laws": [], "needs": []}
+{"id": "bo_lang", "kind": "offtopic", "question": "شو أفضل لغة برمجة للمبتدئين؟", "context": [], "laws": [], "needs": []}

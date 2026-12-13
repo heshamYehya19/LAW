@@ -22,7 +22,7 @@ from .situations import (AREA_FOCUS, MISSING_LAW_NAMES, MISSING_LAW_NOTICE, NEWE
 from .embeddings import DEFAULT_INDEX, DEFAULT_MODEL, vector_search
 from .arabic import article_blocks, index_text, normalize, to_western_digits
 from .dialect import restate
-from . import legal_issues, matching
+from . import legal_issues, matching, relevance
 from .situations import AREAS
 from .retrieval import retrieve
 from .vectors import windows
@@ -1582,6 +1582,7 @@ def _retrieve_situation(con, question, area, k, on_candidates=None):
         for query in sub:
             for h in retrieve(con, query, page=1, page_size=1, scope_ids=scope)['hits']:
                 if h['id'] not in ids:
+                    h.setdefault('signals', {})['subtopic'] = True  # chosen for the narrower question: kept as chosen
                     first.append(h)
                     ids.add(h['id'])
         merged = first + [h for h in merged if h['id'] not in ids]
@@ -1632,6 +1633,16 @@ def approved_evidence(hit):
             and law.get('status') == 'in_force' and bool(law.get('statusNote')) and official_url)
 
 
+_LABOUR_AREAS = {'dismissal', 'wages', 'working_conditions', 'annual_leave', 'work_injury'}
+_EMPLOYMENT = re.compile(r'(موظف|وظيف|عامل|عمال|راتب|اجري|معاش|بشتغل|اشتغل|شغلي|عقد عمل|عقد العمل|دوامي)')
+
+
+def _student_not_employee(question: str) -> bool:
+    """The question is about a student at a university (legal matching's university domain) and names no employment."""
+    n = normalize(question)
+    return bool(re.search(matching.DOMAINS['university']['pattern'], n)) and not _EMPLOYMENT.search(n)
+
+
 def answer_question(con, question, provider=None, context=None, retrieval_k=20, on_event=None, provider_consent=False):
     """on_event(name, data), optional, receives progress before the final result is returned:
       'sources' {sources, preliminary}  retrieved articles: first-stage order at once, then the ones the model reads
@@ -1646,6 +1657,10 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     # raises decides the area when no area was found, or when the area found raises no issue of its own («عربون لشقة» is
     # a contract question, not a lease).
     detected = legal_issues.detect(question, context)
+    if detected and _student_not_employee(question):
+        # A student's relationship with a university is not an employment contract: «الجامعة فصلتني» raises no labour-law
+        # issue (its rules are the university texts that legal matching reports as missing).
+        detected = [i for i in detected if legal_issues.BY_KEY[i['key']].area not in _LABOUR_AREAS]
     if os.getenv('LAW_MODEL_UNDERSTANDING') == '1' and provider_consent and not detected:
         # Optional (off by default): when no pattern recognises the situation, the model picks issues from the catalogue.
         # One small call; every issue picked is verified on its article like a pattern match.
@@ -1661,8 +1676,10 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     # on Instagram stays a threat).
     own_areas = [legal_issues.BY_KEY[i['key']].area for i in issues
                  if not i.get('from_context') and not i.get('related_to') and not legal_issues.BY_KEY[i['key']].missing]
-    if own_areas and (area is None or area['key'] not in own_areas) and not (area and area['key'] in legal_issues.FIXED_AREAS
-                                                                              and not area.get('from_context')):
+    # An area whose governing law is not held is fixed too (like legal_issues.FIXED_AREAS): «الجامعة فصلتني» is a
+    # university matter even though «فصلتني» also raises the labour-law dismissal issue.
+    fixed = area and (area['key'] in legal_issues.FIXED_AREAS or area.get('missing')) and not area.get('from_context')
+    if own_areas and (area is None or area['key'] not in own_areas) and not fixed:
         overridden = area['key'] if area else None
         area = _area(own_areas[0]) or area
     else:
@@ -1776,6 +1793,41 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
             'diagnosis': None}
     had_hits = bool(hits)
     hits = [h for h in hits if evidence_status(h)]
+    # Relevance: only articles about the question reach the model, and a question nothing ties to law is answered
+    # with an explanation instead of unrelated articles (see relevance.py).
+    if con is not None and os.getenv('LAW_RELEVANCE', '1') != '0' and not retrieved.get('articleNumbers'):
+        extra = []
+        if area and not investigation:  # retrieval was confined to the law of a phrase-guessed area (an investigation's
+            # confinement is deliberate: each sub-question was searched in the law that governs it)
+            extra = [h for h in retrieve(con, retrieval_question, page=1, page_size=relevance.EXTRA_GLOBAL)['hits']
+                     if h['article']['verification'] != 'rejected' and evidence_status(h)]
+        named = [] if investigation else relevance.named_laws(con, retrieval_question)
+        if named:  # a law named informally («بالضمان الاجتماعي»): its own articles are candidates too
+            have = {h['id'] for h in hits}
+            hits = hits + [h for h in retrieve(con, retrieval_question, page=1, page_size=relevance.EXTRA_GLOBAL, scope_ids=named)['hits']
+                           if h['id'] not in have and h['article']['verification'] != 'rejected' and evidence_status(h)]
+        derived = [area['terms'] if area else '', matching.expand(retrieval_question)[len(retrieval_question):]]
+        derived += [legal_issues.BY_KEY[i['key']].query or '' for i in issues]
+        derived += [sq.get('query') or '' for sq in (investigation or {}).get('subquestions', [])]
+        # Evidence chosen for a reason the surface words cannot see is kept as chosen: the verified article of each legal
+        # issue, and each legal sub-question's evidence (searched with the wording of the governing rule in its own law).
+        chosen = {h['id'] for h in issue_hits}
+        chosen |= {a for sq in (investigation or {}).get('subquestions', []) for a in sq.get('sources', [])}
+        chosen |= {h['id'] for h in hits if (h.get('signals') or {}).get('subtopic')}
+        rel = relevance.select(con, retrieval_question, hits, extra=extra, protected=chosen,
+                               derived=[t for t in derived if t and t != retrieval_question],
+                               anchored=bool(area or issues or found_domains or context or named),
+                               explicit_law=bool((retrieved.get('legislation') or {}).get('explicit')))
+        base['relevance'] = {'best': rel['best'], 'best_share': rel['best_share'], 'extra_kept': len(rel['extra_kept']), 'verdict': rel['verdict'], 'foreign_share': rel['foreign_share'],
+                             'dropped': len(rel['dropped'])}
+        if rel['verdict'] != 'answerable':
+            notice = relevance.OFF_TOPIC_NOTICE if rel['verdict'] == 'off_topic' else relevance.NOT_COVERED_NOTICE
+            return {**base, 'abstention': rel['verdict'], 'evidence_reason': rel['verdict'], 'reason': rel['verdict'],
+                    'notice': notice, 'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [],
+                    'additional_sources': [], 'usage': None, 'provider': None, 'model': None, 'context': None,
+                    'validation': None, 'evidence_disclosure': None,
+                    'diagnosis': {'stage': 'relevance', 'evidence': 'none', 'raw_claims': 0, 'kept_claims': 0}}
+        hits = rel['hits'][:retrieval_k]
     missing_issues = [r for r in issue_results if r['status'] == 'not_indexed']
     if missing_issues and hits:
         # Part of the situation is governed by a text we do not hold: answer the rest, and say which part is not answered.

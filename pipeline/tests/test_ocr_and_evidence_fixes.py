@@ -268,7 +268,8 @@ class PrizeTaxAndNoEvidenceTests(unittest.TestCase):
                 self.assertIn('الجوائز واليانصيب', area['terms'])
 
     def test_other_tax_or_competition_questions_are_not_captured(self):
-        self.assertIsNone(detect_area('كم ضريبة المبيعات على الملابس؟'))
+        # Sales tax is not prize tax (its governing law is not held: answered as missing, see test_missing_law_registry).
+        self.assertNotEqual((detect_area('كم ضريبة المبيعات على الملابس؟') or {}).get('key'), 'prize_tax')
         self.assertNotEqual((detect_area('فزت بمسابقة بالجامعة، شو لازم أعمل؟') or {}).get('key'), 'prize_tax')
         self.assertEqual(detect_area('صاحب العمل رافض يعطيني إجازتي السنوية')['key'], 'annual_leave')
 
@@ -287,12 +288,12 @@ class PrizeTaxAndNoEvidenceTests(unittest.TestCase):
                 patch('pipeline.intelligence.build_context', return_value=([{'ref': 1, 'id': 7, 'title': 'قانون الجمارك', 'text': hit['article']['text']}],
                                                                           {'included': [7]})), \
                 patch('pipeline.intelligence._live_ids', return_value={7}):
-            out = answer_question(None, 'كم ضريبة المبيعات على الملابس؟', provider=Abstains(), provider_consent=True)
+            out = answer_question(None, 'كم رسوم الاستيراد على الملابس؟', provider=Abstains(), provider_consent=True)
         self.assertEqual(out['claims'], [])
         self.assertTrue(out['insufficient_evidence'])
         self.assertIn('لم نجد في النصوص المتوفرة لدينا مادة تجيب مباشرة عن سؤالك', out['notice'])
         self.assertIn('قانون الجمارك', out['notice'])
-        self.assertNotIn('ضريبة المبيعات', out['notice'])  # the notice states no rule of its own
+        self.assertNotIn('رسوم الاستيراد', out['notice'])  # the notice states no rule of its own
 
 
 class DocumentGroundingTests(unittest.TestCase):

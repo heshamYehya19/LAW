@@ -1,0 +1,30 @@
+{"id": "c_sick", "kind": "supported", "question": "مرضت أسبوع وجبت تقرير طبي، بخصمولي من الراتب؟", "context": [], "laws": ["قانون العمل"], "needs": [[["مرضي", "مرضيه"]]]}
+{"id": "c_notice_resign", "kind": "supported", "question": "قدمت استقالتي، لازم أضل أداوم شهر؟", "context": [], "laws": ["قانون العمل"], "needs": [[["اشعار", "استقال", "ترك العمل", "انهاء"]]]}
+{"id": "c_pilgrimage", "kind": "supported", "question": "بيحقلي إجازة حج من الشغل؟", "context": [], "laws": ["قانون العمل"], "needs": [[["حج"]]]}
+{"id": "c_loan_interest", "kind": "supported", "question": "استدنت من صاحبي وبدو فايدة على الدين، بيحقله؟", "context": [], "laws": ["القانون المدني"], "needs": [[["فايده", "فوايد", "ربا"]]]}
+{"id": "c_rent_car_damage", "kind": "supported", "question": "استعرت سيارة صاحبي وصار فيها خدش، مين بتحمل؟", "context": [], "laws": ["القانون المدني"], "needs": [[["عاريه", "المستعير"]]]}
+{"id": "c_breach_sale", "kind": "supported", "question": "بعت أرض وقبضت عربون والمشتري ما دفع الباقي", "context": [], "laws": ["القانون المدني"], "needs": [[["عربون", "دفع الثمن", "اداء الثمن", "بدفع الثمن"]]]}
+{"id": "c_embezzle", "kind": "supported", "question": "المحاسب بالشركة اختلس مصاري، شو عقوبته؟", "context": [], "laws": ["قانون العقوبات"], "needs": [[["اختلاس", "ائتمان", "اساءه الامانه"]]]}
+{"id": "c_insult_officer", "kind": "supported", "question": "واحد سب شرطي وهو بالدوام، شو بصير فيه؟", "context": [], "laws": ["قانون العقوبات"], "needs": [[["ذم", "قدح", "تحقير"], ["موظف"]]]}
+{"id": "c_drunk", "kind": "supported", "question": "شو عقوبة السكر بالشارع؟", "context": [], "laws": ["قانون العقوبات"], "needs": [[["سكر", "السكر"]]]}
+{"id": "c_protest_cheque", "kind": "supported", "question": "كيف بعمل احتجاج على كمبيالة ما اندفعت؟", "context": [], "laws": ["قانون التجارة"], "needs": [[["احتجاج"], ["كمبياله", "سند سحب", "عدم الوفاء", "عدم الدفع", "عدم القبول"]]]}
+{"id": "c_company_dissolve", "kind": "supported", "question": "بدي أصفي شركتي ذات المسؤولية المحدودة", "context": [], "laws": ["قانون الشركات"], "needs": [[["تصفيه"], ["ذات المسووليه المحدوده", "المحدوده"]]]}
+{"id": "c_agent", "kind": "supported", "question": "وكيل تجاري فسخولي العقد بدون سبب، شو حقي؟", "context": [], "laws": ["الوسطاء التجاريين"], "needs": [[["عقد"], ["انهاء", "فسخ", "تعويض", "انتهاء"]]]}
+{"id": "c_competition", "kind": "supported", "question": "شركتين اتفقوا يرفعوا الأسعار سوا، قانوني؟", "context": [], "laws": ["قانون المنافسة"], "needs": [[["اسعار", "اتفاق", "ممارسات", "منافسه"]]]}
+{"id": "c_money_laundering", "kind": "supported", "question": "شو بيعتبر غسل أموال بالقانون؟", "context": [], "laws": ["قانون مكافحة غسل"], "needs": [[["غسل"]]]}
+{"id": "c_notary", "kind": "supported", "question": "بدي أصدق وكالة عند الكاتب العدل، شو المطلوب؟", "context": [], "laws": ["الكاتب العدل"], "needs": [[["وكال", "تصديق", "صك", "سند"]]]}
+{"id": "c_info_appeal", "kind": "supported", "question": "رفضوا طلبي للحصول على معلومات، وين بطعن؟", "context": [], "laws": ["حق الحصول على المعلومات"], "needs": [[["طعن", "محكمه", "رفض"]]]}
+{"id": "c_retire", "kind": "supported", "question": "موظف حكومة خدمت عشرين سنة، بقدر أتقاعد؟", "context": [], "laws": ["قانون التقاعد المدني", "نظام الخدمة المدنية"], "needs": [[["تقاعد", "التقاعد"]]]}
+{"id": "cm_injury_wage", "kind": "mixed", "question": "تصاوبت بالمصنع وصاحب العمل وقف راتبي", "context": [], "laws": ["قانون العمل", "قانون الضمان الاجتماعي"], "needs": [[["اصابه العمل", "اصابات العمل", "اصابه عمل"]], [["اجر", "راتب"], ["اصاب", "عجز", "بدل", "مرض"]]]}
+{"id": "cf_sick_days", "kind": "followup", "question": "وكم يوم بيحقلي بالسنة؟", "context": ["مرضت وجبت تقرير طبي من الدكتور"], "laws": ["قانون العمل"], "needs": [[["مرضي", "مرضيه"]]]}
+{"id": "cf_drunk_repeat", "kind": "followup", "question": "وإذا تكررت منه؟", "context": ["واحد سكران عمل مشاكل بالشارع"], "laws": ["قانون العقوبات"], "needs": [[["سكر", "سكران"], ["كرر", "تكرار", "عاد"]]]}
+{"id": "cx_custody_visit", "kind": "missing", "question": "طليقتي مانعتني أشوف ولادي", "context": [], "laws": [], "needs": []}
+{"id": "cx_inherit", "kind": "missing", "question": "أبوي توفى وإخوتي مش راضيين يقسموا الميراث", "context": [], "laws": [], "needs": []}
+{"id": "cx_school_fees", "kind": "missing", "question": "المدرسة الخاصة رفعت الأقساط بنص السنة", "context": [], "laws": [], "needs": []}
+{"id": "cx_parking", "kind": "missing", "question": "البلدية حجزت سيارتي لأني صفيت غلط", "context": [], "laws": [], "needs": []}
+{"id": "co_recipe", "kind": "offtopic", "question": "بدي وصفة مقلوبة سهلة", "context": [], "laws": [], "needs": []}
+{"id": "co_phone", "kind": "offtopic", "question": "أي جوال أحسن آيفون ولا سامسونج؟", "context": [], "laws": [], "needs": []}
+{"id": "co_translate", "kind": "offtopic", "question": "شو معنى كلمة serendipity؟", "context": [], "laws": [], "needs": []}
+{"id": "co_travel", "kind": "offtopic", "question": "وين أروح بشهر العسل؟", "context": [], "laws": [], "needs": []}
+{"id": "co_gym", "kind": "offtopic", "question": "كم مرة لازم أروح الجيم بالأسبوع؟", "context": [], "laws": [], "needs": []}
+{"id": "co_car", "kind": "offtopic", "question": "كيف أغير زيت السيارة؟", "context": [], "laws": [], "needs": []}

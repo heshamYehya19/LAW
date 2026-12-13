@@ -1,0 +1,59 @@
+{"id": "a_leave", "kind": "supported", "question": "بشتغل بشركة من 3 سنين وما أخدت ولا يوم إجازة سنوية، قديش إلي؟", "context": [], "laws": ["قانون العمل"], "needs": [[["اجاز"], ["سنوي"]]]}
+{"id": "a_dismiss_notice", "kind": "supported", "question": "المدير فصلني بدون ولا إنذار وأنا إلي 5 سنين بالشغل", "context": [], "laws": ["قانون العمل"], "needs": [[["انهاء", "فصل", "ينهي"], ["اشعار", "تعسفي"]]]}
+{"id": "a_overtime", "kind": "supported", "question": "بيشغلوني 10 ساعات باليوم بدون أجر إضافي", "context": [], "laws": ["قانون العمل"], "needs": [[["ساعات العمل", "العمل الاضافي", "عمل اضافي", "ساعات عمل"]]]}
+{"id": "a_maternity", "kind": "supported", "question": "أنا حامل وبدي أعرف قديش إجازة الأمومة", "context": [], "laws": ["قانون العمل"], "needs": [[["امومه", "الوضع"]]]}
+{"id": "a_deduction", "kind": "supported", "question": "صاحب الشغل خصم من راتبي بدون سبب", "context": [], "laws": ["قانون العمل"], "needs": [[["حسم", "اقتطاع"], ["اجر"]]]}
+{"id": "a_injury", "kind": "supported", "question": "تصاوبت بإيدي وأنا بالشغل، مين بدفع علاجي؟", "context": [], "laws": ["قانون العمل", "قانون الضمان الاجتماعي"], "needs": [[["اصابه العمل", "اصابات العمل", "اصابه عمل"]]]}
+{"id": "a_ss_reg", "kind": "supported", "question": "الشركة مش مسجلتني بالضمان الاجتماعي شو بصير؟", "context": [], "laws": ["قانون الضمان الاجتماعي"], "needs": [[["شمول", "اشتراك", "مومن عليه", "المومن عليهم"], ["صاحب العمل", "المنشاه"]]]}
+{"id": "a_deposit", "kind": "supported", "question": "دفعت عربون لشقة وبعدين تراجعت، برجعلي؟", "context": [], "laws": ["القانون المدني"], "needs": [[["عربون"]]]}
+{"id": "a_damage", "kind": "supported", "question": "جاري كسرلي شباك البيت، بقدر أطالبه بالتعويض؟", "context": [], "laws": ["القانون المدني"], "needs": [[["ضرر"], ["ضمان", "تعويض"], ["الغير", "فاعل", "يلزم"]]]}
+{"id": "a_defect", "kind": "supported", "question": "اشتريت جهاز وطلع فيه عيب خفي، شو حقي؟", "context": [], "laws": ["القانون المدني", "قانون حماية المستهلك"], "needs": [[["عيب"], ["خفي", "قديم", "المبيع", "رد"]]]}
+{"id": "a_limitation", "kind": "supported", "question": "أعطيت صاحبي مصاري دين وما رجعهم، بعد كم سنة بسقط حقي؟", "context": [], "laws": ["القانون المدني"], "needs": [[["تقادم", "مرور الزمان", "لا تسمع", "التقادم"]]]}
+{"id": "a_duress", "kind": "supported", "question": "وقعت عقد بيع وأنا مضغوط وهددوني، العقد صحيح؟", "context": [], "laws": ["القانون المدني"], "needs": [[["اكراه"]]]}
+{"id": "a_theft", "kind": "supported", "question": "واحد سرق جوالي، شو عقوبته؟", "context": [], "laws": ["قانون العقوبات"], "needs": [[["سرقه", "يسرق", "السرقه", "اخذ مال الغير"]]]}
+{"id": "a_defame", "kind": "supported", "question": "حدا كتب عني كلام مسيء على فيسبوك، بقدر أشتكي؟", "context": [], "laws": ["قانون العقوبات"], "needs": [[["ذم", "قدح", "تحقير"]]]}
+{"id": "a_assault", "kind": "supported", "question": "واحد ضربني وتعطلت عن الشغل 10 أيام", "context": [], "laws": ["قانون العقوبات"], "needs": [[["ايذاء", "ضرب", "جرح"], ["تعطيل", "عن العمل"]]]}
+{"id": "a_bribe", "kind": "supported", "question": "شو عقوبة الرشوة للموظف؟", "context": [], "laws": ["قانون العقوبات"], "needs": [[["رشوه"]]]}
+{"id": "a_forgery", "kind": "supported", "question": "واحد زور توقيعي على ورقة", "context": [], "laws": ["قانون العقوبات"], "needs": [[["تزوير", "زور"]]]}
+{"id": "a_cheque_nofund", "kind": "supported", "question": "عطيت شيك وما كان في رصيد، شو بصير فيي؟", "context": [], "laws": ["قانون العقوبات", "قانون التجارة"], "needs": [[["شيك"], ["رصيد", "مقابل وفاء", "مقابل الوفاء"]]]}
+{"id": "a_cheque_dialect", "kind": "supported", "question": "واحد عطاني شيك راجع، كيف بحصّل مصاريي؟", "context": [], "laws": ["قانون التجارة", "قانون العقوبات", "قانون التنفيذ"], "needs": [[["شيك"]]]}
+{"id": "a_llc", "kind": "supported", "question": "بدي أفتح شركة ذات مسؤولية محدودة، كم شريك لازم؟", "context": [], "laws": ["قانون الشركات"], "needs": [[["محدوده المسووليه", "ذات مسووليه محدوده", "ذات المسووليه المحدوده"], ["شريك", "شركاء", "الشركاء"]]]}
+{"id": "a_consumer", "kind": "supported", "question": "المحل رفض يرجعلي القطعة اللي اشتريتها وفيها خلل", "context": [], "laws": ["قانون حماية المستهلك", "القانون المدني"], "needs": [[["عيب", "خلل"], ["مستهلك", "المبيع", "رد", "استبدال"]]]}
+{"id": "a_privacy", "kind": "supported", "question": "شركة نشرت رقم تلفوني ومعلوماتي بدون إذني", "context": [], "laws": ["قانون حماية البيانات الشخصية"], "needs": [[["بيانات"]]]}
+{"id": "a_info", "kind": "supported", "question": "طلبت معلومات من وزارة وما ردوا علي", "context": [], "laws": ["حق الحصول على المعلومات"], "needs": [[["معلومات"], ["طلب"]]]}
+{"id": "a_civil_leave", "kind": "supported", "question": "أنا موظف حكومة وبدي أعرف قديش إجازتي السنوية", "context": [], "laws": ["نظام الخدمة المدنية", "تعليمات الدوام الرسمي"], "needs": [[["اجاز"], ["سنوي"]]]}
+{"id": "a_insolvency", "kind": "supported", "question": "شركتي ما عادت تقدر تدفع ديونها، شو الإجراءات؟", "context": [], "laws": ["قانون الإعسار"], "needs": [[["اعسار"]]]}
+{"id": "a_execute", "kind": "supported", "question": "صدر حكم لصالحي والمدين ما دفع، كيف بنفذ الحكم؟", "context": [], "laws": ["قانون التنفيذ"], "needs": [[["تنفيذ"], ["حكم", "سند", "محكوم"]]]}
+{"id": "a_arrest", "kind": "supported", "question": "الشرطة وقفوني بدون مذكرة، قديش بقدروا يحتجزوني؟", "context": [], "laws": ["قانون اصول المحاكمات الجزائية", "الدستور"], "needs": [[["قبض", "توقيف", "يوقف", "حبس"]]]}
+{"id": "a_speech", "kind": "supported", "question": "هل حرية الرأي مكفولة بالدستور؟", "context": [], "laws": ["الدستور"], "needs": [[["حريه الراي", "الراي"]]]}
+{"id": "a_trademark", "kind": "supported", "question": "حدا استخدم اسم ماركتي المسجلة على منتجاته", "context": [], "laws": ["قانون العلامات التجارية"], "needs": [[["علامه"], ["تعد", "تقليد", "استعمل", "استعمال", "تسجيل", "مسجله"]]]}
+{"id": "a_patent", "kind": "supported", "question": "اخترعت جهاز وبدي أحميه، كيف بسجل براءة اختراع؟", "context": [], "laws": ["قانون براءات الاختراع"], "needs": [[["براءه"], ["طلب", "تسجيل", "منح"]]]}
+{"id": "a_customs", "kind": "supported", "question": "جبت معي أغراض من السفر، لازم أدفع جمارك؟", "context": [], "laws": ["قانون الجمارك"], "needs": [[["امتعه", "المسافرين", "الشخصيه"], ["رسوم", "اعفاء"]]]}
+{"id": "m_leave_deduct", "kind": "mixed", "question": "المدير رفض يعطيني إجازتي السنوية وكمان خصم من راتبي", "context": [], "laws": ["قانون العمل"], "needs": [[["اجاز"], ["سنوي"]], [["حسم", "اقتطاع"], ["اجر"]]]}
+{"id": "m_wage_ss", "kind": "mixed", "question": "اشتغلت بمطعم وما دفعولي آخر شهر، وكمان مش مسجلني بالضمان", "context": [], "laws": ["قانون العمل", "قانون الضمان الاجتماعي"], "needs": [[["اجر"], ["يدفع", "دفع", "استحقاق"]], [["شمول", "اشتراك", "مومن عليه", "المومن عليهم"]]]}
+{"id": "m_prize_uni", "kind": "mixed", "question": "ربحت جائزة بمسابقة نظمتها الجامعة وبدهم ياخدوا نص الجائزة", "context": [], "laws": ["القانون المدني"], "needs": [[["جايزه", "الجعل"]]]}
+{"id": "f_leave_end", "kind": "followup", "question": "وإذا تركت الشغل بعوضوني عنها؟", "context": ["بشتغل بشركة من 3 سنين وما أخدت إجازة سنوية"], "laws": ["قانون العمل"], "needs": [[["اجاز"], ["انتهت", "انتهاء", "بدل", "تقاضي"]]]}
+{"id": "f_cheque_pay", "kind": "followup", "question": "طيب إذا دفعت المبلغ بعدين بتسقط القضية؟", "context": ["عطيت شيك وما كان في رصيد"], "laws": ["قانون العقوبات", "قانون التجارة"], "needs": [[["شيك"]]]}
+{"id": "f_theft_return", "kind": "followup", "question": "وإذا رجعلي الجوال بتخف العقوبة؟", "context": ["واحد سرق جوالي"], "laws": ["قانون العقوبات"], "needs": [[["سرق"], ["رد", "اعاد", "ضرر", "المسروق"]]]}
+{"id": "f_ss_fine", "kind": "followup", "question": "قديش الغرامة على الشركة؟", "context": ["الشركة مش مسجلتني بالضمان"], "laws": ["قانون الضمان الاجتماعي"], "needs": [[["غرامه", "عقوبه", "يعاقب"]]]}
+{"id": "f_tenancy_power", "kind": "missing", "question": "طيب بقدر يقطع عني الكهربا؟", "context": ["صاحب البيت بدو يطلعني من الشقة"], "laws": [], "needs": []}
+{"id": "x_rent_raise", "kind": "missing", "question": "صاحب البيت بدو يرفع الأجرة عليّ 30%", "context": [], "laws": [], "needs": []}
+{"id": "x_divorce", "kind": "missing", "question": "بدي أطلق مراتي، شو حقوقها؟", "context": [], "laws": [], "needs": []}
+{"id": "x_uni_expel", "kind": "missing", "question": "الجامعة فصلتني بسبب الغياب، بقدر أعترض؟", "context": [], "laws": [], "needs": []}
+{"id": "x_copyright", "kind": "missing", "question": "حدا نسخ كتابي ونشره باسمه", "context": [], "laws": [], "needs": []}
+{"id": "x_sales_tax", "kind": "missing", "question": "شو نسبة ضريبة المبيعات على الملابس؟", "context": [], "laws": [], "needs": []}
+{"id": "x_traffic", "kind": "missing", "question": "أخذت مخالفة سرعة وبدي أعترض عليها", "context": [], "laws": [], "needs": []}
+{"id": "x_building", "kind": "missing", "question": "بدي أعمل رخصة بناء لبيتي", "context": [], "laws": [], "needs": []}
+{"id": "x_passport", "kind": "missing", "question": "ابني عمره 16 وبدي أطلعله جواز سفر", "context": [], "laws": [], "needs": []}
+{"id": "o_cat_piano", "kind": "offtopic", "question": "كيف أعلّم قطتي العزف على البيانو؟", "context": [], "laws": [], "needs": []}
+{"id": "o_mansaf", "kind": "offtopic", "question": "شو أطيب طريقة أطبخ فيها المنسف؟", "context": [], "laws": [], "needs": []}
+{"id": "o_worldcup", "kind": "offtopic", "question": "مين ربح كأس العالم آخر مرة؟", "context": [], "laws": [], "needs": []}
+{"id": "o_weather", "kind": "offtopic", "question": "كيف بصير الطقس بعمّان بكرا؟", "context": [], "laws": [], "needs": []}
+{"id": "o_python", "kind": "offtopic", "question": "بدي أتعلم بايثون من وين أبدأ؟", "context": [], "laws": [], "needs": []}
+{"id": "o_series", "kind": "offtopic", "question": "شو أحسن مسلسل تركي هالسنة؟", "context": [], "laws": [], "needs": []}
+{"id": "o_math", "kind": "offtopic", "question": "كم ضرب سبعة في ثمانية؟", "context": [], "laws": [], "needs": []}
+{"id": "o_name", "kind": "offtopic", "question": "شو معنى اسم يوسف؟", "context": [], "laws": [], "needs": []}
+{"id": "o_movie", "kind": "offtopic", "question": "اقترحلي فيلم أكشن حلو", "context": [], "laws": [], "needs": []}
+{"id": "o_diet", "kind": "offtopic", "question": "كيف أخسر وزن بسرعة؟", "context": [], "laws": [], "needs": []}
+{"id": "o_mountain", "kind": "offtopic", "question": "مين أطول جبل بالعالم؟", "context": [], "laws": [], "needs": []}
+{"id": "o_cat_music", "kind": "offtopic", "question": "قطتي بتحب تسمع موسيقى كلاسيكية، ليش؟", "context": [], "laws": [], "needs": []}
