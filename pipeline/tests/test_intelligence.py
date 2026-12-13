@@ -61,6 +61,24 @@ class RecoveredCorpusTests(unittest.TestCase):
 
 
 class IntelligenceTests(unittest.TestCase):
+    def test_ambiguous_compensation_asks_for_context_without_search_or_provider(self):
+        with patch('pipeline.intelligence.retrieve') as retrieve, patch('pipeline.intelligence.configured_provider') as provider:
+            result = answer_question(None, 'التعويض عن الفصل', evidence_only=True)
+        self.assertEqual(result['reason'], 'needs_facts')
+        self.assertTrue(result['questions'])
+        retrieve.assert_not_called()
+        provider.assert_not_called()
+
+    def test_evidence_only_never_calls_provider(self):
+        provider = FakeProvider({})
+        with patch('pipeline.intelligence.retrieve', return_value={'hits': [reviewed_hit()]}), \
+             patch.dict(os.environ, {'LAW_ENABLE_SEMANTIC': '0'}):
+            result = answer_question(None, 'سؤال قانوني', provider, evidence_only=True)
+        self.assertEqual([h['id'] for h in result['sources']], [1])
+        self.assertEqual(result['claims'], [])
+        self.assertTrue(result['insufficient_evidence'])
+        self.assertFalse(provider.called)
+
     def test_unverified_evidence_never_reaches_provider(self):
         provider = FakeProvider({})
         with patch('pipeline.intelligence.retrieve', return_value={'hits': [hit(1)]}), patch.dict(os.environ, {'LAW_ENABLE_SEMANTIC': '0'}):

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { answerQuestion, evidenceCaveats, type Answer } from '../lib/match';
+import { evidenceCaveats, type Answer } from '../lib/match';
 import { apiErrorCode, originalUrl, v1, type AssistantAnswer, type Claim, type ClaimKind, type Readiness } from '../lib/api';
 import { detectTopic } from '../data/topics';
 import { pushHistory, loadHistory } from '../lib/storage';
@@ -34,6 +34,11 @@ const WHY: Record<string, string> = {
   unauthorized: 'الخادم يتطلب رمز دخول للشرح بالذكاء الاصطناعي.',
   provider_consent_required: 'الشرح بالذكاء الاصطناعي يحتاج موافقتك على إرسال السؤال والمواد المسترجعة إلى مزوّد النموذج (انظر أسفل الصفحة).',
 };
+const EVIDENCE_REASON: Record<string, string> = {
+  no_approved_evidence: 'لم نجد نصوصاً تستوفي شروط التحقق المطلوبة للعرض في هذا الوضع.',
+  insufficient_evidence: 'لم نجد أدلة كافية للإجابة عن السؤال.',
+  needs_facts: 'نحتاج تفاصيل إضافية عن الموقف قبل تحديد النصوص ذات الصلة.',
+};
 const CONSENT_KEY = 'lawsimply.aiConsent';
 const KIND_ORDER: { kind: ClaimKind; title: string }[] = [
   { kind: 'right', title: 'حقوقك' }, { kind: 'step', title: 'ماذا تفعل الآن' }, { kind: 'deadline', title: 'المدد والمواعيد' },
@@ -52,6 +57,7 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
   const summary = writing
     ? `وجدنا مواد قد تتصل بسؤالك، أبرزها ${hits[0].article.label} من ${legCitation(hits[0])}. نصوصها الأصلية معروضة أدناه، والشرح المبسّط قيد الكتابة والتحقق من مصادره.`
     : ai?.notice ? ai.notice
+    : !ai && !hits.length && t.mode?.kind === 'retrieval' ? t.mode.why
     : ai?.insufficient_evidence || !hits.length
     ? 'لا توجد في قاعدة البيانات نصوص كافية للإجابة عن هذا السؤال بثقة. لن نخمّن إجابة. جرّب صياغة أدق.'
     : ai ? `الشرح أدناه مولَّد من ${hits.length.toLocaleString('ar-JO')} ${hits.length > 2 ? 'مواد' : 'مادة'} مسترجعة، وكل جملة مرتبطة بمصدرها.`
@@ -202,10 +208,13 @@ export function AssistantPage({ initial }: { initial?: string }) {
         patch(id, { answer, mode: { kind: 'ai', ai } });
         pushHistory(answer);
       } catch (e) {
-        // AI path unavailable: fall back to plain retrieval and say why.
+        // Use the assistant's evidence selection without contacting a provider.
         const code = apiErrorCode(e);
-        const answer = await answerQuestion(question);
-        patch(id, { answer, mode: { kind: 'retrieval', why: WHY[code ?? ''] ?? 'خدمة الشرح بالذكاء الاصطناعي غير متاحة الآن.' } });
+        const evidence = await v1.evidence(question, context);
+        const answer: Answer = { id, question, topic: detectTopic(question), hits: evidence.sources, terms: [],
+          reason: evidence.reason ?? null, createdAt: new Date().toISOString(), mode: evidence.retrieval ?? 'keyword_fts5' };
+        const why = [WHY[code ?? ''] ?? 'خدمة الشرح بالذكاء الاصطناعي غير متاحة الآن.', evidence.notice ?? EVIDENCE_REASON[evidence.evidence_reason ?? '']].filter(Boolean).join(' ');
+        patch(id, { answer, mode: { kind: 'retrieval', why } });
         pushHistory(answer);
       }
     } catch (error) { patch(id, { error }); } finally { setBusy(false); }

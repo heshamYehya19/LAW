@@ -281,7 +281,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):  # noqa: N802
         path = urlparse(self.path).path
-        if path in ('/api/v1/assistant', '/api/v1/assistant/stream', '/api/v1/simulate'):
+        if path in ('/api/v1/assistant', '/api/v1/assistant/stream', '/api/v1/assistant/evidence', '/api/v1/simulate'):
             if not self.authorized():
                 self._discard_small_body()
                 return self._json(401, {'error': {'code': 'unauthorized', 'message': 'Authentication required.'}})
@@ -313,7 +313,9 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 supplied = [v.strip() for v in context + facts]
                 options = {'context': supplied} if supplied else {}
-                if consent:
+                if path == '/api/v1/assistant/evidence':
+                    options['evidence_only'] = True
+                if consent and path != '/api/v1/assistant/evidence':
                     options['provider_consent'] = True
                 if path.endswith('/stream'):
                     options['on_event'] = self._event

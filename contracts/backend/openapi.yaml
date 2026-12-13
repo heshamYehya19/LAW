@@ -137,6 +137,30 @@ paths:
       responses:
         '200': {description: Aggregate counts}
         '503': {description: Database unavailable}
+  /api/v1/assistant/evidence:
+    post:
+      summary: Retrieve assistant evidence without contacting an AI provider
+      description: Uses the same evidence selection, provenance and relevance gates as the assistant. Returns no generated claims and does not establish legal applicability or current validity. Requires the same bearer authentication and rate limit as the assistant.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: {type: string, minLength: 4, maxLength: 500}
+                context: {type: array, maxItems: 3, items: {type: string, minLength: 1, maxLength: 500}}
+            example: {question: "فنشني من الشغل", context: []}
+      responses:
+        '200': {description: Assistant-shaped response with sources, empty claims, null provider and explicit insufficiency; may abstain or ask for facts.}
+        '400': {description: Invalid request}
+        '401': {description: Invalid bearer token}
+        '415': {description: Unsupported content type}
+        '429': {description: Rate limit exceeded}
+        '503': {description: Data service unavailable}
+      security:
+        - bearerAuth: []
   /api/v1/assistant:
     post:
       summary: Search the corpus and generate a cited answer

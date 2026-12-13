@@ -116,7 +116,7 @@ export interface AssistantAnswer {
   /** The asker's facts as the model understood them (no legal content), the area of law, and the laws actually cited. */
   situation?: string | null; area?: { key: string; label: string } | null; applicable_laws?: string[];
   /** Set when the governing law is not in the database: the question is not answered from other laws. */
-  notice?: string | null; reason?: string | null;
+  notice?: string | null; reason?: string | null; evidence_reason?: string | null;
   /** Why there is no answer: the governing law is missing, or the laws searched hold no text on this situation. */
   abstention?: 'law_not_in_database' | 'governing_law_not_in_database' | 'insufficient_evidence' | 'needs_facts' | null;
   /** The situation as investigated: facts stated, every domain it touches, the legal sub-questions searched. */
@@ -200,6 +200,7 @@ async function assistantStream(question: string, { context = [], providerConsent
 }
 
 export const v1 = {
+  evidence: (question: string, context: string[] = []) => req<AssistantAnswer>('/api/v1/assistant/evidence', { method: 'POST', body: JSON.stringify({ question, context: context.slice(-3) }) }, 0),
   readiness: () => get<Readiness>('/api/v1/readiness'),
   dataQuality: () => get<DataQuality>('/api/v1/data-quality'),
   legislation: (page = 1, size = 100) => get<Page<LegislationRow>>(`/api/v1/legislation?page=${page}&page_size=${size}`),

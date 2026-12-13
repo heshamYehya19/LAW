@@ -1694,7 +1694,7 @@ def _student_not_employee(question: str) -> bool:
     return bool(re.search(matching.DOMAINS['university']['pattern'], n)) and not _EMPLOYMENT.search(n)
 
 
-def answer_question(con, question, provider=None, context=None, retrieval_k=20, on_event=None, provider_consent=False):
+def answer_question(con, question, provider=None, context=None, retrieval_k=20, on_event=None, provider_consent=False, evidence_only=False):
     """on_event(name, data), optional, receives progress before the final result is returned:
       'sources' {sources, preliminary}  retrieved articles: first-stage order at once, then the ones the model reads
       'claims'  {claims}                claims so far, each already through every citation check
@@ -1712,7 +1712,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
         # A student's relationship with a university is not an employment contract: «الجامعة فصلتني» raises no labour-law
         # issue (its rules are the university texts that legal matching reports as missing).
         detected = [i for i in detected if legal_issues.BY_KEY[i['key']].area not in _LABOUR_AREAS]
-    if os.getenv('LAW_MODEL_UNDERSTANDING') == '1' and provider_consent and not detected:
+    if os.getenv('LAW_MODEL_UNDERSTANDING') == '1' and provider_consent and not evidence_only and not detected:
         # Optional (off by default): when no pattern recognises the situation, the model picks issues from the catalogue.
         # One small call; every issue picked is verified on its article like a pattern match.
         try:
@@ -1761,7 +1761,10 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
                 'insufficient_evidence': True, 'sources': [], 'additional_sources': [], 'usage': None, 'provider': None, 'model': None,
                 'context': None, 'validation': None, 'reason': 'law_not_in_database', 'abstention': 'law_not_in_database',
                 'provisions': [], 'diagnosis': {'stage': 'retrieval', 'evidence': 'none', 'raw_claims': 0, 'kept_claims': 0}}
-    if not area and not context and not issues and matching.too_vague(question):
+    # "Compensation for dismissal" alone does not say whether dismissal was from employment,
+    # education, or another setting. Do not search unrelated laws as though the facts were known.
+    ambiguous_dismissal = bool(re.fullmatch(r'(?:ما|كم|ماهو|ماهي|هل|حقوق|حق|طلب|ما هو|ما هي|ما مقدار|ما قيمة|كم قيمة|كم مقدار|تعويض|التعويض|عن|بدل|الفصل|الفصل التعسفي|فصل|\s|\?|؟)+', normalize(question))) and bool(re.search(r'تعويض|بدل', normalize(question))) and bool(re.search(r'فصل', normalize(question)))
+    if not area and not context and not issues and (matching.too_vague(question) or ambiguous_dismissal):
         # «شو حقوقي؟», «عندي مشكلة قانونية»: no fact to match against any law. Searching the whole corpus would hand
         # the model unrelated articles; ask for the facts instead (no model call).
         return {'retrieval': None, 'retrieval_fallback': None, 'retrieval_total': 0, 'legislation_detected': None, 'article_numbers': [],
@@ -1895,6 +1898,13 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
         return {**base, 'abstention': 'governing_law_not_in_database' if investigation and base['notice'] else 'insufficient_evidence', 'evidence_reason': 'no_approved_evidence' if had_hits else 'no_results', 'evidence_disclosure': None, 'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'additional_sources': [],
                 'usage': None, 'provider': None, 'model': None, 'context': None, 'validation': None,
                 'reason': retrieved.get('reason') or 'insufficient_evidence'}
+    if evidence_only:
+        # Use exactly the same selection and evidence gates as the assistant, without contacting a provider.
+        return {**base, 'claims': [], 'questions': [], 'insufficient_evidence': True,
+                'sources': hits, 'additional_sources': [], 'evidence_disclosure': _disclose(hits),
+                'usage': None, 'provider': None, 'model': None, 'context': None, 'validation': None,
+                'reason': 'evidence_only', 'abstention': None,
+                'diagnosis': {'stage': 'retrieval', 'evidence': 'partial', 'raw_claims': 0, 'kept_claims': 0}}
     if not provider_consent:
         raise ProviderConsentRequired('Provider consent is required')
     disclosure = _disclose(hits)

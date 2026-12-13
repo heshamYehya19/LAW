@@ -25,6 +25,11 @@ class SituationTests(unittest.TestCase):
         self.assertEqual(area['key'], 'dismissal')
         self.assertTrue(area['from_context'])
 
+    def test_formal_work_dismissal_is_distinguished_from_school(self):
+        self.assertEqual(detect_area('الفصل من العمل')['key'], 'dismissal')
+        area = detect_area('الفصل من الدراسة')
+        self.assertTrue(area is None or area['key'] != 'dismissal')
+
     def test_civil_servant_is_a_fact_not_the_subject(self):
         self.assertEqual(detect_area('أنا موظف حكومي وجاري ضربني')['key'], 'assault')
 

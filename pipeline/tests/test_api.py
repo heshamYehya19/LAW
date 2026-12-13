@@ -89,6 +89,17 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(status, 403)
         self.assertEqual(json.loads(body)['error']['code'], 'provider_consent_required')
 
+    def test_evidence_endpoint_reuses_assistant_without_provider(self):
+        result = {'claims': [], 'sources': [], 'insufficient_evidence': True}
+        with patch.dict(os.environ, {'LAW_API_TOKEN': 'test-token'}), patch('pipeline.api.db.connect_ro'), \
+             patch('pipeline.api.answer_question', return_value=result) as answer:
+            status, body = self.request('/api/v1/assistant/evidence', {'question': 'سؤال قانوني', 'context': ['سياق سابق']}, 'test-token')
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body), result)
+        self.assertTrue(answer.call_args.kwargs['evidence_only'])
+        self.assertEqual(answer.call_args.kwargs['context'], ['سياق سابق'])
+        self.assertNotIn('provider_consent', answer.call_args.kwargs)
+
     def test_simulation_uses_provided_facts(self):
         result = {'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'retrieval': 'keyword_fts5'}
         with patch.dict(os.environ, {'LAW_API_TOKEN': 'test-token'}), patch('pipeline.api.db.connect_ro'), patch('pipeline.api.answer_question', return_value=result) as answer:
