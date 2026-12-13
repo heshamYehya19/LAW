@@ -57,4 +57,9 @@ try{
  assert.ok(engine.dead.some(x=>x.includes('Dead end')));assert.ok(engine.dead.some(x=>x.includes('Missing document')));
  assert.equal(engine.tampered.history[0].node,'opening');
  console.log('PASS malformed progress rejected and backtracking removes inaccessible evidence');await ctx.close();
+ const legacy=await browser.newContext();const lp=await legacy.newPage();await lp.goto(base+'#/simulator');
+ await lp.evaluate(()=>localStorage.setItem('law-simply-story:annual-leave:v1',JSON.stringify({history:[{node:'opening',choice:'write'},{node:'written',choice:null}],viewed:['request']})));
+ await lp.getByRole('button',{name:/الإجازة المؤجلة/}).click();await lp.getByRole('heading',{name:'يصل رد من المدير'}).waitFor();
+ assert.match(await lp.getByRole('button',{name:/طلب الإجازة/}).innerText(),/تم الاطلاع/);
+ console.log('PASS pre-adapter saved progress and reviewed-document state restored');await legacy.close();
 }finally{await browser.close();}

@@ -1,7 +1,13 @@
 import type { StoryDefinition } from './engine';
 
 // All people, correspondence, dates and documents are fictional teaching material.
-export const laborStory:StoryDefinition={id:'annual-leave',version:1,start:'opening',report:{
+export const laborStory:StoryDefinition={id:'annual-leave',version:1,title:'الإجازة المؤجلة',subtitle:'نزاع عمل افتراضي',start:'opening',characters:{
+ 'ليان':{id:'ليان',name:'ليان',role:'الموظفة',fictional:true},
+ 'سامر':{id:'سامر',name:'سامر',role:'ممثل صاحب العمل',fictional:true},
+ 'الموارد البشرية':{id:'الموارد البشرية',name:'الموارد البشرية',role:'جهة داخل الشركة',fictional:true},
+ 'نور':{id:'نور',name:'نور',role:'زميلة',fictional:true},
+ 'ملاحظة تعليمية':{id:'ملاحظة تعليمية',name:'ملاحظة تعليمية',role:'ملاحظة من المحاكاة',fictional:false},
+},report:{
  uncertainties:['رصيد الإجازة الفعلي','مدة الخدمة والتواريخ ذات الصلة','وجود اتفاق سابق على التأجيل وصحته'],
  discuss:['عقد العمل','طلبات الإجازة والردود','سجل الرصيد','أي اتفاق سابق مع التواريخ'],
  reference:{title:'وزارة العمل: قانون العمل، صفحة ٢٠',url:'https://www.mol.gov.jo/EBV4.0/Root_Storage/AR/EB_List_Page/قانون_العمل_رقم_8_لسنة_1996_وتعديلاته_وملحقاته.pdf#page=20',note:'المادة ٦١ من قانون العمل الأردني تتناول الإجازة السنوية. لم يراجع مختص صلة هذه المادة بهذا السيناريو أو حالة النص، لذلك لا نعرضها كدليل حاسم على أي اختيار. افتح المصدر الرسمي وتحقق من النسخة السارية مع مختص.'}

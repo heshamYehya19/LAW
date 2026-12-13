@@ -13,7 +13,7 @@ try {
   const errors=[]; p.on('pageerror',e=>errors.push(e.message));
   let searchCount=0;
   await p.route('**/api/search?*',route=>{searchCount++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({hits: searchCount===1?[]:[{id:12,legislation:{title:'قانون تجريبي',status:'unknown'},article:{label:'مادة تجريبية',verification:'unverified',text:'نص تجريبي للاختبار'},document:{versionId:7}}]})});});
-  const start=Date.now(); await p.goto(base+'#/simulator'); await p.getByRole('heading',{name:'سبع قصص، وطرق مختلفة للفهم'}).waitFor();
+  const start=Date.now(); await p.goto(base+'#/simulator'); await p.getByRole('heading',{name:'اختر قصة لتبدأ'}).waitFor();
   assert.equal(await p.locator('main[dir=rtl]').count(),1); assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true);
   const firstCaseStart=Date.now(); await p.getByRole('button',{name:/الإجازة المؤجلة/}).click(); await p.getByRole('heading',{name:'الإجازة المؤجلة',exact:true}).waitFor();
   console.log(`MEASURE ${width}px first case click-to-visible ${Date.now()-firstCaseStart}ms (local Vite, single run)`);
