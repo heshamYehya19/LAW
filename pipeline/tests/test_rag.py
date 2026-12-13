@@ -77,6 +77,17 @@ class CorpusTests(unittest.TestCase):
         self.con.close()
         self.tmp.cleanup()
 
+    def test_review_queue_is_read_only_and_preserves_source_metadata(self):
+        from pipeline.review_queue import candidates
+        before = self.con.total_changes
+        rows = candidates(self.con, 2)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(self.con.total_changes, before)
+        self.assertTrue(all(r['verification_status'] == 'unverified' for r in rows))
+        self.assertTrue(all(r['url'] and r['sha256'] and r['version_id'] for r in rows))
+        with self.assertRaises(ValueError):
+            candidates(self.con, 0)
+
     def test_named_law_is_detected_even_with_glued_year(self):
         legs = retrieval.detect_legislation(self.con, 'ما هو تعريف التهريب في قانون الجمارك')
         title = self.con.execute('SELECT official_title FROM legislation WHERE id=?', (legs['explicit'][0],)).fetchone()[0]

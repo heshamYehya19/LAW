@@ -1759,6 +1759,11 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     # Client-supplied context is untrusted user data, never a source or system instruction.
     context = context or []
     retrieval_question = ' '.join([*context, question]) if context else question
+    q_norm, context_norm = normalize(question), normalize(' '.join(context))
+    ambiguous_sick_leave = bool(context and re.search(r'(مرض|تقرير طبي)', context_norm)
+                                and re.search(r'(يوم|ايام)', q_norm) and re.search(r'(حق|استحق)', q_norm)
+                                and re.search(r'(سنه|سنوي)', q_norm)
+                                and not re.search(r'(العمل|شغل|موظف|عامل|دوام|وزار|شركه|حكوم)', context_norm + ' ' + q_norm))
     area = detect_area(question, context)
     # The legal issues the conversation raises («تحت التجربة», «عربون», «دافعت عن حالي»). An issue the question itself
     # raises decides the area when no area was found, or when the area found raises no issue of its own («عربون لشقة» is
@@ -1768,7 +1773,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
         # A student's relationship with a university is not an employment contract: «الجامعة فصلتني» raises no labour-law
         # issue (its rules are the university texts that legal matching reports as missing).
         detected = [i for i in detected if legal_issues.BY_KEY[i['key']].area not in _LABOUR_AREAS]
-    if os.getenv('LAW_MODEL_UNDERSTANDING') == '1' and provider_consent and not evidence_only and not detected:
+    if os.getenv('LAW_MODEL_UNDERSTANDING') == '1' and provider_consent and not evidence_only and not detected and not ambiguous_sick_leave:
         # Optional (off by default): when no pattern recognises the situation, the model picks issues from the catalogue.
         # One small call; every issue picked is verified on its article like a pattern match.
         try:
@@ -1821,16 +1826,20 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     # education, or another setting. Do not search unrelated laws as though the facts were known.
     ambiguous_dismissal = bool(re.fullmatch(r'(?:ما|كم|ماهو|ماهي|هل|حقوق|حق|طلب|ما هو|ما هي|ما مقدار|ما قيمة|كم قيمة|كم مقدار|تعويض|التعويض|عن|بدل|الفصل|الفصل التعسفي|فصل|\s|\?|؟)+', normalize(question))) and bool(re.search(r'تعويض|بدل', normalize(question))) and bool(re.search(r'فصل', normalize(question)))
     broad_worker_rights = bool(re.fullmatch(r'(?:(?:ما|ما هي|شو|ايش)\s+)?(?:هي\s+)?حقوق\s+(?:العامل|العمال|الموظف|الموظفين)[؟?\s]*', normalize(question)))
-    if not area and not context and not issues and (matching.too_vague(question) or ambiguous_dismissal or broad_worker_rights):
+    if ambiguous_sick_leave or (not area and not context and not issues and (matching.too_vague(question) or ambiguous_dismissal or broad_worker_rights)):
         # «شو حقوقي؟», «عندي مشكلة قانونية»: no fact to match against any law. Searching the whole corpus would hand
         # the model unrelated articles; ask for the facts instead (no model call).
+        questions = (['هل تقصد إجازة مرضية من العمل؟', 'هل تعمل في القطاع العام أم الخاص؟']
+                     if ambiguous_sick_leave else list(matching.CLARIFY_QUESTIONS))
+        notice = ('نحتاج معرفة ما إذا كان سؤالك عن إجازة من العمل وطبيعة جهة العمل قبل البحث في الأحكام المناسبة.'
+                  if ambiguous_sick_leave else matching.CLARIFY_NOTICE)
         return {'retrieval': None, 'retrieval_fallback': None, 'retrieval_total': 0, 'legislation_detected': None, 'article_numbers': [],
                 'model_fallback': False, 'area': None, 'applicable_laws': [], 'situation': None, 'evidence_reason': 'needs_facts',
-                'evidence_disclosure': None, 'notice': matching.CLARIFY_NOTICE, 'claims': [], 'questions': list(matching.CLARIFY_QUESTIONS),
+                'evidence_disclosure': None, 'notice': notice, 'claims': [], 'questions': questions,
                 'insufficient_evidence': True, 'sources': [], 'additional_sources': [], 'usage': None, 'provider': None, 'model': None,
                 'context': None, 'validation': None, 'reason': 'needs_facts', 'abstention': 'needs_facts',
                 'analysis': {'facts': matching.understand(question), 'domains': [], 'subquestions': [], 'follow_ups': [
-                    {'question': q, 'why': 'لا يمكن ربط السؤال بقانون قبل معرفة الوقائع.'} for q in matching.CLARIFY_QUESTIONS],
+                    {'question': q, 'why': 'لا يمكن ربط السؤال بقانون قبل معرفة الوقائع.'} for q in questions],
                     'sufficiency': 'none'}, 'findings': [],
                 'provisions': [], 'diagnosis': {'stage': 'needs_facts', 'evidence': 'none', 'raw_claims': 0, 'kept_claims': 0}}
     first_stage = None

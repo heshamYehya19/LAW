@@ -61,6 +61,25 @@ class RecoveredCorpusTests(unittest.TestCase):
 
 
 class IntelligenceTests(unittest.TestCase):
+    def test_ambiguous_sick_followup_asks_about_employment_before_search(self):
+        with patch('pipeline.intelligence.retrieve') as retrieve, patch('pipeline.intelligence.configured_provider') as provider:
+            result = answer_question(None, 'وكم يوم بيحقلي بالسنة؟', context=['مرضت وجبت تقرير طبي من الدكتور'],
+                                     evidence_only=True)
+        self.assertEqual(result['reason'], 'needs_facts')
+        self.assertTrue(any('العمل' in q for q in result['questions']))
+        self.assertFalse(result['sources'])
+        retrieve.assert_not_called()
+        provider.assert_not_called()
+
+    def test_ambiguous_sick_followup_does_not_use_optional_model_understanding(self):
+        with patch.dict(os.environ, {'LAW_MODEL_UNDERSTANDING': '1'}), \
+             patch('pipeline.intelligence.configured_provider') as provider, patch('pipeline.intelligence.retrieve') as retrieve:
+            result = answer_question(None, 'وكم يوم بيحقلي بالسنة؟', context=['مرضت وجبت تقرير طبي من الدكتور'],
+                                     provider_consent=True)
+        self.assertEqual(result['reason'], 'needs_facts')
+        provider.assert_not_called()
+        retrieve.assert_not_called()
+
     def test_ambiguous_compensation_asks_for_context_without_search_or_provider(self):
         with patch('pipeline.intelligence.retrieve') as retrieve, patch('pipeline.intelligence.configured_provider') as provider:
             result = answer_question(None, 'التعويض عن الفصل', evidence_only=True)
