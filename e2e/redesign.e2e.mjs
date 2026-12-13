@@ -64,11 +64,13 @@ for (const r of ROUTES) {
 
 // Simulator progression
 {
+  // The judicial simulator replaced the old topic selector; e2e/judicial.e2e.mjs covers it in depth.
   const p = await page(d, '#/simulator', 'sim');
-  await p.click('[role=radio] >> nth=0'); await p.waitForTimeout(1500);
-  const choices = p.locator('#sim-title').locator('xpath=ancestor::section[1]').locator('button');
-  const n = await choices.count(); check('simulator: steps render choices', n > 0, `${n} buttons`);
-  if (n) await choices.first().click();
+  await p.getByRole('heading', { name: 'اختر قصة لتبدأ' }).waitFor({ timeout: 15000 });
+  await p.getByRole('button', { name: /الإجازة المؤجلة/ }).click();
+  await p.getByRole('heading', { name: 'الإجازة المؤجلة', exact: true }).waitFor({ timeout: 15000 });
+  const choices = p.locator('main button');
+  const n = await choices.count(); check('simulator: case opens with actions', n > 0, `${n} buttons`);
   await p.screenshot({ path: path.join(OUT, 'simulator-step.png') }); await p.close();
 }
 
