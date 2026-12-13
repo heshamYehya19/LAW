@@ -256,6 +256,16 @@ class CitationTests(unittest.TestCase):
         self.assertIn('من قانون العمل', out['claims'][0]['text'])
         self.assertEqual(rep['article_numbers_removed'], 1)
 
+    def test_inferred_article_number_is_not_presented_as_official(self):
+        evidence = [{'ref': 1, 'id': 1, 'title': 'قانون العمل', 'kind': 'unnumbered',
+                     'inferred_number': 7, 'official_number': None,
+                     'text': 'يترتب على الطرف اشعار الطرف الاخر قبل شهر'}]
+        raw = {'claims': [{'text': 'توجب المادة 7 اشعار الطرف الاخر قبل شهر', 'citations': [1]}],
+               'questions': [], 'insufficient_evidence': False}
+        out, report = sanitize_answer(raw, evidence)
+        self.assertEqual(report['article_numbers_removed'], 1)
+        self.assertNotIn('7', out['claims'][0]['text'])
+
     def test_official_article_number_is_kept(self):
         evidence = [{'ref': 1, 'id': 16905, 'title': 'قانون الجمارك', 'kind': 'article', 'official_number': 203,
                      'text': 'الماده 203 التهريب هو ادخال البضايع الي البلاد او اخراجها منها بصوره مخالفه للتشريعات ويستثني البضايع المشار اليها في الماده 197'}]

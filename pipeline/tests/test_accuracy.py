@@ -47,6 +47,23 @@ class NumberTests(unittest.TestCase):
 
 
 class ArticleAttributionTests(unittest.TestCase):
+    def test_final_citations_are_rechecked_after_attribution(self):
+        from pipeline.intelligence import revalidate_final_citations
+        sources = evidence(LEAVE, WAGES)
+        # Simulate a later ranking step replacing the source with one that lacks the stated duration.
+        result = answer(('يحق للعامل إجازة سنوية مدتها أربعة عشر يوماً', [102], 'right'))
+        report = {}
+        checked = revalidate_final_citations(result, sources, None, '', report)
+        self.assertEqual(checked['claims'], [])
+        self.assertTrue(checked['insufficient_evidence'])
+        self.assertEqual(report['final_citation_recheck_dropped'], 1)
+
+    def test_final_citation_recheck_keeps_supported_claim(self):
+        from pipeline.intelligence import revalidate_final_citations
+        result = answer(('يحق للعامل إجازة سنوية مدتها أربعة عشر يوماً', [101], 'right'))
+        checked = revalidate_final_citations(result, evidence(LEAVE, WAGES), None, '', {})
+        self.assertEqual(checked['claims'][0]['citations'], [101])
+
     def test_claim_moves_to_the_article_that_says_it(self):
         out, rep = sanitize_answer(answer(('يحق لك إجازة سنوية بأجر كامل مدتها أربعة عشر يوماً عن كل سنة خدمة', [2], 'right')),
                                    evidence(LEAVE, WAGES))

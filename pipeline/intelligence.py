@@ -874,11 +874,11 @@ def garbled_ratios(text):
 
 
 def _fix_article_refs(text, cited):
-    """Remove 'المادة N' from a claim unless N is an official (or flagged inferred) number of a cited article, or is
+    """Remove 'المادة N' from a claim unless N is an official number of a cited article, or is
     referenced inside the text of a cited article whose numbering was extracted reliably. Returns (text, removed)."""
     allowed = set()
     for e in cited:
-        allowed |= {n for n in (e.get('official_number'), e.get('inferred_number')) if n}
+        allowed |= {n for n in (e.get('official_number'),) if n}
         if e.get('kind') == 'article':
             allowed |= {int(n) for n in ARTICLE_REF.findall(to_western_digits(normalize(e.get('text', ''))))}
     removed = []
@@ -1424,6 +1424,35 @@ def attribute_citations(answer, evidence, report, scorer=None):
     return answer
 
 
+def revalidate_final_citations(answer, evidence, con, question, report):
+    """Recheck each claim against only its final sources after attribution and pruning.
+
+    Citation ranking is not an entailment test: if it removed the source containing a required
+    number, condition or authority, do not leave the claim attached to a weaker source.
+    """
+    by_id = {e['id']: e for e in evidence}
+    kept = []
+    dropped = 0
+    for claim in answer['claims']:
+        sources = [by_id[aid] for aid in claim['citations'] if aid in by_id]
+        if len(sources) != len(claim['citations']) or not sources:
+            dropped += 1
+            continue
+        candidate = {**claim, 'citations': [e['ref'] for e in sources]}
+        checked, _ = sanitize_answer({'claims': [candidate], 'questions': [], 'insufficient_evidence': False},
+                                     sources, con, question)
+        if checked['claims']:
+            kept.extend(checked['claims'])
+        else:
+            dropped += 1
+    answer['claims'] = kept
+    if not kept:
+        answer['insufficient_evidence'] = True
+    report['final_citation_recheck_dropped'] = dropped
+    report['claims_kept'] = len(kept)
+    return answer
+
+
 def validate_answer(result, hits):
     """Strict final check: every claim cites only ids of the supplied hits; empty answers must abstain."""
     allowed = {h['id'] for h in hits}
@@ -1938,7 +1967,8 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
         answer, validation = sanitize_answer(raw_answer, evidence, con, question_data)
         answer = attribute_citations(answer, evidence, validation, **scoring)
         answer = drop_irrelevant_claims(answer, formal, validation, **scoring)
-        return prune_off_topic(answer, evidence, retrieved.get('concepts'), validation), validation
+        answer = prune_off_topic(answer, evidence, retrieved.get('concepts'), validation)
+        return revalidate_final_citations(answer, evidence, con, question_data, validation), validation
 
     stream = {}
     timings['retrieval_ms'] = round((time.perf_counter() - t_start) * 1000)
