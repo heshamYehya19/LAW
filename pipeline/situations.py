@@ -58,19 +58,45 @@ AREAS: list[tuple[str, str, str, tuple[str, ...], str]] = [
      CONSUMER + CIVIL, 'المزود السلعة معيبة إرجاعها رد ثمنها استبدالها العيب المبيع'),
     ('data_privacy', 'حماية البيانات الشخصية', r'(بياناتي|البيانات الشخصيه|بيانات شخصيه|معلوماتي الشخصيه|خصوصيتي|صوري|رقمي نشر)',
      DATA, 'البيانات الشخصية موافقة الشخص المعني شكوى'),
-    ('threats', 'التهديد والابتزاز', r'(هدد|تهديد|يهدد|بهدد|ابتز|ابتزاز)', PENAL, 'توعد آخر بجناية تهديد'),
+    ('threats', 'التهديد والابتزاز', r'(هدد|تهديد|يهدد|بهدد|ابتز|ابتزاز)', PENAL + CRIMINAL_PROCEDURE, 'توعد آخر بجناية تهديد'),
     ('assault', 'الاعتداء والإيذاء', r'(ضربني|ضربوني|ضرب|اعتدى|اعتداء|ايذاء|اذاني|تقرير طبي|جرحني|يعتدي)',
      PENAL + CRIMINAL_PROCEDURE, 'الإيذاء الضرب تعطيل عن العمل'),
     ('theft_fraud', 'السرقة والاحتيال', r'(سرق|سرقه|سرقوا|حرامي|احتال|احتيال|نصب علي|نصاب)', PENAL + CRIMINAL_PROCEDURE, 'السرقة الاحتيال الشكوى'),
-    ('defamation', 'الذم والقدح والتحقير', r'(شتمني|سبني|ذم|قدح|تحقير|فضحني|تشهير)', PENAL, 'الذم القدح التحقير'),
+    ('defamation', 'الذم والقدح والتحقير', r'(شتمني|سبني|ذم|قدح|تحقير|فضحني|تشهير)', PENAL + CRIMINAL_PROCEDURE, 'الذم القدح التحقير'),
     ('debt', 'الديون والمطالبات المالية', r'(دين|دينت|ديني|استدان|قرض|سلفه|مصاري|فلوس|ما رجع|ما رجعهم|يرجعلي|بحصل حقي|المدين)',
      CIVIL + EXECUTION + CIVIL_PROCEDURE, 'الدائن المدين الوفاء بالدين المطالبة القضائية'),
     ('contract', 'العقود والالتزامات', r'(مقاول|عقد|اتفاقيه|اتفقنا|ما التزم|اخل|تاخر بالتسليم|ما سلم|ما خلص)',
      CIVIL, 'عقد المقاولة المقاول انجاز العمل فسخ العقد التعويض'),
 ]
 
+# Words that open the article governing the area (its own wording or the chapter heading the OCR kept, e.g. «إيذاء
+# الأشخاص», «انتهاء الايجار», «التزامات المقاول»). Used to rerank within the area's law: an article that *is about* the
+# subject outranks one that only mentions it.
+HEADINGS = {
+    'dismissal': r'(فصل|انهاء|انهي|تعسفي)', 'wages': r'(الاجر|اجور|الاجور)', 'working_conditions': r'(اجاز|ساعات العمل)',
+    'work_injury': r'(اصاب|المصاب)', 'civil_service': r'(اجاز)', 'lease': r'(ايجار|الماجور|المستاجر|الاجره)',
+    'cheque': r'(شيك)', 'consumer': r'(المزود|معيب|العيب|المستهلك)', 'data_privacy': r'(البيانات|المعالجه)',
+    'threats': r'(تهديد|توعد)', 'assault': r'(ايذاء|ضرب|جرح)', 'theft_fraud': r'(سرق|احتيال)', 'defamation': r'(ذم|قدح|تحقير)',
+    'debt': r'(الدين|الوفاء|المدين|الدائن)', 'contract': r'(مقاول|المقاوله)',
+}
+
+
+def heading_match(area, text, chars=160):
+    """True if the opening of an article (its first `chars` characters) is about the area's subject."""
+    pattern = HEADINGS.get(area['key']) if area else None
+    return bool(pattern and re.search(pattern, normalize(text[:chars])))
+
+
 # Laws that govern part of an area but are not in the database: named when the laws we do hold do not answer.
 NOT_IN_DATABASE = {'lease': 'قانون المالكين والمستأجرين'}
+# Areas whose text in the database has been replaced by newer legislation that the database does not hold. Answers are
+# still given from the text we have, with this warning (checked on government sites, 2026-12: the civil-service bylaw
+# of 2020 and the public-sector HR bylaw No. 33 of 2024 both postdate bylaw No. 82 of 2013).
+NEWER_LAW_NOTICE = {
+    'civil_service': ('نصوص الوظيفة العامة في قاعدة بياناتنا مأخوذة من نظام الخدمة المدنية رقم 82 لسنة 2013 وتعليماته، '
+                      'وقد صدر بعده نظام الخدمة المدنية لسنة 2020 ونظام إدارة الموارد البشرية في القطاع العام رقم 33 لسنة 2024، '
+                      'وهما غير موجودين في قاعدة بياناتنا. تحقّق من النص النافذ قبل الاعتماد على هذه الإجابة.'),
+}
 
 # Governing law of an area answered as missing (named in the notice so the reader knows what to consult).
 # Areas whose evidence must be about one subject: an article reaches the model only if its normalized text matches.

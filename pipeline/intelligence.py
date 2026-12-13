@@ -15,7 +15,8 @@ from urllib.parse import urlsplit
 from typing import Protocol
 
 from .search import article_payload
-from .situations import AREA_FOCUS, MISSING_LAW_NAMES, MISSING_LAW_NOTICE, NO_DIRECT_TEXT_NOTICE, NOT_IN_DATABASE, detect_area, law_ids
+from .situations import (AREA_FOCUS, MISSING_LAW_NAMES, MISSING_LAW_NOTICE, NEWER_LAW_NOTICE, NO_DIRECT_TEXT_NOTICE, NOT_IN_DATABASE,
+                         detect_area, heading_match, law_ids)
 from .embeddings import DEFAULT_INDEX, DEFAULT_MODEL, vector_search
 from .arabic import article_blocks, index_text, normalize, to_western_digits
 from .dialect import restate
@@ -79,7 +80,10 @@ SYSTEM_PROMPT = (
     '16. لكل جملة في claims حدد kind: right (حق للسائل أو حكم لصالحه)، step (خطوة عملية يفعلها: دعوى، شكوى، طلب، إشعار)، '
     'deadline (مدة أو موعد)، document (وثيقة أو إثبات مطلوب)، where (الجهة أو المحكمة المختصة)، rule (حكم آخر ذو صلة). '
     'رتّبها: الحقوق، ثم الخطوات بترتيب تنفيذها، ثم المدد والوثائق والجهة.\n'
-    '17. لا تخترع إجراءً أو مدة أو جهة أو وثيقة غير مذكورة صراحة في المصادر؛ إن لم تذكرها المصادر فلا تكتب عنها شيئاً.\n'
+    '17. لا تخترع إجراءً أو مدة أو جهة أو وثيقة غير مذكورة صراحة في المصادر؛ إن لم تذكرها المصادر فلا تكتب عنها شيئاً. '
+    'لا تسمِّ محكمة أو نيابة أو مديرية أو هيئة إلا كما وردت بالاسم في المصدر الذي تستشهد به.\n'
+    '17أ. استشهد لكل جملة بالمادة التي تنص عليها هي نفسها، لا بمادة مجاورة، ولا تطبّق حكماً ورد لمسألة (كمطالبات الأجور) على مسألة أخرى (كالفصل التعسفي).\n'
+    '17ب. انقل الشرط والاستثناء والنفي كما وردت في المصدر (إذا لم، إلا إذا، لا يجوز، ما لم) ولا تعكسها؛ وانقل الأرقام والنسب كما هي، فإن بدت مشوّهة في النص المستخرج فلا تذكرها.\n'
     '18. إن نقصت وقائع أساسية يتوقف عليها الحكم (مثل نوع العقد أو مدة الخدمة أو تاريخ الواقعة) فاسأل عنها في questions.\n'
     'أعد JSON فقط: situation، claims (من 3 إلى 8 جمل)، questions (حتى 3 أسئلة متابعة)، insufficient_evidence.'
 )
@@ -214,8 +218,9 @@ class GroqProvider:
         payload = {'model': self.model, 'max_completion_tokens': int(os.getenv('GROQ_MAX_TOKENS', '1000')),
                    'messages': [{'role': 'system', 'content': system},
                                 {'role': 'user', 'content': _user_message(question, evidence)}]}
-        if temperature is not None:
-            payload['temperature'] = temperature
+        # Low temperature: the same question should get the same answer (gpt-oss defaults to 1.0, which made the
+        # civil-servant leave question answer on one run and abstain on the next).
+        payload['temperature'] = temperature if temperature is not None else float(os.getenv('GROQ_TEMPERATURE', '0.2'))
         if self.model.startswith('openai/gpt-oss'):
             # Reasoning tokens are not shown to anyone; keep them short so the first claim arrives quickly.
             payload['reasoning_effort'] = os.getenv('GROQ_REASONING_EFFORT', 'low')
@@ -620,6 +625,14 @@ def _live_ids(con, ids):
 
 SUPPORT_KEEP = 0.25   # share of a claim's content words found in a cited source to keep that citation
 SUPPORT_MIN = 0.15    # below this for every cited source the claim is dropped as unsupported
+# What a reader acts on (a step, a deadline, a document, where to go) needs firmer grounding: measured on 15 live answers,
+# invented procedure («المحكمة المدنية في المنطقة...») scored 0.18-0.25 while supported steps scored 0.36 and up.
+ACTION_KINDS = ('step', 'deadline', 'document', 'where')
+SUPPORT_MIN_ACTION = 0.3
+# Re-attribution (lexical; the cross-encoder pass refines it when installed): a source the model did not cite that holds
+# the claim's content far better than every cited one is the article that actually governs the claim.
+REATTRIB_MIN = 0.4
+REATTRIB_GAP = 0.15
 # A model-given citation is pruned only when it is weak in absolute terms or far weaker than the best cited source.
 # (A small relative margin pruned correct citations: e.g. the annual-leave article, 0.77 support, was dropped in favour
 # of a hajj-leave article sharing more surface words, 1.0.)
@@ -628,6 +641,39 @@ SUPPORT_RATIO = 0.6
 
 def _content(text):
     return {t for t in index_text(text).split() if len(t) >= 3 and not t.isdigit()}
+
+
+# Courts, prosecutors and agencies a claim tells the reader to go to. Each must be named in a cited source.
+_AUTHORITY = re.compile(r'(?:ال)?(محكمه|النيابه|نيابه|المدعي العام|مدعي عام|سلطه|مديريه|وزاره|الوزير|وزير|المؤسسه|مجلس|الشرطه|شرطه|'
+                        r'المركز الامني|مركز امني|المفوض|مفوض|دائره|هيئه|الكاتب العدل|كاتب العدل|مكتب)(?:\s+(\S+))?')
+_GENERIC_QUALIFIERS = {'المختصه', 'مختصه', 'المعنيه', 'معنيه', 'العامه', 'عامه', 'ذات', 'المختص', 'التي', 'الذي', 'في', 'او', 'و'}
+
+
+def _strip_al(word):
+    return word[2:] if word.startswith('ال') and len(word) > 4 else word
+
+
+def authorities_in(text):
+    """(head, qualifier) pairs of the authorities a text names, normalized: («محكمه», «الصلح»), («سلطه», «الاجور»)."""
+    out = set()
+    for m in _AUTHORITY.finditer(normalize(text)):
+        head = _strip_al(m.group(1).split()[-1])
+        qual = (m.group(2) or '').strip('()[]«»"\'،,.:؛')
+        # Only a definite word names which court or agency («محكمه الصلح», «سلطه الاجور»); «المفوض مع» or «محكمه اذا» do not.
+        named_qual = qual.startswith('ال') and qual not in _GENERIC_QUALIFIERS and len(qual) > 3
+        out.add((head, _strip_al(qual) if named_qual else ''))
+    return out
+
+
+def _names_authority(source_text, authority):
+    """True if the source names the authority (the head word, and its qualifier when the claim gives one)."""
+    head, qual = authority
+    words = [_strip_al(w) for w in normalize(source_text).split()]
+    for i, w in enumerate(words):
+        if w == head or w.startswith(head):
+            if not qual or any(x.startswith(qual[:max(3, len(qual) - 1)]) for x in words[i + 1:i + 4]):
+                return True
+    return False
 
 
 # ---- numbers stated in claims must occur in the cited sources (digits or Arabic number words)
@@ -640,6 +686,10 @@ _ORD = {'الاول': 1, 'الاولي': 1, 'الثاني': 2, 'الثانيه':
 _TENS = {'عشرين': 20, 'عشرون': 20, 'ثلاثين': 30, 'ثلاثون': 30, 'اربعين': 40, 'اربعون': 40, 'خمسين': 50, 'خمسون': 50,
          'ستين': 60, 'ستون': 60, 'سبعين': 70, 'سبعون': 70, 'ثمانين': 80, 'ثمانون': 80, 'تسعين': 90, 'تسعون': 90}
 _BIG = {'مايه': 100, 'ميه': 100, 'مئه': 100, 'مايتين': 200, 'مئتين': 200, 'مايتي': 200, 'الف': 1000, 'الاف': 1000, 'مليون': 10 ** 6}
+# Values written as one word (duals, compound hundreds): «ألفي دينار», «مئتي يوم», «ثلاثمائة».
+_WHOLE = {'ميتي': 200, 'ميتا': 200, 'مايتا': 200, 'ميتين': 200, 'الفي': 2000, 'الفا': 2000, 'الفين': 2000, 'الفان': 2000,
+          **{p + h: v * 100 for p, v in (('ثلاث', 3), ('اربع', 4), ('خمس', 5), ('ست', 6), ('سبع', 7), ('ثمان', 8), ('تسع', 9))
+             for h in ('مايه', 'مئه', 'ميه')}}
 _DUAL = {'يومين': 2, 'شهرين': 2, 'سنتين': 2, 'عامين': 2, 'ساعتين': 2, 'اسبوعين': 2, 'مرتين': 2, 'شخصين': 2}
 ARTICLE_REF = re.compile(r'(?:ال)?ماد[ةه]\s*(?:رقم\s*)?[(\[]?\s*(\d{1,3})\s*[)\]]?\s*(?:من\s+)?')
 
@@ -679,7 +729,7 @@ def _number_word(tok):
     for t in (tok, tok[1:] if tok[:1] in 'وبل' else None, tok[:-1] if tok.endswith('ا') else None):
         if not t:
             continue
-        for table in (_UNITS, _TENS, _BIG, _DUAL, _ORD):
+        for table in (_UNITS, _TENS, _BIG, _WHOLE, _DUAL, _ORD):
             if t in table:
                 return table[t], table
         if t.startswith('ال') and t[2:] in _UNITS:
@@ -688,22 +738,57 @@ def _number_word(tok):
 
 
 def numbers_in(text):
-    """Integers written in a text as digits or Arabic number words (incl. 11-19 and 21-99 compounds, thousands)."""
+    """Integers written in a text as digits or Arabic number words (incl. 11-19 and 21-99 compounds, thousands, and
+    «ألف ومئتي» = 1200). The words of a compound count only as the compound: a source saying «أجر ألف ومئتي يوم» does
+    not hold 1000 or 200, so a claim of «ألف» or «مئتي يوم» drawn from it is not supported (an OCR or model slip)."""
     t = normalize(to_western_digits(text))
     out = {int(x) for x in re.findall(r'\d+', t) if len(x) <= 7}
     toks = t.split()
     vals = [_number_word(x) for x in toks]
+    words, parts = set(), set()
     for i, (v, table) in enumerate(vals):
         if v is None:
             continue
-        out.add(v)
+        words.add(v)
         nxt_v, nxt_t = vals[i + 1] if i + 1 < len(vals) else (None, None)
+        compound = None
         if table in (_UNITS, _ORD) and v < 10 and nxt_v == 10:
-            out.add(v + 10)                # اربعه عشر / السادسه عشره
-        if table in (_UNITS, _ORD) and nxt_t is _TENS:
-            out.add(v + nxt_v)             # واحد وعشرين
-        if table is _UNITS and nxt_t is _BIG:
-            out.add(v * nxt_v)             # عشره الاف
+            compound = v + 10              # اربعه عشر / السادسه عشره
+        elif table in (_UNITS, _ORD) and nxt_t is _TENS:
+            compound = v + nxt_v           # واحد وعشرين
+        elif table is _UNITS and nxt_t is _BIG:
+            compound = v * nxt_v           # عشره الاف
+        elif table in (_BIG, _WHOLE) and v >= 100 and nxt_v is not None and nxt_v < v and toks[i + 1].startswith('و') \
+                and nxt_t in (_BIG, _WHOLE, _UNITS, _TENS):
+            compound = v + nxt_v           # الف ومئتي / مايه وخمسين
+        if compound is not None:
+            out.add(compound)
+            parts |= {(i, v), (i + 1, nxt_v)}
+    standalone = {v for i, (v, _t) in enumerate(vals) if v is not None and (i, v) not in parts}
+    return out | standalone
+
+
+_RATIO = re.compile(r'(?<![\d/])(\d{1,4})\s*/\s*(\d{1,4})(?![\d/])')
+_GLUED = re.compile(r'(?<![\w])(?=[\w]*[0-9٠-٩])(?=[\w]*[ء-ي])[\wء-ي]*[0-9٠-٩][\wء-ي]*|[0-9]+[٠-٩]+[0-9٠-٩]*|[٠-٩]+[0-9]+[0-9٠-٩]*')
+_PLAUSIBLE_DENOMINATORS = {2, 3, 4, 5, 6, 8, 10, 12, 20, 25, 100, 1000}
+
+
+def garbled_ratios(text):
+    """Shares a claim states as a/b that no law writes: a denominator with a leading zero or outside the usual ones, or a
+    numerator not below it («9/619», «5/06», «0/961»), i.e. OCR misreadings of a percentage copied from the source.
+    Dates (1/1/2024, 31/12) and law numbers («رقم 8/1996») are not ratios."""
+    # A number glued to letters or mixing digit scripts («(ه٠961)», «١19») is a misreading, not a value.
+    out = [m.group(0) for m in _GLUED.finditer(text)]
+    t = to_western_digits(text)
+    for m in _RATIO.finditer(t):
+        before = t[max(0, m.start() - 8):m.start()]
+        a, b = m.group(1), m.group(2)
+        if 'رقم' in before or 'لسن' in before or len(b) == 4 and b.startswith(('19', '20')):
+            continue
+        if 1 <= int(a) <= 31 and 1 <= int(b) <= 12 and not b.startswith('0'):
+            continue  # a day/month date («31/12»), not a share
+        if b.startswith('0') or int(b) not in _PLAUSIBLE_DENOMINATORS or int(a) >= int(b):
+            out.append(m.group(0))
     return out
 
 
@@ -801,20 +886,65 @@ def sanitize_answer(raw, evidence, con=None, question=''):
             for e in cited_ev:
                 known |= numbers_in(e.get('text', '')) | numbers_in(e.get('title', ''))
             missing = sorted(stated - known)
+            if missing and words_of:
+                # Neighbouring-article confusion: the numbers are in another source the model saw, which also holds the
+                # claim's wording; that source is the one that governs the claim.
+                cw = _content(text)
+                holders = [e for e in evidence if e['id'] in allowed_ids and e['id'] not in ids
+                           and set(missing) <= numbers_in(e.get('text', '')) | numbers_in(e.get('title', ''))
+                           and _support(cw, words_of.get(e['id'], set())) >= REATTRIB_MIN]
+                if holders:
+                    best_holder = max(holders, key=lambda e: _support(cw, words_of.get(e['id'], set())))
+                    ids = [best_holder['id'], *ids]
+                    missing = []
+                    report['citations_reattributed'] = report.get('citations_reattributed', 0) + 1
             if missing:
                 report['dropped'].append({'text': text[:200], 'reason': 'number_not_in_source', 'numbers': missing})
+                continue
+            garbled = garbled_ratios(text)
+            if garbled:
+                # The source holds these digits, but OCR misread them («(9/619) من تكاليف العلاج» for a percentage):
+                # stating them would tell the reader a wrong share or amount.
+                report['dropped'].append({'text': text[:200], 'reason': 'garbled_number_in_source', 'numbers': garbled})
                 continue
         # Grounding check: a cited source must actually contain the claim's content words.
         if words_of:
             cw = _content(text)
-            support = {aid: _support(cw, words_of.get(aid, set())) for aid in ids}
+            support_all = {aid: _support(cw, w) for aid, w in words_of.items() if aid in allowed_ids}
+            support = {aid: support_all.get(aid, 0.0) for aid in ids}
             best = max(support.values())
-            if best < SUPPORT_MIN:
+            # Neighbouring-article confusion: the model cited one article for what another one says.
+            top = max(support_all, key=support_all.get) if support_all else None
+            if top is not None and top not in ids and support_all[top] >= REATTRIB_MIN and support_all[top] - best >= REATTRIB_GAP:
+                stated = numbers_in(ARTICLE_REF.sub(' ', to_western_digits(text)))
+                known = set(question_numbers)
+                for e in [ev_of[a] for a in [top, *ids] if a in ev_of]:
+                    known |= numbers_in(e.get('text', '')) | numbers_in(e.get('title', ''))
+                if stated <= known:
+                    ids = [top, *ids]
+                    support[top] = best = support_all[top]
+                    report['citations_reattributed'] = report.get('citations_reattributed', 0) + 1
+            needed = SUPPORT_MIN_ACTION if c.get('kind') in ACTION_KINDS else SUPPORT_MIN
+            if best < needed:
                 report['dropped'].append({'text': text[:200], 'reason': 'unsupported_by_cited_sources', 'support': round(best, 2)})
                 continue
             kept = [aid for aid in ids if support[aid] >= max(SUPPORT_KEEP, SUPPORT_RATIO * best)] or [max(ids, key=lambda a: support[a])]
             report['citations_pruned'] += len(ids) - len(kept)
             ids = kept
+        # Every court, prosecutor or agency the claim names must be named in a cited source (or in another source the
+        # model saw, which then becomes a citation); otherwise the claim invents where to go.
+        named = authorities_in(text)
+        if named and ev_of:
+            missing_auth = [a for a in named if not any(_names_authority(ev_of[i]['text'], a) for i in ids if i in ev_of)]
+            for a in list(missing_auth):
+                holder = next((e['id'] for e in ev_of.values() if e['id'] in allowed_ids and _names_authority(e['text'], a)), None)
+                if holder is not None:
+                    ids.append(holder) if holder not in ids else None
+                    missing_auth.remove(a)
+            if missing_auth:
+                report['dropped'].append({'text': text[:200], 'reason': 'authority_not_in_source',
+                                          'authorities': [' '.join(x for x in a if x) for a in missing_auth]})
+                continue
         key = _content(text)
         if any(len(key & _content(o['text'])) / max(1, min(len(key), len(_content(o['text'])))) > 0.8 for o in out):
             report['duplicates_removed'] += 1
@@ -1133,6 +1263,8 @@ def _retrieve_situation(con, question, area, k, on_candidates=None):
     if not merged:
         return retrieve(con, question, page=1, page_size=k, on_candidates=on_candidates)
     merged = filter_area_evidence(merged, area)
+    # Heading rerank (stable): articles whose opening is about the subject first, keeping the fused order otherwise.
+    merged.sort(key=lambda h: not heading_match(area, h['article']['text']))
     concepts = by_words.get('concepts') or []
     concepts += [c for c in by_terms.get('concepts') or [] if c not in concepts]
     return {**by_words, 'hits': merged[:k], 'total': len(merged), 'concepts': concepts, 'scope': scope}
@@ -1212,6 +1344,9 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     if not provider_consent:
         raise ProviderConsentRequired('Provider consent is required')
     disclosure = _disclose(hits)
+    newer = NEWER_LAW_NOTICE.get(area['key']) if area else None
+    if newer:
+        disclosure['notice'] = f"{disclosure['notice']} {newer}" if disclosure['notice'] else newer
     base['evidence_disclosure'] = disclosure
     provider = provider or configured_provider()
     budget = getattr(provider, 'context_chars', 7000)

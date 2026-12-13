@@ -100,12 +100,21 @@ def to_western_digits(s: str) -> str:
     return s.translate(ARABIC_INDIC)
 
 
+# A PDF font in the civil-service bylaw renders the kashida (tatweel) as «ѧ» (U+0467): «الموظѧѧف», «إجѧѧازة». Inside an
+# Arabic word it is never a letter; left in, it splits words, so search and the citation checks cannot match them.
+PDF_FILL = re.compile('\u0467+')
+
+
+def strip_fill(s: str) -> str:
+    return PDF_FILL.sub('', s)
+
+
 def clean_extracted(s: str) -> str:
     """Remove invisible bidi marks and normalize Unicode compatibility forms (presentation-form glyphs).
     Does not change wording."""
     s = BIDI_CONTROLS.sub('', s)
     s = unicodedata.normalize('NFKC', s)
-    return s.replace('\r', '')
+    return strip_fill(s).replace('\r', '')
 
 
 def normalize(s: str) -> str:
