@@ -44,6 +44,18 @@ class FakeProvider:
 
 class RecoveredCorpusTests(unittest.TestCase):
     @unittest.skipUnless(os.getenv('LAW_TEST_RECOVERED_DB'), 'recovered corpus not configured')
+    def test_employment_contract_termination_retrieves_labour_sources(self):
+        from pipeline import db
+        con = db.connect_ro(os.environ['LAW_TEST_RECOVERED_DB'])
+        self.addCleanup(con.close)
+        with patch.dict(os.environ, {'LAW_ENABLE_SEMANTIC': '0', 'LAW_ALLOW_UNVERIFIED': '1'}):
+            result = answer_question(con, 'الشركة أنهت عقد عملي، ما هي حقوقي؟', evidence_only=True)
+        self.assertEqual(result['area']['key'], 'dismissal')
+        self.assertTrue(result['sources'])
+        self.assertTrue(any('قانون العمل' in h['legislation']['title'] for h in result['sources']))
+        self.assertEqual(result['claims'], [])
+
+    @unittest.skipUnless(os.getenv('LAW_TEST_RECOVERED_DB'), 'recovered corpus not configured')
     def test_unverified_corpus_abstains_without_provider_call(self):
         path = Path(os.environ['LAW_TEST_RECOVERED_DB']).resolve()
         con = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True)

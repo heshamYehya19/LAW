@@ -30,6 +30,13 @@ class SituationTests(unittest.TestCase):
         area = detect_area('الفصل من الدراسة')
         self.assertTrue(area is None or area['key'] != 'dismissal')
 
+    def test_employer_ending_my_employment_contract_is_not_generic_contract(self):
+        for q in ('الشركة أنهت عقد عملي، ما هي حقوقي؟', 'الشركة فسخت عقد العمل'):
+            with self.subTest(question=q):
+                self.assertEqual(detect_area(q)['key'], 'dismissal')
+        area = detect_area('الشركة أنهت عقد الإيجار')
+        self.assertTrue(area is None or area['key'] != 'dismissal')
+
     def test_civil_servant_is_a_fact_not_the_subject(self):
         self.assertEqual(detect_area('أنا موظف حكومي وجاري ضربني')['key'], 'assault')
 
