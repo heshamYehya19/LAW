@@ -104,14 +104,16 @@ class CorpusTests(unittest.TestCase):
             name, model, context_chars = 'fake', 'fake-1', 7000
             def answer(self, q, evidence):
                 self.evidence = evidence
-                return {'claims': [{'text': 'يجب الإشعار قبل شهر [1]', 'citations': [1]}], 'questions': [], 'insufficient_evidence': False}
+                self.ref = next(e for e in evidence if 'اشعار' in e['text'] or 'إشعار' in e['text'])
+                r = self.ref['ref']
+                return {'claims': [{'text': f'يجب الإشعار قبل شهر [{r}]', 'citations': [r]}], 'questions': [], 'insufficient_evidence': False}
         p = P()
         with patch('pipeline.intelligence.approved_evidence', return_value=True):
             result = answer_question(self.con, 'هل يلزم اشعار لانهاء عقد العمل', provider=p, provider_consent=True)
         cited = result['claims'][0]['citations'][0]
-        self.assertEqual(cited, p.evidence[0]['id'])
+        self.assertEqual(cited, p.ref['id'])
         self.assertIn(cited, [s['id'] for s in result['sources']])
-        self.assertNotIn('[1]', result['claims'][0]['text'])
+        self.assertNotIn(f"[{p.ref['ref']}]", result['claims'][0]['text'])
         self.assertEqual(result['validation']['claims_kept'], 1)
 
     def test_inferred_numbers_follow_sequence_and_agree_with_ocr_reads(self):

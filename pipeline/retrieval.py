@@ -411,11 +411,13 @@ def _semantic(con, question: str, allowed_legs: list[int] | None) -> tuple[list[
 
 
 def retrieve(con, question: str, page: int = 1, page_size: int = 20, legislation_id: int | None = None,
-             on_candidates=None) -> dict:
-    """All articles that match the question, best first, paginated. `total` counts every matching article."""
+             on_candidates=None, scope_ids: list[int] | None = None) -> dict:
+    """All articles that match the question, best first, paginated. `total` counts every matching article.
+    scope_ids limits the search to those legislation ids (the area of law of a real-life situation) unless the question
+    names a legislation itself."""
     qa = analyze(con, question)
     legs = qa['legislation']
-    scope = [legislation_id] if legislation_id else (legs['explicit'] + legs['related'] if legs['explicit'] else None)
+    scope = [legislation_id] if legislation_id else (legs['explicit'] + legs['related'] if legs['explicit'] else (scope_ids or None))
     lex = lexical(con, qa['concepts'], scope, qa['definition'])
     sem_query = qa['formal']
     sem, sem_note = _semantic(con, sem_query, scope) if (qa['concepts'] or not qa['article_numbers']) else ([], None)

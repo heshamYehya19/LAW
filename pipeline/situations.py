@@ -1,0 +1,109 @@
+"""Real-life situation -> area of law. Deterministic and fast (no model call): a question such as «فصلوني من الشغل» is
+mapped to the legislation that governs it and to the legal vocabulary its articles use, so retrieval searches the right
+law with the right words instead of matching everyday words anywhere in the corpus.
+
+Each area lists title fragments of the legislation that governs it (matched against the titles in the database, so no
+ids are hard-coded) and formal terms added to the search. An area whose governing law is not in the database
+(personal status: inheritance, divorce, custody) is reported as missing instead of being answered from unrelated law.
+Patterns are matched against the normalized question (arabic.normalize) and its formal restatement (dialect.restate).
+"""
+from __future__ import annotations
+
+import re
+
+from .arabic import normalize
+from .dialect import restate
+
+LABOR = ('قانون العمل رقم',)
+CIVIL_SERVICE = ('نظام الخدمة المدنية', 'تعليمات الدوام الرسمي والإجازات')
+SOCIAL_SECURITY = ('قانون الضمان الاجتماعي',)
+CIVIL = ('القانون المدني',)
+EXECUTION = ('قانون التنفيذ', 'قانون معدل لقانون التنفيذ')
+CIVIL_PROCEDURE = ('قانون اصول المحاكمات المدنية', 'قانون معدل لقانون اصول المحاكمات المدنية')
+PENAL = ('قانون العقوبات', 'قانون معدل لقانون العقوبات')
+CRIMINAL_PROCEDURE = ('قانون اصول المحاكمات الجزائية',)
+CONSUMER = ('قانون حماية المستهلك',)
+COMMERCE = ('قانون التجارة وتعديلاته',)
+DATA = ('قانون حماية البيانات الشخصية',)
+
+PUBLIC_SECTOR = r'(موظف حكومي|موظفه حكومي|موظف بالحكومه|موظفه بالحكومه|القطاع العام|قطاع عام|الخدمه المدنيه|دائره حكومي|وزاره)'
+
+# (key, label, pattern, laws, search terms). Order matters: the first areas are the most specific.
+AREAS: list[tuple[str, str, str, tuple[str, ...], str]] = [
+    ('personal_status', 'الأحوال الشخصية (الميراث والزواج والطلاق والحضانة)',
+     r'(ورث|ورثه|الورثه|ميراث|الميراث|تركه|التركه|انقسام الورث|طلاق|طلقني|طلقها|نفقه|حضانه|زواج|مهر|خلع|حضانة)', (), ''),
+    ('civil_service', 'الوظيفة العامة (نظام الخدمة المدنية)', PUBLIC_SECTOR, CIVIL_SERVICE,
+     'إجازة سنوية الموظف'),
+    ('work_injury', 'إصابات العمل', r'(اصابه عمل|اصابات العمل|تصاوب|انصاب|اصبت|انكسر|انجرح|حادث عمل|حادث بالشغل|حادث بالعمل)',
+     SOCIAL_SECURITY + LABOR, 'إصابة العمل المؤمن عليه تعويض العجز العلاج الإبلاغ عن الإصابة'),
+    ('dismissal', 'إنهاء عقد العمل والفصل', r'(فصلني|فصلوني|فصلت من|فنش|طرد|رفد|سرح|انهى عقد|انهاء عقد|انهوا عقد|استغني|استغنوا|فصل تعسفي|فصلا تعسفيا)',
+     LABOR, 'فصل العامل تعسفيا دعوى تعويض بدل الإشعار مكافأة نهاية الخدمة'),
+    ('wages', 'الأجور', r'(راتب|رواتب|معاشي|اجري|اجوري|الاجور|اجر العامل|ما دفعلي|ما بدفعلي|ما عطاني|خصم من)',
+     LABOR, 'دفع الأجر استحقاق الأجر سلطة الأجور اقتطاع'),
+    ('working_conditions', 'الإجازات وساعات العمل', r'(اجازه|اجازتي|اجازات|ساعات العمل|ساعات الدوام|الدوام|اوفرتايم|عمل اضافي|العمل الاضافي|استقال|استقيل)',
+     LABOR, 'إجازة سنوية مدفوعة الأجر ساعات العمل'),
+    ('lease', 'الإيجار', r'(موجر|مؤجر|مستاجر|ايجار|اجار|الاجره|اجره البيت|اجره الشقه|يخليني|اخلاء|يطلعني من|اطلع من الشقه|المأجور|الماجور|شقه|عقد الايجار)',
+     CIVIL + EXECUTION, 'المستأجر أداء الأجرة المأجور فسخ الإيجار انتهاء الإيجار'),
+    ('cheque', 'الشيكات', r'(شيك|شيكات)', PENAL + COMMERCE, 'الشيك ليس له مقابل وفاء'),
+    ('consumer', 'حماية المستهلك', r'(اشتريت|اشتري|سلعه|منتج|معيب|فيه عيب|فيها عيب|عيب|المحل|البائع|التاجر|يرجعه|ارجاع|استبدال|يبدله|فاتوره|كفاله)',
+     CONSUMER + CIVIL, 'المزود السلعة معيبة إرجاعها رد ثمنها استبدالها'),
+    ('data_privacy', 'حماية البيانات الشخصية', r'(بياناتي|البيانات الشخصيه|بيانات شخصيه|معلوماتي الشخصيه|خصوصيتي|صوري|رقمي نشر)',
+     DATA, 'البيانات الشخصية موافقة الشخص المعني شكوى'),
+    ('threats', 'التهديد والابتزاز', r'(هدد|تهديد|يهدد|بهدد|ابتز|ابتزاز)', PENAL, 'توعد آخر بجناية تهديد'),
+    ('assault', 'الاعتداء والإيذاء', r'(ضربني|ضربوني|ضرب|اعتدى|اعتداء|ايذاء|اذاني|تقرير طبي|جرحني|يعتدي)',
+     PENAL + CRIMINAL_PROCEDURE, 'الإيذاء الضرب تعطيل عن العمل'),
+    ('theft_fraud', 'السرقة والاحتيال', r'(سرق|سرقه|سرقوا|حرامي|احتال|احتيال|نصب علي|نصاب)', PENAL + CRIMINAL_PROCEDURE, 'السرقة الاحتيال الشكوى'),
+    ('defamation', 'الذم والقدح والتحقير', r'(شتمني|سبني|ذم|قدح|تحقير|فضحني|تشهير)', PENAL, 'الذم القدح التحقير'),
+    ('debt', 'الديون والمطالبات المالية', r'(دين|دينت|ديني|استدان|قرض|سلفه|مصاري|فلوس|ما رجع|ما رجعهم|يرجعلي|بحصل حقي|المدين)',
+     CIVIL + EXECUTION + CIVIL_PROCEDURE, 'الدائن المدين الوفاء بالدين المطالبة القضائية'),
+    ('contract', 'العقود والالتزامات', r'(مقاول|عقد|اتفاقيه|اتفقنا|ما التزم|اخل|تاخر بالتسليم|ما سلم|ما خلص)',
+     CIVIL, 'عقد المقاولة المقاول انجاز العمل فسخ العقد التعويض'),
+]
+
+# Laws that govern part of an area but are not in the database: named when the laws we do hold do not answer.
+NOT_IN_DATABASE = {'lease': 'قانون المالكين والمستأجرين'}
+
+NO_DIRECT_TEXT_NOTICE = ('بحثنا في التشريع الذي ينظم «{label}» ({laws}) ولم نجد فيه نصاً يجيب مباشرة عن موقفك{gap}. '
+                         'لن نخمّن الإجراء أو المدة. راجع محامياً أو الجهة المختصة.')
+
+MISSING_LAW_NOTICE = ('هذا السؤال يتعلق بـ«{label}»، والتشريع الذي ينظمه غير موجود في قاعدة بياناتنا حالياً. '
+                      'لن نجيب من قوانين أخرى لا تحكم هذه المسألة. راجع محامياً أو المحكمة المختصة.')
+
+
+def detect_area(question: str, context: list[str] | None = None) -> dict | None:
+    """The area of law of the question (or, for a follow-up such as «وكم التعويض؟», of the conversation), else None."""
+    def find(text):
+        forms = ' '.join({normalize(text), normalize(restate(text))})
+        for key, label, pattern, laws, terms in AREAS:
+            if re.search(pattern, forms):
+                return {'key': key, 'label': label, 'laws': laws, 'terms': terms, 'missing': not laws}
+        return None
+    area = find(question)
+    if area is None and context:
+        area = find(' '.join(context))
+        if area:
+            area['from_context'] = True
+    if area and area['key'] == 'civil_service' and not re.search(r'(اجاز|دوام|راتب|علاو|ترفيع|استقال|عقوب|فصل|انهاء)', normalize(question)):
+        # Being a civil servant is a fact about the asker, not the subject; leave other subjects to the general search.
+        return find_without(question, 'civil_service')
+    return area
+
+
+def find_without(question, skip):
+    forms = ' '.join({normalize(question), normalize(restate(question))})
+    for key, label, pattern, laws, terms in AREAS:
+        if key != skip and re.search(pattern, forms):
+            return {'key': key, 'label': label, 'laws': laws, 'terms': terms, 'missing': not laws}
+    return None
+
+
+def law_ids(con, area: dict) -> list[int]:
+    """Ids of the legislation in the database whose title contains one of the area's title fragments."""
+    if not area or not area['laws']:
+        return []
+    ids = []
+    for lid, title in con.execute('SELECT id, official_title FROM legislation'):
+        t = normalize(title)
+        if any(normalize(f) in t for f in area['laws']):
+            ids.append(lid)
+    return ids

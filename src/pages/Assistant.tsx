@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { answerQuestion, evidenceCaveats, type Answer } from '../lib/match';
-import { apiErrorCode, v1, type AssistantAnswer, type Readiness } from '../lib/api';
+import { apiErrorCode, v1, type AssistantAnswer, type Claim, type ClaimKind, type Readiness } from '../lib/api';
 import { detectTopic } from '../data/topics';
 import { pushHistory, loadHistory } from '../lib/storage';
 import { downloadReportPdf } from '../lib/pdf';
@@ -34,6 +34,10 @@ const WHY: Record<string, string> = {
   provider_consent_required: 'الشرح بالذكاء الاصطناعي يحتاج موافقتك على إرسال السؤال والمواد المسترجعة إلى مزوّد النموذج (انظر أسفل الصفحة).',
 };
 const CONSENT_KEY = 'lawsimply.aiConsent';
+const KIND_ORDER: { kind: ClaimKind; title: string }[] = [
+  { kind: 'right', title: 'حقوقك' }, { kind: 'step', title: 'ماذا تفعل الآن' }, { kind: 'deadline', title: 'المدد والمواعيد' },
+  { kind: 'document', title: 'الوثائق والإثباتات' }, { kind: 'where', title: 'الجهة المختصة' }, { kind: 'rule', title: 'أحكام أخرى ذات صلة' },
+];
 const readConsent = () => { try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch { return false; } };
 
 function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
@@ -46,6 +50,7 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
   const idx = (id: number) => hits.findIndex((h) => h.id === id);
   const summary = writing
     ? `وجدنا مواد قد تتصل بسؤالك، أبرزها ${hits[0].article.label} من ${legCitation(hits[0])}. نصوصها الأصلية معروضة أدناه، والشرح المبسّط قيد الكتابة والتحقق من مصادره.`
+    : ai?.notice ? ai.notice
     : ai?.insufficient_evidence || !hits.length
     ? 'لا توجد في قاعدة البيانات نصوص كافية للإجابة عن هذا السؤال بثقة. لن نخمّن إجابة. جرّب صياغة أدق.'
     : ai ? `الشرح أدناه مولَّد من ${hits.length.toLocaleString('ar-JO')} ${hits.length > 2 ? 'مواد' : 'مادة'} مسترجعة، وكل جملة مرتبطة بمصدرها.`
@@ -65,22 +70,36 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
         {hits.some((h) => h.article.verification !== 'verified') && <Badge tone="gold">نصوص غير متحقق منها بشرياً</Badge>}
       </div>
       <Section n={1} title="ملخص الإجابة">
+        {ai?.situation && <p className="mb-2"><span className="font-semibold text-forest-900">فهمنا من سؤالك: </span>{ai.situation}</p>}
         <p>{summary}</p>
+        {!!ai?.applicable_laws?.length && <p className="mt-2 text-sm"><span className="font-semibold text-forest-900">التشريع المطبق: </span>{ai.applicable_laws.join('، ')}</p>}
         {ai?.evidence_disclosure?.notice && <p className="mt-3 rounded-xl bg-gold-300/15 ring-1 ring-gold-300 p-3 text-sm" role="note"><Icon name="info" className="w-4 h-4 inline text-gold-600 me-1" />{ai.evidence_disclosure.notice}</p>}
       </Section>
       <Section n={2} title="الوقائع كما وردت في سؤالك"><blockquote className="border-s-4 border-gold-300 ps-4 text-ink-900">{a.question}</blockquote></Section>
       {hits.length > 0 && <>
         <Section n={3} title="الشرح المبسّط" tone={ai ? 'ai' : 'plain'}>
           {ai && ai.claims.length ? (
-            <ul className="space-y-3">
-              {ai.claims.map((c, i) => (
-                <li key={i}>{c.text}{' '}
-                  {c.citations.map((id) => idx(id) >= 0 && (
-                    <button key={id} onClick={() => jump(id)} className="align-super text-[11px] font-bold text-forest-700 hover:underline ms-0.5" aria-label={`افتح المصدر ${idx(id) + 1}`}>[{(idx(id) + 1).toLocaleString('ar-JO')}]</button>
-                  ))}
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-4">
+              {KIND_ORDER.map(({ kind, title }) => {
+                const group = ai.claims.filter((c: Claim) => (c.kind ?? 'rule') === kind);
+                if (!group.length) return null;
+                const List = kind === 'step' ? 'ol' : 'ul';
+                return (
+                  <div key={kind}>
+                    {ai.claims.some((c) => c.kind) && <p className="font-semibold text-forest-900 mb-1">{title}</p>}
+                    <List className={`space-y-2 ps-5 ${kind === 'step' ? 'list-decimal' : 'list-disc'}`}>
+                      {group.map((c, i) => (
+                        <li key={i}>{c.text}{' '}
+                          {c.citations.map((id) => idx(id) >= 0 && (
+                            <button key={id} onClick={() => jump(id)} className="align-super text-[11px] font-bold text-forest-700 hover:underline ms-0.5" aria-label={`افتح المصدر ${idx(id) + 1}`}>[{(idx(id) + 1).toLocaleString('ar-JO')}]</button>
+                          ))}
+                        </li>
+                      ))}
+                    </List>
+                  </div>
+                );
+              })}
+            </div>
           ) : writing ? null : (
             <p className="text-sm"><Icon name="info" className="w-4 h-4 inline text-gold-600 me-1" />{t.mode?.kind === 'retrieval' ? t.mode.why : 'لم يُنتج الخادم شرحاً لهذا السؤال.'} اقرأ النصوص الرسمية أدناه.</p>
           )}

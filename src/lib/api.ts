@@ -104,7 +104,8 @@ export interface DataQuality {
   articlesUnverified: number; ocrArticlesAwaitingVerification: number; articlesSuperseded: number; needsOcr: number; extractionFailed: number; lastIngestion: string | null;
 }
 export interface Amendment { id: number; amending_legislation_id: number; target_title: string; target_legislation_id: number | null; match_method: string }
-export interface Claim { text: string; citations: number[] }
+export type ClaimKind = 'right' | 'step' | 'deadline' | 'document' | 'where' | 'rule';
+export interface Claim { text: string; citations: number[]; kind?: ClaimKind }
 export interface AssistantAnswer {
   claims: Claim[]; questions: string[]; insufficient_evidence: boolean; sources: Hit[];
   retrieval: 'keyword_fts5' | 'keyword_vector_rrf' | string; retrieval_fallback?: string | null; model_fallback?: boolean;
@@ -112,6 +113,10 @@ export interface AssistantAnswer {
   cached?: boolean;
   evidence_disclosure?: { verified_sources: number; unverified_sources: number; notice: string | null } | null;
   provider?: string | null; model?: string | null;
+  /** The asker's facts as the model understood them (no legal content), the area of law, and the laws actually cited. */
+  situation?: string | null; area?: { key: string; label: string } | null; applicable_laws?: string[];
+  /** Set when the governing law is not in the database: the question is not answered from other laws. */
+  notice?: string | null; reason?: string | null;
 }
 /** Options for one assistant request. `context` holds up to 3 earlier user questions of the same conversation. */
 export interface AssistantOptions { context?: string[]; providerConsent?: boolean; onProgress?: (p: AssistantProgress) => void; signal?: AbortSignal }
