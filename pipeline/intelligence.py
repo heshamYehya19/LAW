@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from typing import Protocol
 
 from .search import article_payload
-from .situations import MISSING_LAW_NOTICE, NO_DIRECT_TEXT_NOTICE, NOT_IN_DATABASE, detect_area, law_ids
+from .situations import MISSING_LAW_NAMES, MISSING_LAW_NOTICE, NO_DIRECT_TEXT_NOTICE, NOT_IN_DATABASE, detect_area, law_ids
 from .embeddings import DEFAULT_INDEX, DEFAULT_MODEL, vector_search
 from .arabic import article_blocks, index_text, normalize, to_western_digits
 from .dialect import restate
@@ -1021,6 +1021,46 @@ def _disclose(hits):
     return {'verified_sources': n_ver, 'unverified_sources': n_unv, 'notice': UNVERIFIED_NOTICE if n_unv else None}
 
 
+GENERIC_TERMS = {'عمل', 'العمل', 'حق', 'دعوي', 'عقد', 'العقد', 'قانون', 'طلب', 'شكوي', 'مده', 'دفع', 'اخر', 'ليس', 'عليه'}
+MIN_AREA_STEMS = 2  # distinct legal-vocabulary words an article of the governing law must contain to reach the model
+MIN_KEPT = 3  # never filter the evidence below this many articles
+
+
+def _area_stems(area):
+    """Distinctive words of the area's legal vocabulary, normalized and without the definite article."""
+    stems = set()
+    for w in normalize(area.get('terms') or '').split():
+        w = w[2:] if w.startswith('ال') and len(w) > 4 else w
+        if len(w) >= 3 and w not in GENERIC_TERMS:
+            stems.add(w)
+    return stems
+
+
+def _area_score(hit, stems):
+    text = normalize(hit.get('article', {}).get('text') or '')
+    return sum(1 for s in stems if s in text)
+
+
+def _mentions_area(hit, area):
+    stems = _area_stems(area)
+    return not stems or _area_score(hit, stems) >= 1
+
+
+def filter_area_evidence(hits, area):
+    """Drop articles of the governing law that share too little of the area's legal vocabulary to bear on the question
+    (an article on killing animals for an assault question). Keeps order; never leaves fewer than MIN_KEPT articles."""
+    stems = _area_stems(area or {})
+    if not stems:
+        return hits
+    need = min(MIN_AREA_STEMS, len(stems))
+    kept = [h for h in hits if _area_score(h, stems) >= need]
+    if len(kept) >= MIN_KEPT or len(kept) == len(hits):
+        return kept
+    ids = {h['id'] for h in kept}
+    extra = [h for h in hits if h['id'] not in ids][:MIN_KEPT - len(kept)]
+    return [h for h in hits if h['id'] in ids or h in extra]
+
+
 def _retrieve_situation(con, question, area, k, on_candidates=None):
     """Retrieval for a real-life situation: when its area of law is known, search only that law, once with the area's legal
     vocabulary and once with the user's own words, and interleave the two (2:1). Falls back to the
@@ -1035,8 +1075,11 @@ def _retrieve_situation(con, question, area, k, on_candidates=None):
     # Two articles found with the area's legal vocabulary, then one found with the user's own words. The legal vocabulary
     # leads because everyday words («ضربني», «تقرير») also occur in unrelated articles of a large law (rank fusion let
     # an article on unlawful assembly outrank the assault articles).
+    # Everyday words also occur in unrelated articles of a large law («ضربني» -> an article on killing animals). A hit found
+    # only by the user's words is kept when it also contains the area's legal vocabulary.
+    word_hits = [h for h in by_words['hits'] if _mentions_area(h, area)]
     merged, seen = [], set()
-    terms, words = iter(by_terms['hits']), iter(by_words['hits'])
+    terms, words = iter(by_terms['hits']), iter(word_hits)
     for source in [terms, terms, words] * k:
         h = next(source, None)
         while h is not None and h['id'] in seen:
@@ -1046,6 +1089,7 @@ def _retrieve_situation(con, question, area, k, on_candidates=None):
             merged.append(h)
     if not merged:
         return retrieve(con, question, page=1, page_size=k, on_candidates=on_candidates)
+    merged = filter_area_evidence(merged, area)
     concepts = by_words.get('concepts') or []
     concepts += [c for c in by_terms.get('concepts') or [] if c not in concepts]
     return {**by_words, 'hits': merged[:k], 'total': len(merged), 'concepts': concepts, 'scope': scope}
@@ -1095,7 +1139,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
         # The governing law is not in the corpus: other laws do not answer the question, and no model is asked.
         return {'retrieval': None, 'retrieval_fallback': None, 'retrieval_total': 0, 'legislation_detected': None, 'article_numbers': [],
                 'model_fallback': False, 'area': area_info, 'applicable_laws': [], 'situation': None, 'evidence_reason': 'law_not_in_database',
-                'evidence_disclosure': None, 'notice': MISSING_LAW_NOTICE.format(label=area['label']), 'claims': [], 'questions': [],
+                'evidence_disclosure': None, 'notice': MISSING_LAW_NOTICE.format(label=area['label'], law=f' («{MISSING_LAW_NAMES[area["key"]]}»)' if area['key'] in MISSING_LAW_NAMES else ''), 'claims': [], 'questions': [],
                 'insufficient_evidence': True, 'sources': [], 'additional_sources': [], 'usage': None, 'provider': None, 'model': None,
                 'context': None, 'validation': None, 'reason': 'law_not_in_database'}
     first_stage = None
