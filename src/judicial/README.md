@@ -1,0 +1,11 @@
+# Judicial simulation boundary
+
+The simulator is frontend-only. `pages/Simulator.tsx` mounts this module; the seven case files are dynamically imported individually and cached in memory. Choices and progress are stored per case in browser `localStorage`; no names or free-text facts are collected by the simulator. The existing answer-page `components/Simulation.tsx`, legal matching, retrieval, backend, database, and API contracts are unchanged.
+
+The optional “explore texts” action calls the existing `api.search` (`GET /api/search`) only on request, and displays its actual returned `Hit` records and saved-document links. Search results are candidates, not confirmed support for a hypothetical story, court choice, or conclusion. Empty, unverified, and failed searches are disclosed. No case file contains invented legal article text, article numbers, deadlines, or a simulated judgment. Source links open authoritative sites; they are general educational sources, not determinations of the correct court in an individual case.
+
+The case file interface (`types.ts`) is the future integration boundary. A future matching service can supply case-specific, source-validated evidence through an adapter, but this simulator does not access internal matching-engine functions or change shared contracts. Court categories are educational and conditional; jurisdiction, court level, special courts, and appeal routes require independent case-specific legal review. An exercise consists of a common stage sequence with choice-dependent explanations and summaries, not a prediction of a real proceeding or an independently reviewed branching procedural model.
+
+Browser checks: start Vite and run `node e2e/judicial.e2e.mjs`, with `PLAYWRIGHT_DIR` pointing to a node_modules directory containing Playwright and `CHROME_PATH` set to a Chromium executable if needed. The checks mock the optional search endpoint for reproducibility; they do not verify external legal sources or a live matching service.
+
+The older shared `e2e/redesign.e2e.mjs` simulator section targets the previous topic-selector markup (`[role=radio]` and `#sim-title`). It needs coordinated updating before that legacy end-to-end suite can validate this redesigned page. It is left untouched to preserve the shared-file boundary; the dedicated judicial browser test covers the new navigation.
