@@ -22,6 +22,11 @@ def hit(i, text='نص المادة', kind='article', verification='unverified', 
 
 
 class QueryAnalysisTests(unittest.TestCase):
+    def test_ocr_section_digit_is_removed_only_from_glued_words(self):
+        self.assertEqual(retrieval._scoring_token('1السرق'), 'سرق')
+        self.assertEqual(retrieval._scoring_token('2024'), '2024')
+        self.assertEqual(retrieval._scoring_token('سرق'), 'سرق')
+
     def test_dialect_is_mapped_to_legal_wording(self):
         flat = [t for alts in query_concepts('صاحب الشغل فنشني بدون سبب') for t in alts]
         for term in ('عمل', 'فصل', 'انهاء', 'تعسف'):

@@ -143,6 +143,13 @@ def _fts_query(terms: list[str]) -> str:
     return ' OR '.join(f'"{t}"*' for t in terms if t)
 
 
+def _scoring_token(token: str) -> str:
+    """Recover a word glued to a leading OCR section digit for positional scoring only."""
+    if re.match(r'^\d+[\u0621-\u064a]', token):
+        return stem(re.sub(r'^\d+', '', token))
+    return token
+
+
 _df_cache: dict = {}
 
 
@@ -202,7 +209,7 @@ def lexical(con, concepts: list[list[str]], allowed_legs: list[int] | None = Non
     best_bm = min(r['bm'] for r in rows) or -1.0
     out = []
     for r in rows:
-        body = r['body'].split()
+        body = [_scoring_token(token) for token in r['body'].split()]
         pos = defaultdict(list)
         for i, tok in enumerate(body):
             pos[tok].append(i)
