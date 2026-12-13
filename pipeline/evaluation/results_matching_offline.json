@@ -3,17 +3,20 @@
   "scenarios": 32,
   "domain_recall_mean": 1.0,
   "domain_recall_full": "32/32",
-  "scenarios_with_extra_domains": 9,
+  "scenarios_with_extra_domains": 10,
+  "forbidden_domain_found": 0,
+  "expected_article_top5": "25/25",
+  "evidence_precision_mean": 0.95,
   "evidence_has_expected": "25/25",
   "missing_law_handled": "32/32",
   "follow_up_ok": "32/32",
-  "median_seconds": 0.16
+  "median_seconds": 0.41
  },
  "results": [
   {
    "id": "uni_prize_share",
    "group": "university_prize",
-   "seconds": 0.56,
+   "seconds": 1.12,
    "error": null,
    "domains_found": [
     "competition",
@@ -23,6 +26,9 @@
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     13582,
@@ -64,7 +70,7 @@
   {
    "id": "prize_supervisor_half",
    "group": "university_prize",
-   "seconds": 0.54,
+   "seconds": 1.11,
    "error": null,
    "domains_found": [
     "competition",
@@ -73,6 +79,9 @@
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     13582,
@@ -109,7 +118,7 @@
   {
    "id": "prize_team_split",
    "group": "university_prize",
-   "seconds": 0.34,
+   "seconds": 0.7,
    "error": null,
    "domains_found": [
     "competition",
@@ -120,6 +129,9 @@
    "extra_domains": [
     "university"
    ],
+   "forbidden_found": [],
+   "expected_rank": 2,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     14322
@@ -155,7 +167,7 @@
   {
    "id": "prize_small_tax",
    "group": "tax",
-   "seconds": 0.16,
+   "seconds": 0.35,
    "error": null,
    "domains_found": [
     "competition",
@@ -166,6 +178,9 @@
    "extra_domains": [
     "competition"
    ],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     17336
@@ -181,7 +196,7 @@
   {
    "id": "prize_big_tax",
    "group": "tax",
-   "seconds": 0.16,
+   "seconds": 0.32,
    "error": null,
    "domains_found": [
     "competition",
@@ -192,6 +207,9 @@
    "extra_domains": [
     "competition"
    ],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     17336
@@ -207,7 +225,7 @@
   {
    "id": "student_app_ownership",
    "group": "student_project",
-   "seconds": 0.2,
+   "seconds": 0.39,
    "error": null,
    "domains_found": [
     "contract",
@@ -216,6 +234,9 @@
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 2,
+   "evidence_precision": 0.75,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     16498
@@ -244,7 +265,7 @@
   {
    "id": "student_invention_patent",
    "group": "student_project",
-   "seconds": 0.24,
+   "seconds": 0.5,
    "error": null,
    "domains_found": [
     "contract",
@@ -255,6 +276,9 @@
    "extra_domains": [
     "university"
    ],
+   "forbidden_found": [],
+   "expected_rank": 2,
+   "evidence_precision": 0.67,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     16498
@@ -279,7 +303,7 @@
   {
    "id": "university_profit_share",
    "group": "university_claims",
-   "seconds": 0.3,
+   "seconds": 0.6,
    "error": null,
    "domains_found": [
     "contract",
@@ -288,6 +312,9 @@
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     13532,
@@ -320,13 +347,16 @@
   {
    "id": "research_credit",
    "group": "university_claims",
-   "seconds": 0.0,
+   "seconds": 0.01,
    "error": null,
    "domains_found": [
     "intellectual_property"
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
    "evidence_has_expected": null,
    "expected_articles_in_evidence": [],
    "abstention": "governing_law_not_in_database",
@@ -345,7 +375,7 @@
   {
    "id": "scholarship_company_refund",
    "group": "scholarship",
-   "seconds": 0.18,
+   "seconds": 0.41,
    "error": null,
    "domains_found": [
     "contract",
@@ -353,6 +383,9 @@
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     13532
@@ -379,7 +412,7 @@
   {
    "id": "scholarship_university_return",
    "group": "scholarship",
-   "seconds": 0.12,
+   "seconds": 0.25,
    "error": null,
    "domains_found": [
     "contract",
@@ -390,6 +423,9 @@
    "extra_domains": [
     "university"
    ],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     13532
@@ -416,7 +452,7 @@
   {
    "id": "dismissal_no_notice",
    "group": "employment",
-   "seconds": 0.14,
+   "seconds": 0.52,
    "error": null,
    "domains_found": [
     "contract",
@@ -424,6 +460,9 @@
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     16263,
@@ -440,13 +479,16 @@
   {
    "id": "unpaid_salary",
    "group": "employment",
-   "seconds": 0.13,
+   "seconds": 0.53,
    "error": null,
    "domains_found": [
     "wages"
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     16282
@@ -462,13 +504,16 @@
   {
    "id": "employee_invention",
    "group": "intellectual_property",
-   "seconds": 0.1,
+   "seconds": 0.2,
    "error": null,
    "domains_found": [
     "intellectual_property"
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     16498
@@ -489,7 +534,7 @@
   {
    "id": "annual_leave_days",
    "group": "annual_leave",
-   "seconds": 0.12,
+   "seconds": 0.47,
    "error": null,
    "domains_found": [
     "annual_leave",
@@ -499,6 +544,9 @@
    "extra_domains": [
     "working_conditions"
    ],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     16295,
@@ -516,7 +564,7 @@
   {
    "id": "annual_leave_refused",
    "group": "annual_leave",
-   "seconds": 0.13,
+   "seconds": 0.5,
    "error": null,
    "domains_found": [
     "annual_leave",
@@ -526,6 +574,9 @@
    "extra_domains": [
     "working_conditions"
    ],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     16295,
@@ -543,13 +594,16 @@
   {
    "id": "unpaid_rent_owed",
    "group": "rental",
-   "seconds": 0.26,
+   "seconds": 0.47,
    "error": null,
    "domains_found": [
     "lease"
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     13975
@@ -572,6 +626,9 @@
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
    "evidence_has_expected": null,
    "expected_articles_in_evidence": [],
    "abstention": "law_not_in_database",
@@ -592,6 +649,9 @@
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
    "evidence_has_expected": null,
    "expected_articles_in_evidence": [],
    "abstention": "law_not_in_database",
@@ -605,13 +665,16 @@
   {
    "id": "trademark_copy",
    "group": "intellectual_property",
-   "seconds": 0.17,
+   "seconds": 0.33,
    "error": null,
    "domains_found": [
     "intellectual_property"
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     16439
@@ -632,7 +695,7 @@
   {
    "id": "design_copy",
    "group": "intellectual_property",
-   "seconds": 0.14,
+   "seconds": 0.5,
    "error": null,
    "domains_found": [
     "consumer",
@@ -642,6 +705,9 @@
    "extra_domains": [
     "consumer"
    ],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 0.75,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     16405
@@ -662,15 +728,19 @@
   {
    "id": "partner_breach",
    "group": "contract",
-   "seconds": 0.25,
+   "seconds": 1.27,
    "error": null,
    "domains_found": [
     "contract"
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
+    13532,
     13573
    ],
    "abstention": "insufficient_evidence",
@@ -684,13 +754,16 @@
   {
    "id": "contractor_delay",
    "group": "contract",
-   "seconds": 0.27,
+   "seconds": 0.53,
    "error": null,
    "domains_found": [
     "contract"
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     14089
@@ -706,13 +779,16 @@
   {
    "id": "defective_product",
    "group": "consumer",
-   "seconds": 0.15,
+   "seconds": 0.82,
    "error": null,
    "domains_found": [
     "consumer"
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 2,
+   "evidence_precision": 0.54,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     17405
@@ -728,7 +804,7 @@
   {
    "id": "online_order_mismatch",
    "group": "consumer",
-   "seconds": 0.23,
+   "seconds": 0.38,
    "error": null,
    "domains_found": [
     "consumer",
@@ -738,6 +814,9 @@
    "extra_domains": [
     "debt"
    ],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     13827,
@@ -754,13 +833,16 @@
   {
    "id": "bounced_cheque",
    "group": "multi_law",
-   "seconds": 0.1,
+   "seconds": 0.26,
    "error": null,
    "domains_found": [
     "cheque"
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     15284,
@@ -777,7 +859,7 @@
   {
    "id": "prize_tax_and_share",
    "group": "multi_law",
-   "seconds": 0.44,
+   "seconds": 0.84,
    "error": null,
    "domains_found": [
     "competition",
@@ -786,6 +868,9 @@
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     13582,
@@ -829,6 +914,9 @@
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
    "evidence_has_expected": null,
    "expected_articles_in_evidence": [],
    "abstention": "law_not_in_database",
@@ -849,6 +937,9 @@
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
    "evidence_has_expected": null,
    "expected_articles_in_evidence": [],
    "abstention": "law_not_in_database",
@@ -862,13 +953,19 @@
   {
    "id": "university_dismissal",
    "group": "missing_law",
-   "seconds": 0.0,
+   "seconds": 0.41,
    "error": null,
    "domains_found": [
+    "dismissal",
     "university"
    ],
    "domain_recall": 1.0,
-   "extra_domains": [],
+   "extra_domains": [
+    "dismissal"
+   ],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
    "evidence_has_expected": null,
    "expected_articles_in_evidence": [],
    "abstention": "governing_law_not_in_database",
@@ -887,13 +984,16 @@
   {
    "id": "university_withholds_degree",
    "group": "missing_law",
-   "seconds": 0.0,
+   "seconds": 0.01,
    "error": null,
    "domains_found": [
     "university"
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
    "evidence_has_expected": null,
    "expected_articles_in_evidence": [],
    "abstention": "governing_law_not_in_database",
@@ -912,13 +1012,16 @@
   {
    "id": "freelance_tax",
    "group": "tax",
-   "seconds": 0.18,
+   "seconds": 0.36,
    "error": null,
    "domains_found": [
     "tax"
    ],
    "domain_recall": 1.0,
    "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
    "evidence_has_expected": true,
    "expected_articles_in_evidence": [
     17336

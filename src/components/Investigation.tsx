@@ -1,4 +1,4 @@
-import type { Finding, FindingStatus, Provision, SituationAnalysis } from '../lib/api';
+import type { Finding, FindingStatus, LegalIssue, Provision, SituationAnalysis } from '../lib/api';
 import { Badge } from './ui';
 import { Icon } from './Icon';
 
@@ -91,3 +91,35 @@ export function ProvisionsView({ provisions, cite }: { provisions: Provision[]; 
     </div>
   );
 }
+
+const ISSUE_STATE: Record<LegalIssue['status'], { label: string; tone: 'green' | 'gold' | undefined }> = {
+  found: { label: 'وجدنا النص', tone: 'green' }, not_indexed: { label: 'نصه غير متوفر لدينا', tone: 'gold' }, no_rule_found: { label: 'لم نجد نصاً', tone: undefined },
+};
+
+/** The legal questions the situation raises, how they relate (an exception, a remedy, the general rule), and which
+ * of them a text we do not hold governs. */
+export function IssuesView({ issues, cite }: { issues: LegalIssue[]; cite: (id: number) => React.ReactNode }) {
+  if (!issues.length) return null;
+  const q = (key: string | null) => issues.find((i) => i.key === key)?.question;
+  return (
+    <div className="mt-3">
+      <p className="text-sm font-semibold text-forest-900">المسائل القانونية في موقفك</p>
+      <ul className="mt-1.5 space-y-1.5 text-sm">
+        {issues.map((i) => (
+          <li key={i.key} className="flex flex-wrap items-baseline gap-1.5">
+            <span>{i.question}</span>
+            <Badge tone={ISSUE_STATE[i.status].tone}>{ISSUE_STATE[i.status].label}</Badge>
+            {i.sources.map((id) => <span key={id}>{cite(id)}</span>)}
+            {i.relation_label && q(i.related_to) && <span className="text-xs text-ink-500">({i.relation_label} لمسألة: {q(i.related_to)})</span>}
+            {i.missing_law && <span className="text-xs text-ink-500">يحكمها {i.missing_law}</span>}
+            {i.from_context && <span className="text-xs text-ink-500">(من رسائلك السابقة)</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export const SUPPORT_LABEL: Record<string, string> = {
+  quote: 'نص المادة', paraphrase: 'بتصرف من نص المادة', explanation: 'شرح للمادة', inference: 'استنتاج من أكثر من مادة',
+};

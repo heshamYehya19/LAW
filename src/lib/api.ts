@@ -125,6 +125,8 @@ export interface AssistantAnswer {
   findings?: Finding[];
   /** Per legal sub-question with evidence: the governing passage, quoted verbatim from the article found. */
   provisions?: Provision[];
+  /** Per claim, in order: how it relates to its cited text (quote, paraphrase, explanation, inference across articles). */
+  claim_support?: ('quote' | 'paraphrase' | 'explanation' | 'inference')[];
   /** Where an unanswered question failed: no evidence, the model abstained, or every sentence failed the checks. */
   diagnosis?: { stage: 'answered' | 'retrieval' | 'model_abstained' | 'validation_rejected' | 'needs_facts'; evidence: 'sufficient' | 'partial' | 'none'; raw_claims: number; kept_claims: number } | null;
 }
@@ -138,6 +140,14 @@ export interface SituationAnalysis {
   subquestions: { key: string; domain: string; question: string; status: 'found' | 'depends_on_document' | 'not_indexed' | 'no_rule_found'; sources: number[]; missing_laws: string[] }[];
   follow_ups: { question: string; why: string }[];
   sufficiency?: 'sufficient' | 'partial' | 'none';
+  /** The specific legal issues the situation raises, each searched in its own law, and how they relate. */
+  issues?: LegalIssue[];
+  /** The separate questions of a message that asks several. */
+  parts?: string[];
+}
+export interface LegalIssue {
+  key: string; question: string; status: 'found' | 'not_indexed' | 'no_rule_found'; sources: number[]; missing_law: string | null;
+  from_context: boolean; related_to: string | null; relation: string | null; relation_label: string | null; reverse_of: string | null;
 }
 export type FindingStatus = 'confirmed_by_law' | 'supported_by_regulation' | 'conditional' | 'depends_on_document' | 'not_indexed' | 'not_established';
 export interface Finding { status: FindingStatus; text: string; citations: number[]; missing_laws?: string[] }

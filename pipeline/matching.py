@@ -56,10 +56,10 @@ _DOCUMENTS = [
     ('cheque', 'شيك', r'(شيك|(?<!\S)شك(?!\S))'),
 ]
 _CLAIMS = [
-    ('share', 'المطالبة بنسبة أو حصة', r'(%|٪|بالميه|بالميه|نسبه|حصه|حصته|نص الجايزه|نص المبلغ|اكثر من الباقي|بتنقسم|نتقاسم|جزء من|نص|ربع|تاخذ من|ياخذ من|تقتطع|يقتطع|خصم(?!\S*\s+(?:ال)?ضريب))'),
+    ('share', 'المطالبة بنسبة أو حصة', r'(%|٪|بالميه|بالميه|نسبه|حصه|حصته|نص الجايزه|نص المبلغ|اكثر من الباقي|بتنقسم|نتقاسم|جزء من|نص|ربع|تاخذ من|ياخذ من|تقتطع|يقتطع|خصم(?!\S*\s+(?:\S+\s+)?(?:ال)?ضريب))'),
     # «حقوق» alone is any right («ما حقوقي»): only rights over a thing count as an ownership claim.
     ('ownership', 'ملكية شيء', r'(ملك|ملكيه|حقوق (?:الملكيه|النشر|التاليف|الاختراع)|براءه|مين صاحب|لمين)'),
-    ('payment', 'المطالبة بمبلغ', r'(ما دفع(?!\S)|ما سلموني|ما استلمت|ما عطوني|ما دفعولي|رفض يدفع|يرجعولي|ترجعلي|ارجع المبلغ|ارجع المنحه|المترتب علي|يدفع|يدفعلي|ادفع|يرجع|يرجعلي|ترجع|تعويض|مستحقات|مصاري|فلوس)'),
+    ('payment', 'المطالبة بمبلغ', r'(ما دفع(?!\S)|تدفعلي|تدفعولي|يدفعولي|ما تدفع|ما سلموني|ما استلمت|ما عطوني|ما دفعولي|رفض يدفع|يرجعولي|ترجعلي|ارجع المبلغ|ارجع المنحه|المترتب علي|يدفع|يدفعلي|ادفع|يرجع|يرجعلي|ترجع|تعويض|مستحقات|مصاري|فلوس)'),
     ('refund', 'استرداد مبلغ مدفوع', r'(يرجعولي|ترجعلي|يرجعلي|استرداد|ترجيع|رد الرسوم|رد الثمن)'),
     ('attribution', 'نسبة العمل إلى صاحبه', r'(باسمه|بدون ما يذكر|سرق فكرتي|نسب|حقوق النشر)'),
     ('termination', 'إنهاء علاقة', r'(فصل|فصلني|يطلعني|اخلاء|فسخ|انهاء|استقال)'),
@@ -118,6 +118,30 @@ def understand(question: str) -> dict:
     }
 
 
+def merge_facts(earlier: dict, latest: dict) -> dict:
+    """Facts of the conversation: everything stated earlier, with the latest message's amounts replacing older ones
+    (a follow-up that changes the amount changes the situation). Facts from earlier messages are marked as such."""
+    def union(a, b):
+        keys = {x['key'] for x in b}
+        return b + [dict(x, from_context=True) for x in a if x['key'] not in keys]
+    out = {k: union(earlier.get(k, []), latest.get(k, [])) for k in ('parties', 'documents', 'claims', 'events')}
+    out['amounts'] = latest['amounts'] or earlier['amounts']
+    out['durations'] = latest['durations'] or earlier['durations']
+    out['dates'] = latest.get('dates') or earlier.get('dates', [])
+    out['from_context'] = True
+    return out
+
+
+_SPLIT = re.compile(r'(?<=[؟?])\s+|(?:\.|،)\s+(?=(?:وكمان|كمان|وكذلك|وهل|هل|وكم|كم|ومين|مين|وشو|شو|ووين|وين|وإذا|واذا|طيب)\s)')
+
+
+def split_questions(question: str) -> list[str]:
+    """The separate questions of one message («كم الضريبة؟ وهل الجامعة إلها نسبة؟»), when there is more than one."""
+    parts = [p.strip(' .،') for p in _SPLIT.split(question.strip()) if p and len(p.strip(' .،')) > 6]
+    asks = [p for p in parts if re.search(r'[؟?]|(?<!\S)(?:هل|كم|قديش|مين|شو|وين|متى|كيف|ليش|بحق|بيحق|بقدر|مسموح)', normalize(p) + p)]
+    return asks if len(asks) >= 2 else []
+
+
 # ---- 2. domains -----------------------------------------------------------------------------------------------------
 
 # Domains beyond the everyday areas of situations.AREAS, for situations that cross several laws. Each names the
@@ -131,11 +155,11 @@ DOMAINS = {
         'label': 'الجامعات وحقوق الطلبة', 'pattern': r'(جامع|كليه|عماده|(?<!\S)(?:طالب|طالبه|طلاب)(?!\S)|مشروع تخرج|مشروع التخرج|مبتعث|سحبت المواد|الفصل الدراسي|العلامه النهاييه|رسوم الجامعه|الرسوم الجامعيه|مشرفي)',
         'laws': (), 'missing': UNIVERSITY_TEXTS},
     'competition': {
-        'label': 'المسابقات والجوائز', 'pattern': r'(مسابق|جايز|جوايز|ربحت|ربحنا|فزت|فزنا|المركز الاول|مركز اول|هاكاثون|يانصيب)',
+        'label': 'المسابقات والجوائز', 'pattern': r'(مسابق|جايز|جوايز|ربحت|ربحنا|فزت|فزنا|المركز الاول|مركز اول|هاكاثون|يانصيب|سحب على|بالسحب على|اسمي طلع|طلع اسمي)',
         'laws': ('القانون المدني',), 'missing': ()},
     'intellectual_property': {
         'label': 'الملكية الفكرية', 'pattern': r'(اختراع|براءه|ملكيه فكريه|فكرتي|برنامج|تطبيق|ابتكار|مشروع|بحث|اطروحه|رساله|حقوق النشر|علامه تجاريه|علامتي التجاريه|العلامه التجاريه|ماركه|رسم صناعي|نموذج صناعي|تصميم المنتج|'
-                   r'(?:طورت|اخترعت|صنعت|ابتكرت|برمجت|عملت)\S*.{0,15}(?:اله|جهاز|برنامج|تطبيق|نظام|طريقه)|كتابي|طبع كتاب|ألفت|الفت|لحن|اغنيه|اغنيتي|اغاني|قصيده|روايه|مقالي|مقالتي)',
+                   r'(?:طورت|اخترعت|صنعت|ابتكرت|برمجت|عملت)\S*.{0,15}(?:اله|جهاز|برنامج|تطبيق|نظام|طريقه)|كتابي|طبع كتاب|ألفت|الفت|لحن|اغني\S*|قصيد\S*|رواي\S*|مقال\S*|كتابي|قصتي|لحني)',
         'laws': ('قانون براءات الاختراع', 'قانون الرسوم الصناعية', 'قانون العلامات التجارية'),
         'missing': ('قانون حماية حق المؤلف والحقوق المجاورة',)},
     'tax': {
@@ -170,6 +194,12 @@ def domains(question: str) -> list[dict]:
     for key, d in DOMAINS.items():
         if re.search(d['pattern'], forms):
             add(key, 'domain')
+    # A university named only as the place where something happened («سرق تلفوني من الجامعة») is not a university matter.
+    if 'university' in {d['key'] for d in out} and any(d['key'] in CRIMES for d in out):
+        unlocated = re.sub(r'(?<!\S)(?:من|في|ب|بال|عند|جنب|قدام)\s*(?:ال)?(?:جامعه|كليه)\S*', ' ', forms)
+        unlocated = re.sub(r'(?<!\S)(?:بالجامعه|بالكليه|فالجامعه)\S*', ' ', unlocated)
+        if not re.search(DOMAINS['university']['pattern'], unlocated):
+            out = [d for d in out if d['key'] != 'university']
     keys = {d['key'] for d in out}
     # Implied by the situation: a prize or a university claim may rest on an agreement, and a prize above the taxable
     # threshold raises the income-tax question even when the user does not ask about tax.
@@ -178,7 +208,7 @@ def domains(question: str) -> list[dict]:
     # A university claim rests on an agreement only when one is mentioned or a share or ownership is claimed: a fee
     # refund is a matter of the university's own rules, not of contract law.
     if ('competition' in keys and claims) or ('university' in keys and claims & {'share', 'ownership', 'contract'}) \
-            or 'scholarship' in keys:
+            or 'scholarship' in keys or ('intellectual_property' in keys and claims & {'payment'}):
         add('contract', 'implied')
     if 'competition' in keys and any(a > 1000 for a in _amounts(question)):
         add('tax', 'implied')
@@ -481,7 +511,8 @@ MISSING_TEXTS_NOTICE = ('موقفك تحكمه نصوص غير موجودة في
 
 _GENERIC = set('شو ايش ما هي هو هي هل في عندي عندك بدي بدنا اريد ممكن لو سمحت مساعده مساعدتك ساعدني سؤال استفسار استشاره مشكله '
                'قانونيه قانوني القانون قانون حقوقي حقي حقوق حقوقنا وضعي موضوع قضيه بخصوص عن من على الى في و او يا مرحبا السلام عليكم '
-               'كيف شلون وين ايش اعمل بعمل اسوي نعمل لازم اشي شي كثير كتير بليز please help'.split())
+               'كيف شلون وين ايش اعمل بعمل اسوي نعمل لازم اشي شي كثير كتير بليز please help '
+               'ظلمني ظلمتني ظلموني مظلوم ظلم الشركه الشغل المدير الناس واحد حدا'.split())
 CLARIFY_NOTICE = ('سؤالك عام ولا يذكر ما حدث، فلا يمكن ربطه بقانون معيّن دون افتراض. صف الموقف: من الطرف الآخر، وماذا حدث، '
                   'ومتى، وما الذي تريد معرفته أو المطالبة به.')
 CLARIFY_QUESTIONS = ('ما الذي حدث بالتحديد، ومن الطرف الآخر (صاحب عمل، مؤجر، بائع، جامعة، شخص آخر)؟',

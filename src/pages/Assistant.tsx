@@ -10,7 +10,7 @@ import { SourceCard, legCitation } from '../components/SourceCard';
 import { AudioPlayer } from '../components/AudioPlayer';
 import { Icon } from '../components/Icon';
 import { Badge, ErrorState, Skeleton, useToast } from '../components/ui';
-import { DomainsLine, FindingsView, MissingFacts, ProvisionsView } from '../components/Investigation';
+import { DomainsLine, FindingsView, IssuesView, MissingFacts, ProvisionsView, SUPPORT_LABEL } from '../components/Investigation';
 
 type Mode = { kind: 'ai'; ai: AssistantAnswer; writing?: boolean } | { kind: 'retrieval'; why: string };
 type Turn = { id: string; q: string; answer?: Answer; mode?: Mode; error?: unknown };
@@ -75,6 +75,8 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
         {ai?.situation && <p className="mb-2"><span className="font-semibold text-forest-900">فهمنا من سؤالك: </span>{ai.situation}</p>}
         <p>{summary}</p>
         {ai?.analysis && <DomainsLine analysis={ai.analysis} />}
+        {!writing && !!ai?.analysis?.issues?.length && <IssuesView issues={ai.analysis.issues} cite={(id) => idx(id) >= 0 && (
+          <button onClick={() => jump(id)} className="align-super text-[11px] font-bold text-forest-700 hover:underline ms-0.5" aria-label={`افتح المصدر ${idx(id) + 1}`}>[{(idx(id) + 1).toLocaleString('ar-JO')}]</button>)} />}
         {!!ai?.applicable_laws?.length && <p className="mt-2 text-sm"><span className="font-semibold text-forest-900">التشريع المطبق: </span>{ai.applicable_laws.join('، ')}</p>}
         {ai?.evidence_disclosure?.notice && <p className="mt-3 rounded-xl bg-gold-300/15 ring-1 ring-gold-300 p-3 text-sm" role="note"><Icon name="info" className="w-4 h-4 inline text-gold-600 me-1" />{ai.evidence_disclosure.notice}</p>}
       </Section>
@@ -93,6 +95,7 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
                     <List className={`space-y-2 ps-5 ${kind === 'step' ? 'list-decimal' : 'list-disc'}`}>
                       {group.map((c, i) => (
                         <li key={i}>{c.text}{' '}
+                          {(() => { const k = ai.claim_support?.[ai.claims.indexOf(c)]; return k && SUPPORT_LABEL[k] ? <span className="text-[11px] text-ink-500">({SUPPORT_LABEL[k]})</span> : null; })()}{' '}
                           {c.citations.map((id) => idx(id) >= 0 && (
                             <button key={id} onClick={() => jump(id)} className="align-super text-[11px] font-bold text-forest-700 hover:underline ms-0.5" aria-label={`افتح المصدر ${idx(id) + 1}`}>[{(idx(id) + 1).toLocaleString('ar-JO')}]</button>
                           ))}

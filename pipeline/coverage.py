@@ -21,6 +21,7 @@ from pathlib import Path
 
 from . import db
 from .arabic import normalize
+from .legal_issues import ISSUES
 from .matching import DOMAINS
 from .situations import AREAS, MISSING_LAW_NAMES, NEWER_LAW_NOTICE, NOT_IN_DATABASE
 
@@ -32,9 +33,12 @@ MISSING_GROUPS = {
     'copyright': ('حق المؤلف والملكية الفكرية', ('قانون حماية حق المؤلف والحقوق المجاورة',)),
     'personal_status': ('الأحوال الشخصية', ('قانون الأحوال الشخصية',)),
     'landlord_tenant': ('المالكين والمستأجرين', ('قانون المالكين والمستأجرين رقم 11 لسنة 1994 وتعديلاته',)),
+    'cybercrime': ('الجرائم الإلكترونية', ('قانون الجرائم الإلكترونية',)),
+    'medical': ('المسؤولية الطبية', ('قانون المسؤولية الطبية والصحية',)),
 }
 EXPECTED_MISSING = sorted({m for d in DOMAINS.values() for m in d['missing']} | set(MISSING_LAW_NAMES.values()) |
-                          set(NOT_IN_DATABASE.values()) | {m for _, names in MISSING_GROUPS.values() for m in names})
+                          set(NOT_IN_DATABASE.values()) | {m for _, names in MISSING_GROUPS.values() for m in names} |
+                          {i.missing for i in ISSUES if i.missing})
 # Held texts a newer one replaces (situations.NEWER_LAW_NOTICE names the newer texts).
 NEWER_TITLES = {'civil_service': 'نظام الخدمة المدنية'}
 
@@ -54,13 +58,14 @@ def held(con) -> list[dict]:
         amended_by.setdefault(target, []).append(title)
     stats = {r[0]: r[1:] for r in con.execute(
         "SELECT legislation_id, SUM(superseded_at IS NULL), SUM(superseded_at IS NOT NULL), "
-        "SUM(superseded_at IS NULL AND extraction_method = 'ocr'), SUM(superseded_at IS NULL AND verification_status = 'verified') "
-        "FROM articles GROUP BY legislation_id")}
+        "SUM(superseded_at IS NULL AND extraction_method = 'ocr'), SUM(superseded_at IS NULL AND verification_status = 'verified'), "
+        "SUM(superseded_at IS NULL AND article_number IS NOT NULL) "
+        "FROM articles WHERE kind != 'preamble' GROUP BY legislation_id")}
     newer = [normalize(NEWER_TITLES[k]) for k in NEWER_LAW_NOTICE if k in NEWER_TITLES]
     rows = []
     for lid, title, typ, year, status, consolidation in con.execute(
             'SELECT id, official_title, leg_type, year, status, consolidation FROM legislation ORDER BY leg_type, official_title'):
-        live, superseded, ocr, verified = (stats.get(lid) or (0, 0, 0, 0))
+        live, superseded, ocr, verified, numbered = (stats.get(lid) or (0, 0, 0, 0, 0))
         flags = []
         if live and not verified:
             flags.append('unverified')
@@ -68,7 +73,13 @@ def held(con) -> list[dict]:
             flags.append('amended_not_merged')
         if any(n in normalize(title) for n in newer):
             flags.append('newer_law_exists')
+        # Category: historical (replaced, or every article superseded) / partial (a law or bylaw of 3 articles or fewer:
+        # the extraction likely stopped early) / verified (an article checked by a person) / needs_review.
+        category = ('historical' if 'newer_law_exists' in flags or (superseded and not live) or (status or '').startswith('repeal') else
+                    'partial' if typ in ('law', 'regulation') and (live or 0) <= 3 else
+                    'verified' if verified else 'needs_review')
         rows.append({'id': lid, 'title': title, 'type': typ, 'year': year, 'status': status, 'consolidation': consolidation,
+                     'category': category, 'numbered_share': round((numbered or 0) / live, 2) if live else None,
                      'articles': live or 0, 'superseded_articles': superseded or 0,
                      'ocr_share': round((ocr or 0) / live, 2) if live else None, 'verified_articles': verified or 0,
                      'amended_by': amended_by.get(lid, []), 'used_by': _users(title), 'flags': flags})
@@ -103,6 +114,10 @@ STATUS_AR = {'listed_not_indexed': 'مدرج في مصدر رسمي ولم يُ�
              'not_seen_at_crawled_sources': 'لم يظهر في المصادر التي يمكننا جمعها (قد يكون موجوداً)'}
 
 
+CATEGORY_AR = {'verified': 'متوفر ومتحقق منه', 'needs_review': 'متوفر ويحتاج مراجعة بشرية', 'partial': 'متوفر جزئياً',
+               'historical': 'تاريخي أو حلّ محله تشريع أحدث'}
+
+
 def _pct(v):
     return '' if v is None else f'{v:.0%}'
 
@@ -117,18 +132,27 @@ def report(reg: dict) -> str:
            f"- Amended, consolidation not confirmed: {sum('amended_not_merged' in r['flags'] for r in h)}",
            f"- Replaced by a newer text we do not hold: {sum('newer_law_exists' in r['flags'] for r in h)}",
            f"- Texts the assistant needs that are missing: {len(m)}", '',
+           '| Category | Legislation |', '|---|---|',
+           *[f"| {CATEGORY_AR[c]} | {sum(r['category'] == c for r in h)} |" for c in CATEGORY_AR],
+           f"| مفقود كلياً | {len(m)} |", '',
+           'Article numbers are readable (not lost to OCR) for '
+           f"{sum(round((r['numbered_share'] or 0) * r['articles']) for r in h)} of {sum(r['articles'] for r in h)} articles; "
+           'a citation then names the article by its position and law instead of its number.', '',
            '## Missing legislation', '', '| Subject | Text | Status |', '|---|---|---|']
     for r in sorted(m, key=lambda r: (r['group'], r['text'])):
         subject = MISSING_GROUPS.get(r['group'], ('أخرى',))[0]
         out.append(f"| {subject} | {r['text']} | {STATUS_AR[r['status']]}{' ' + r['listed_at'] if r['listed_at'] else ''} |")
     out += ['', '## Legislation the assistant relies on', '',
-            '| Legislation | Type | Year | Articles | OCR | Amended by | Used for | Flags |', '|---|---|---|---|---|---|---|---|']
+            '| Legislation | Category | Type | Year | Articles | Numbers readable | OCR | Amended by | Used for | Flags |',
+            '|---|---|---|---|---|---|---|---|---|---|']
     for r in [r for r in h if r['used_by']]:
-        out.append(f"| {r['title']} | {r['type']} | {r['year'] or ''} | {r['articles']} | {_pct(r['ocr_share'])} | "
+        out.append(f"| {r['title']} | {CATEGORY_AR[r['category']]} | {r['type']} | {r['year'] or ''} | {r['articles']} | "
+                   f"{_pct(r['numbered_share'])} | {_pct(r['ocr_share'])} | "
                    f"{'؛ '.join(r['amended_by'][:3])} | {'، '.join(r['used_by'])} | {'، '.join(FLAG_AR[f] for f in r['flags'])} |")
-    out += ['', '## Other legislation held', '', '| Legislation | Type | Year | Articles | Flags |', '|---|---|---|---|---|']
+    out += ['', '## Other legislation held', '', '| Legislation | Category | Type | Year | Articles | Flags |', '|---|---|---|---|---|---|']
     for r in [r for r in h if not r['used_by']]:
-        out.append(f"| {r['title']} | {r['type']} | {r['year'] or ''} | {r['articles']} | {'، '.join(FLAG_AR[f] for f in r['flags'])} |")
+        out.append(f"| {r['title']} | {CATEGORY_AR[r['category']]} | {r['type']} | {r['year'] or ''} | {r['articles']} | "
+                   f"{'، '.join(FLAG_AR[f] for f in r['flags'])} |")
     out += ['', '## Sources', ''] + [f"- {s['key']}: {s['access']}{' (' + s['note'] + ')' if s['note'] else ''}" for s in reg['sources']]
     return '\n'.join(out) + '\n'
 

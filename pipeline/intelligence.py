@@ -22,7 +22,8 @@ from .situations import (AREA_FOCUS, MISSING_LAW_NAMES, MISSING_LAW_NOTICE, NEWE
 from .embeddings import DEFAULT_INDEX, DEFAULT_MODEL, vector_search
 from .arabic import article_blocks, index_text, normalize, to_western_digits
 from .dialect import restate
-from . import matching
+from . import legal_issues, matching
+from .situations import AREAS
 from .retrieval import retrieve
 from .vectors import windows
 
@@ -273,6 +274,18 @@ class GroqProvider:
             return self._answer_once(question, evidence, temperature, on_claims)
         except urllib.error.HTTPError as exc:
             raise ProviderUnavailable(f'Provider request failed: HTTP {exc.code}') from exc
+
+    def classify(self, system, user):
+        """A small JSON call (situation understanding): no evidence, low token budget, same models and fallbacks."""
+        payload = {'model': self.model, 'max_completion_tokens': 200, 'temperature': 0,
+                   'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
+                   'response_format': {'type': 'json_object'}}
+        if self.model.startswith('openai/gpt-oss'):
+            payload['reasoning_effort'] = 'low'
+            payload['include_reasoning'] = False
+        with urllib.request.urlopen(self._post(payload), timeout=self.timeout) as response:
+            result = json.load(response)
+        return json.loads(result['choices'][0]['message']['content'])
 
     def _answer_once(self, question, evidence, temperature, on_claims):
         if on_claims:
@@ -828,6 +841,23 @@ def _fix_article_refs(text, cited):
     return re.sub(r'\s{2,}', ' ', fixed).strip(), removed
 
 
+def support_kind(claim, sources):
+    """How a kept claim relates to its cited text, for the reader and the evaluation (it decides nothing: every claim has
+    already passed the checks):
+      quote        the claim's words are, almost all, the article's
+      paraphrase   most of its words are the article's
+      explanation  the article's rule in other words (it passed the grounding checks with fewer shared words)
+      inference    it joins two or more articles, each supporting part of it"""
+    words = _content(claim)
+    per = [_support(words, _content(t)) for t in sources if t]
+    if not per:
+        return 'explanation'
+    if len([x for x in per if x >= SUPPORT_MIN]) >= 2 and max(per) < 0.85:
+        return 'inference'
+    best = max(per)
+    return 'quote' if best >= 0.85 else 'paraphrase' if best >= 0.6 else 'explanation'
+
+
 def _support(claim_words, source_words):
     if not claim_words:
         return 0.0
@@ -1014,7 +1044,25 @@ _WORD_PERIOD = re.compile(r'(?<!\S)(?:خلال|بعد|مده|مدتها|لمده
 _PROCEDURES = [('دعوى', r'(دعوى|دعوي|الدعوى|الدعاوى|الدعاوي|يقاضي|مقاضاه|التقاضي)'), ('شكوى', r'(شكوى|شكوي|الشكوى|الشكوي|شكاوى|المشتكي|يشتكي)'),
                ('إنذار عدلي', r'(انذار|اخطار|الانذار|الاخطار|ينذر|يخطر|اشعار)'), ('تظلم', r'(تظلم|التظلم|يتظلم)'),
                ('اعتراض', r'(اعتراض|الاعتراض|يعترض)'), ('استئناف', r'(استيناف|الاستيناف|يستانف)'),
-               ('تسجيل', r'(تسجيل|التسجيل|سجل|يسجل)')]
+               ('تسجيل', r'(?<!\S)(?:ب|ل|و)?(?:تسجيل|التسجيل)')]
+# Penalties a claim may state: at least one kind must be named by a cited source.
+_PENALTY = re.compile(r'(?<!\S)(?:و|ب|ل)?(?:ال)?(غرامه|حبس|سجن|الاشغال|اشغال|اعدام)')
+# Shares stated in words («نصف الأجر», «ضعف المبلغ»), which the digit check does not see.
+_FRACTION = re.compile(r'(?<!\S)(?:و|ب|ل)?(?:ال)?(نصف|ربع|ثلث|ثلثي|ثلثا|خمس|عشر|ضعف|ضعفي|اضعاف)(?!\S)')
+
+
+def penalty_not_in_source(claim, sources):
+    """Kinds of penalty the claim states (a fine, imprisonment, hard labour) that no cited source names."""
+    stated = {m.group(1).removeprefix('ال') for m in _PENALTY.finditer(normalize(claim))}
+    texts = ' '.join(normalize(t) for t in sources)
+    return sorted(k for k in stated if k not in texts)
+
+
+def fraction_not_in_source(claim, sources):
+    """Shares in words («نصف», «ضعف») the claim states and no cited source does."""
+    stated = {m.group(1) for m in _FRACTION.finditer(normalize(claim))}
+    texts = [normalize(t) for t in sources]
+    return sorted(w for w in stated if not any(re.search(rf'(?<!\S)(?:و|ب|ل)?(?:ال)?{w}', t) for t in texts))
 
 
 def period_not_in_source(claim, sources):
@@ -1171,6 +1219,14 @@ def sanitize_answer(raw, evidence, con=None, question=''):
                 # A deadline in words («خلال أسبوع») is checked like a deadline in digits.
                 report['dropped'].append({'text': text[:200], 'reason': 'period_not_in_source', 'periods': periods})
                 continue
+            penalties = penalty_not_in_source(text, cited_texts)
+            if penalties:
+                report['dropped'].append({'text': text[:200], 'reason': 'penalty_not_in_source', 'penalties': penalties})
+                continue
+            shares = fraction_not_in_source(text, cited_texts)
+            if shares:
+                report['dropped'].append({'text': text[:200], 'reason': 'share_not_in_source', 'shares': shares})
+                continue
             steps = procedure_not_in_source(text, cited_texts)
             if steps:
                 # «ارفع دعوى» for an article that says nothing of a lawsuit tells the user a step the law did not state.
@@ -1195,6 +1251,8 @@ def sanitize_answer(raw, evidence, con=None, question=''):
             report['duplicates_removed'] += 1
             continue
         claim = {'text': text, 'citations': ids}
+        # How the claim relates to its text, recorded beside it (the claim's own shape is the API contract).
+        report.setdefault('claim_support', {})[text] = support_kind(text, [ev_of[a].get('text', '') for a in ids if a in ev_of])
         if c.get('kind') in CLAIM_KINDS:  # what the sentence is for the reader: a right, a step, a deadline...
             claim['kind'] = c['kind']
         out.append(claim)
@@ -1532,6 +1590,14 @@ def _retrieve_situation(con, question, area, k, on_candidates=None):
     return {**by_words, 'hits': merged[:k], 'total': len(merged), 'concepts': concepts, 'scope': scope}
 
 
+def _area(key):
+    """The area dict of situations.detect_area for an area key."""
+    for k, label, _pattern, laws, terms in AREAS:
+        if k == key:
+            return {'key': k, 'label': label, 'laws': laws, 'terms': terms, 'missing': not laws}
+    return None
+
+
 PROVISIONS_NOTICE = ('لم نصُغ جواباً يجتاز التحقق من المصادر، لكننا وجدنا المواد التي تحكم موقفك. هذه نصوصها كما وردت، '
                      'وما يعتمد على عقد أو شروط أو أنظمة غير متاحة لدينا مذكور أدناه.')
 
@@ -1576,6 +1642,48 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     context = context or []
     retrieval_question = ' '.join([*context, question]) if context else question
     area = detect_area(question, context)
+    # The legal issues the conversation raises («تحت التجربة», «عربون», «دافعت عن حالي»). An issue the question itself
+    # raises decides the area when no area was found, or when the area found raises no issue of its own («عربون لشقة» is
+    # a contract question, not a lease).
+    detected = legal_issues.detect(question, context)
+    if os.getenv('LAW_MODEL_UNDERSTANDING') == '1' and provider_consent and not detected:
+        # Optional (off by default): when no pattern recognises the situation, the model picks issues from the catalogue.
+        # One small call; every issue picked is verified on its article like a pattern match.
+        try:
+            understander = provider or configured_provider()
+        except ProviderUnavailable:
+            understander = None
+        if understander is not None and hasattr(understander, 'classify'):
+            detected = [{'key': k, 'from_context': False, 'by_model': True}
+                        for k in legal_issues.classify_with_model(understander.classify, question, context)]
+    issues = legal_issues.for_area(detected, area['key'] if area else None)
+    # Issues with a governing text in the database decide the area; an issue whose text is missing does not (a threat
+    # on Instagram stays a threat).
+    own_areas = [legal_issues.BY_KEY[i['key']].area for i in issues
+                 if not i.get('from_context') and not i.get('related_to') and not legal_issues.BY_KEY[i['key']].missing]
+    if own_areas and (area is None or area['key'] not in own_areas) and not (area and area['key'] in legal_issues.FIXED_AREAS
+                                                                              and not area.get('from_context')):
+        overridden = area['key'] if area else None
+        area = _area(own_areas[0]) or area
+    else:
+        overridden = None
+    if area is None and issues and all(legal_issues.BY_KEY[i['key']].missing for i in issues if not i.get('related_to')):
+        area = _area(legal_issues.BY_KEY[issues[0]['key']].area)  # a missing-law area of AREAS (custody: personal status)
+    if area is None and issues and all(legal_issues.BY_KEY[i['key']].missing for i in issues if not i.get('related_to')):
+        # Every issue is governed by a text we do not hold and no everyday area applies (a medical error).
+        miss = list(dict.fromkeys(legal_issues.BY_KEY[i['key']].missing for i in issues))
+        return {'retrieval': None, 'retrieval_fallback': None, 'retrieval_total': 0, 'legislation_detected': None, 'article_numbers': [],
+                'model_fallback': False, 'area': None, 'applicable_laws': [], 'situation': None, 'evidence_reason': 'law_not_in_database',
+                'evidence_disclosure': None, 'notice': matching.MISSING_TEXTS_NOTICE.format(laws='، '.join(f'«{m}»' for m in miss)),
+                'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'additional_sources': [], 'usage': None,
+                'provider': None, 'model': None, 'context': None, 'validation': None, 'reason': 'law_not_in_database',
+                'abstention': 'governing_law_not_in_database', 'findings': [], 'provisions': [],
+                'analysis': {'facts': matching.understand(question), 'domains': [], 'subquestions': [], 'follow_ups': [], 'sufficiency': 'none',
+                             'issues': [{'key': i['key'], 'question': legal_issues.BY_KEY[i['key']].question, 'status': 'not_indexed',
+                                         'sources': [], 'missing_law': legal_issues.BY_KEY[i['key']].missing, 'from_context': i['from_context'],
+                                         'related_to': None, 'relation': None, 'relation_label': None, 'reverse_of': None} for i in issues],
+                             'parts': []},
+                'diagnosis': {'stage': 'retrieval', 'evidence': 'none', 'raw_claims': 0, 'kept_claims': 0}}
     area_info = {'key': area['key'], 'label': area['label']} if area else None
     if area and area['missing']:
         # The governing law is not in the corpus: other laws do not answer the question, and no model is asked.
@@ -1585,7 +1693,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
                 'insufficient_evidence': True, 'sources': [], 'additional_sources': [], 'usage': None, 'provider': None, 'model': None,
                 'context': None, 'validation': None, 'reason': 'law_not_in_database', 'abstention': 'law_not_in_database',
                 'provisions': [], 'diagnosis': {'stage': 'retrieval', 'evidence': 'none', 'raw_claims': 0, 'kept_claims': 0}}
-    if not area and not context and matching.too_vague(question):
+    if not area and not context and not issues and matching.too_vague(question):
         # «شو حقوقي؟», «عندي مشكلة قانونية»: no fact to match against any law. Searching the whole corpus would hand
         # the model unrelated articles; ask for the facts instead (no model call).
         return {'retrieval': None, 'retrieval_fallback': None, 'retrieval_total': 0, 'legislation_detected': None, 'article_numbers': [],
@@ -1609,13 +1717,21 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     situation_text = question
     area_key = area['key'] if area else None
     found_domains = matching.domains(question)
+    if overridden:
+        # The area the words suggested but the issues overruled («شقة» in an earnest question) is not shown as touched.
+        found_domains = [d for d in found_domains if d['key'] != overridden]
     facts = matching.understand(question)
+    if context:
+        # Facts stated earlier in the conversation count, but a new amount in the latest message replaces an old one
+        # («طيب وإذا المبلغ كان 500 دينار بس؟»).
+        earlier = matching.understand(' '.join(context))
+        facts = matching.merge_facts(earlier, facts)
     investigation = None
     run = matching.needs_investigation(found_domains, matching.plan(question, facts, found_domains), area_key)
     if context and not run:
         # A reply to a follow-up question («ما وقعت اشي، والمسابقة نظمتها شركة») continues the situation it answers.
         joined = ' '.join([*context, question])
-        joined_domains, joined_facts = matching.domains(joined), matching.understand(joined)
+        joined_domains, joined_facts = matching.domains(joined), facts
         if matching.needs_investigation(joined_domains, matching.plan(joined, joined_facts, joined_domains), area_key):
             situation_text, found_domains, facts, run = joined, joined_domains, joined_facts, True
     if run:
@@ -1627,10 +1743,27 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
             first_stage([h['id'] for h in investigation['hits']], None)
     else:
         retrieved = _retrieve_situation(con, retrieval_question, area, retrieval_k, first_stage)
+    # Each legal issue searched in the law that governs it; the verified article of each issue leads the evidence.
+    issue_results = legal_issues.retrieve_issues(con, issues, retrieve,
+                                                 lambda laws: matching._scope(con, {'laws': laws}) if con is not None else [],
+                                                 evidence_status)
+    issue_hits = [h for r in issue_results for h in r['hits']]
+    if issue_hits:
+        ids = {h['id'] for h in issue_hits}
+        lead = list({h['id']: h for h in issue_hits}.values())
+        if investigation:  # the sub-questions' evidence first, then the issues'
+            sub = [h for h in retrieved['hits'] if h['id'] in {a for s in investigation['subquestions'] for a in s['sources']}]
+            rest = [h for h in retrieved['hits'] if h not in sub and h['id'] not in ids]
+            merged = sub + [h for h in lead if h['id'] not in {x['id'] for x in sub}] + rest
+        else:
+            merged = lead + [h for h in retrieved['hits'] if h['id'] not in ids]
+        retrieved = {**retrieved, 'hits': merged[:retrieval_k], 'total': max(retrieved.get('total', 0), len(merged))}
     analysis = (matching.analysis_payload(investigation) if investigation else
                 {'facts': facts, 'domains': [{'key': d['key'], 'label': d['label'],
                                               'missing_laws': [m for m in d['missing'] if m != 'see_notice']} for d in found_domains],
                  'subquestions': [], 'follow_ups': []})
+    analysis['issues'] = legal_issues.payload(issue_results)
+    analysis['parts'] = matching.split_questions(question)
     hits = [h for h in retrieved['hits'] if h['article']['verification'] != 'rejected']
     # An explicit article-number request is answered from the requested article(s) only.
     if retrieved.get('articleNumbers'):
@@ -1643,6 +1776,12 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
             'diagnosis': None}
     had_hits = bool(hits)
     hits = [h for h in hits if evidence_status(h)]
+    missing_issues = [r for r in issue_results if r['status'] == 'not_indexed']
+    if missing_issues and hits:
+        # Part of the situation is governed by a text we do not hold: answer the rest, and say which part is not answered.
+        base['notice'] = legal_issues.MISSING_ISSUE_NOTICE.format(
+            questions='، '.join(r['question'] for r in missing_issues),
+            laws='، '.join(dict.fromkeys(f"«{r['missing_law']}»" for r in missing_issues)))
     if not hits and investigation:
         missing = sorted({m for sq in investigation['subquestions'] for m in sq['laws_missing']})
         if missing:
@@ -1671,6 +1810,9 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
         question_data += f'\n(السؤال بالفصحى: {formal})'
     if investigation:
         question_data += '\n' + matching.model_note(investigation)
+    note = legal_issues.model_note(issue_results, analysis['parts'])
+    if note:
+        question_data += '\n' + note
     gap = NOT_IN_DATABASE.get(area['key']) if area else None
     if gap and not investigation:
         # Only the general law is held: answer the parts its articles cover, and nothing from the missing special law.
@@ -1748,6 +1890,8 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
             abstention = 'governing_law_not_in_database'
     base['abstention'] = abstention
     base['findings'] = matching.findings(answer, in_context, investigation)
+    kinds = validation.get('claim_support') or {}
+    base['claim_support'] = [kinds.get(c['text'], 'explanation') for c in answer['claims']]
     # Where the answer failed, kept apart: the evidence (retrieval), the model's abstention, or the citation checks.
     raw_claims = len(raw.get('claims') or []) if isinstance(raw, dict) else 0
     sufficiency = matching.sufficiency(investigation) if investigation else ('sufficient' if in_context else 'none')

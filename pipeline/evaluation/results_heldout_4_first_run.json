@@ -1,0 +1,802 @@
+{
+ "summary": {
+  "scenarios": 30,
+  "domain_recall_mean": 0.8,
+  "domain_recall_full": "24/30",
+  "scenarios_with_extra_domains": 8,
+  "forbidden_domain_found": 0,
+  "expected_article_top5": "15/22",
+  "evidence_precision_mean": 0.62,
+  "evidence_has_expected": "16/22",
+  "missing_law_handled": "29/30",
+  "follow_up_ok": "27/30",
+  "median_seconds": 0.4
+ },
+ "results": [
+  {
+   "id": "m_fired_pregnant",
+   "group": null,
+   "seconds": 1.2,
+   "error": null,
+   "domains_found": [
+    "dismissal"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 2,
+   "evidence_precision": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16265,
+    16302
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_notice_month",
+   "group": null,
+   "seconds": 0.46,
+   "error": null,
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_trial_three",
+   "group": null,
+   "seconds": 0.48,
+   "error": null,
+   "domains_found": [
+    "dismissal"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16273
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_salary_half",
+   "group": null,
+   "seconds": 0.48,
+   "error": null,
+   "domains_found": [
+    "wages"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 5,
+   "evidence_precision": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16283
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_overtime_friday",
+   "group": null,
+   "seconds": 1.0,
+   "error": null,
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 5,
+   "evidence_precision": 0.11,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16295
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_leave_cash",
+   "group": null,
+   "seconds": 0.54,
+   "error": null,
+   "domains_found": [
+    "annual_leave",
+    "debt",
+    "working_conditions"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [
+    "debt",
+    "working_conditions"
+   ],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16295,
+    16297
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_injury_factory",
+   "group": null,
+   "seconds": 0.4,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "work_injury"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": 0.75,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_earnest_car",
+   "group": null,
+   "seconds": 0.64,
+   "error": null,
+   "domains_found": [
+    "contract"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13443
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_contractor_left",
+   "group": null,
+   "seconds": 0.4,
+   "error": null,
+   "domains_found": [
+    "contract"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 10,
+   "evidence_precision": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13573
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_phone_defect",
+   "group": null,
+   "seconds": 0.44,
+   "error": null,
+   "domains_found": [
+    "consumer"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    17405
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_bike_stolen",
+   "group": null,
+   "seconds": 0.3,
+   "error": null,
+   "domains_found": [
+    "theft_fraud"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 0.75,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    15261
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_fake_investment",
+   "group": null,
+   "seconds": 0.52,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "debt",
+    "intellectual_property"
+   ],
+   "domain_recall": 0.0,
+   "extra_domains": [
+    "debt",
+    "intellectual_property"
+   ],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": "sufficient",
+   "follow_ups": [
+    "هل استُخدمت في الوصول إلى الاختراع موارد جهة أخرى (تمويل أو أدوات أو معلومات جامعة أو صاحب عمل)؟ وهل يوجد اتفاق خطي على ملكيته؟"
+   ],
+   "follow_up_ok": false,
+   "provisions": 2,
+   "subquestions": [
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "invention_owner",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "m_knife_threat",
+   "group": null,
+   "seconds": 0.17,
+   "error": null,
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_defend_brother",
+   "group": null,
+   "seconds": 1.01,
+   "error": null,
+   "domains_found": [
+    "theft_fraud",
+    "work_injury"
+   ],
+   "domain_recall": 0.0,
+   "extra_domains": [
+    "theft_fraud",
+    "work_injury"
+   ],
+   "forbidden_found": [],
+   "expected_rank": 3,
+   "evidence_precision": 0.22,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    15200
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_insult_street",
+   "group": null,
+   "seconds": 0.2,
+   "error": null,
+   "domains_found": [
+    "defamation"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    15054
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_insta_threat",
+   "group": null,
+   "seconds": 0.21,
+   "error": null,
+   "domains_found": [
+    "data_privacy",
+    "threats"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [
+    "data_privacy"
+   ],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_cheque_returned",
+   "group": null,
+   "seconds": 0.3,
+   "error": null,
+   "domains_found": [
+    "cheque"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 0.93,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    17572
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_cant_pay_loan",
+   "group": null,
+   "seconds": 0.61,
+   "error": null,
+   "domains_found": [
+    "debt"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 0.12,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13101
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_custody_father",
+   "group": null,
+   "seconds": 0.0,
+   "error": null,
+   "domains_found": [
+    "personal_status"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "law_not_in_database",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_inheritance_land",
+   "group": null,
+   "seconds": 0.0,
+   "error": null,
+   "domains_found": [
+    "personal_status"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "law_not_in_database",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_landlord_evict",
+   "group": null,
+   "seconds": 0.0,
+   "error": null,
+   "domains_found": [
+    "tenancy_eviction"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "law_not_in_database",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_uni_grades",
+   "group": null,
+   "seconds": 0.01,
+   "error": null,
+   "domains_found": [
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "governing_law_not_in_database",
+   "missing_handled": true,
+   "sufficiency": "none",
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": [
+    [
+     "university_rules",
+     "not_indexed"
+    ]
+   ]
+  },
+  {
+   "id": "m_prize_team_uni",
+   "group": null,
+   "seconds": 0.48,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [
+    "university"
+   ],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13582,
+    14322
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": "sufficient",
+   "follow_ups": [
+    "هل نظّمت الجامعة المسابقة أم جهة خارجية؟ وهل لها شروط مكتوبة؟",
+    "هل اتفق أعضاء الفريق أو نصّت شروط المسابقة على طريقة توزيع الجائزة؟"
+   ],
+   "follow_up_ok": true,
+   "provisions": 2,
+   "subquestions": [
+    [
+     "prize_owner",
+     "found"
+    ],
+    [
+     "organizer",
+     "depends_on_document"
+    ],
+    [
+     "team_split",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "m_design_client",
+   "group": null,
+   "seconds": 0.37,
+   "error": null,
+   "domains_found": [
+    "contract"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_invention_home",
+   "group": null,
+   "seconds": 0.49,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "debt",
+    "intellectual_property"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [
+    "debt"
+   ],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": "sufficient",
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 1,
+   "subquestions": [
+    [
+     "agreement",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "m_two_parts",
+   "group": null,
+   "seconds": 0.33,
+   "error": null,
+   "domains_found": [
+    "debt",
+    "lease"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [
+    "debt"
+   ],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "governing_law_not_in_database",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_vague",
+   "group": null,
+   "seconds": 0.05,
+   "error": null,
+   "domains_found": [],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": false,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": false,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_follow_reverse_theft",
+   "group": null,
+   "seconds": 0.3,
+   "error": null,
+   "domains_found": [
+    "theft_fraud"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 0.75,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    15261
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_follow_detail",
+   "group": null,
+   "seconds": 0.46,
+   "error": null,
+   "domains_found": [
+    "assault"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "forbidden_found": [],
+   "expected_rank": 1,
+   "evidence_precision": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    15194,
+    15195
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "m_misleading_bank_draw",
+   "group": null,
+   "seconds": 0.38,
+   "error": null,
+   "domains_found": [
+    "debt"
+   ],
+   "domain_recall": 0.0,
+   "extra_domains": [
+    "debt"
+   ],
+   "forbidden_found": [],
+   "expected_rank": null,
+   "evidence_precision": null,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": false,
+   "provisions": 0,
+   "subquestions": []
+  }
+ ]
+}
