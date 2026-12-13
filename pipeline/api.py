@@ -91,6 +91,7 @@ def load_config():
     if path.exists():
         for line in path.read_text(encoding='utf-8-sig').splitlines():
             key, sep, value = line.strip().partition('=')
+            key = key.strip()
             if sep and key in ('OPENAI_API_KEY', 'OPENAI_REASONING_MODEL', 'OPENAI_FALLBACK_MODEL', 'OPENAI_EMBEDDING_MODEL', 'GROQ_API_KEY', 'GROQ_MODEL', 'GROQ_TIMEOUT', 'GROQ_REASONING_EFFORT', 'GROQ_MAX_WAIT', 'GROQ_TEMPERATURE', 'GROQ_FALLBACK_MODELS', 'GROQ_MAX_TOKENS', 'LAW_ALLOW_UNVERIFIED', 'LAW_AI_PROVIDER', 'OLLAMA_URL', 'OLLAMA_MODEL', 'OLLAMA_NUM_CTX', 'OLLAMA_NUM_PREDICT', 'OLLAMA_KEEP_ALIVE', 'OLLAMA_TIMEOUT', 'LAW_CONTEXT_CHARS', 'LAW_CONTEXT_ITEMS', 'LAW_DB_PATH', 'LAW_EMBED_MODEL', 'LAW_VECTOR_DB_PATH', 'LAW_ENABLE_SEMANTIC', 'LAW_SEMANTIC_MIN_SCORE', 'LAW_LEGACY_AI_ENABLED', 'LAW_API_TOKEN'):
                 os.environ.setdefault(key, value.strip().strip('"\''))
 
