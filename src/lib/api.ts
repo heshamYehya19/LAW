@@ -18,6 +18,8 @@ export interface Hit {
     versionId: number; url: string; listTitle: string | null; listPageUrl: string | null; sourceName: string; sourceKey: string;
     versionNo: number; sha256: string; retrievedAt: string; isCurrent: boolean;
   };
+  /** Set by the assistant: 'verified' only after human review; everything else is shown as unverified. */
+  evidenceStatus?: 'verified' | 'unverified';
 }
 
 export interface SearchResult {
@@ -96,7 +98,7 @@ export function isVerifiedHit(h: Hit) {
 /* ---------- Versioned backend contract: contracts/backend/openapi.yaml (/api/v1) ---------- */
 
 export interface Page<T> { items: T[]; page: number; page_size: number; total: number; notice?: string }
-export interface Readiness { database: string; openai_configured: boolean; model_access_verified: boolean }
+export interface Readiness { database: string; openai_configured: boolean; model_access_verified: boolean; provider?: string | null; model?: string | null }
 export interface DataQuality {
   documentsDiscovered: number; documentsDownloaded: number; legislation: number; articlesLive: number; articlesVerified: number;
   articlesUnverified: number; ocrArticlesAwaitingVerification: number; articlesSuperseded: number; needsOcr: number; extractionFailed: number; lastIngestion: string | null;
@@ -108,7 +110,11 @@ export interface AssistantAnswer {
   retrieval: 'keyword_fts5' | 'keyword_vector_rrf' | string; retrieval_fallback?: string | null; model_fallback?: boolean;
   /** The server already validated this answer to the same question earlier in this run. */
   cached?: boolean;
+  evidence_disclosure?: { verified_sources: number; unverified_sources: number; notice: string | null } | null;
+  provider?: string | null; model?: string | null;
 }
+/** Options for one assistant request. `context` holds up to 3 earlier user questions of the same conversation. */
+export interface AssistantOptions { context?: string[]; providerConsent?: boolean; onProgress?: (p: AssistantProgress) => void; signal?: AbortSignal }
 /** Progress of a streamed answer. `claims` only ever holds sentences that passed the server's citation checks. */
 export interface AssistantProgress { sources: Hit[]; claims: Claim[] }
 export interface CompareChange { operation: 'equal' | 'replace' | 'delete' | 'insert'; before: string; after: string }
@@ -121,11 +127,14 @@ export function apiErrorCode(e: unknown): string | null {
 }
 
 /** Reads the SSE answer as it arrives: `sources`, then `claims` as they are checked, then the authoritative `answer`. */
-async function assistantStream(question: string, onProgress?: (p: AssistantProgress) => void, signal?: AbortSignal): Promise<AssistantAnswer> {
+async function assistantStream(question: string, { context = [], providerConsent = false, onProgress, signal }: AssistantOptions = {}): Promise<AssistantAnswer> {
   if (!navigator.onLine) throw new ApiError('offline');
+  // The server accepts at most 3 context entries of 1–500 characters each.
+  const ctx = context.map((c) => c.trim().slice(0, 500)).filter(Boolean).slice(-3);
   let r: Response;
   try {
-    r = await fetch('/api/v1/assistant/stream', { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' }, body: JSON.stringify({ question }) });
+    r = await fetch('/api/v1/assistant/stream', { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      body: JSON.stringify({ question, context: ctx, provider_consent: providerConsent }) });
   } catch (e) { if ((e as Error).name === 'AbortError') throw e; throw new ApiError('unavailable'); }
   const ct = r.headers.get('content-type') ?? '';
   if (!r.ok) throw new ApiError(ct.includes('json') ? 'http' : 'unavailable', r.status, ct.includes('json') ? await r.json() : null);

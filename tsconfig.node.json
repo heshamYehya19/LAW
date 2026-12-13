@@ -4,6 +4,13 @@
     "target": "es2023",
     "lib": ["ES2023"],
     "types": ["node"],
+    /* The project folder may itself be named node_modules, which hides ./node_modules from TypeScript lookup. */
+    "typeRoots": ["./node_modules/@types", "./node_modules"],
+    "paths": {
+      "vite": ["./node_modules/vite/dist/node/index.d.ts"],
+      "@vitejs/plugin-react": ["./node_modules/@vitejs/plugin-react/dist/index.d.ts"],
+      "*": ["./node_modules/@types/*", "./node_modules/*"]
+    },
     "skipLibCheck": true,
 
     /* Bundler mode */

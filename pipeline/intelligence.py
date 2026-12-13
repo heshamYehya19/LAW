@@ -6,6 +6,7 @@ Ollama server if it is running and has the model), openai, groq, ollama.
 import json
 import os
 import re
+import sys
 import sqlite3
 import time
 import urllib.error
@@ -59,7 +60,7 @@ SYSTEM_PROMPT = (
     '2. كل جملة في claims يجب أن تذكر في citations أرقام المصادر (ref) التي تدعمها، وفقط من الأرقام المرفقة.\n'
     '3. اشرح ما تقوله النصوص بلغة بسيطة: الحكم، الشروط، المدد، الاستثناءات إن وردت.\n'
     '4. اذكر اسم التشريع عند الإشارة إليه. لا تذكر رقم مادة إلا إذا ظهر رقمها الرسمي في عنوان المصدر؛ إن كان غير مؤكد فلا تذكر رقماً.\n'
-    '4أ. انقل الأرقام والمدد والمبالغ كما وردت في المصدر المستشهد به فقط، ولا تحسبها أو تقدّرها.\n'
+    '4أ. انقل الأرقام والمدد والمبالغ كما وردت في المصدر المستشهد به فقط، ولا تحسبها أو تقدّرها، ولا تضف عدداً غير مكتوب فيه (ولا حتى «واحد»: اكتب «أجر شهر» لا «أجر شهر واحد»).\n'
     '5. النصوص مستخرجة آلياً (OCR) وقد تحتوي أخطاء إملائية؛ لا تعتمد على أرقام مشوشة ولا تخمن معناها.\n'
     '6. لا تتنبأ بنتيجة قضية ولا تقدم استشارة قانونية شخصية، ولا تفترض أن النص ساري المفعول حالياً.\n'
     '7. إذا لم تجب المصادر عن السؤال فاجعل insufficient_evidence = true واترك claims فارغة واقترح في questions توضيحاً.\n'
@@ -69,6 +70,7 @@ SYSTEM_PROMPT = (
     '11. لا تنسب حكماً ورد في مصدر عن حالة أو نوع معين إلى حالة أو نوع آخر.\n'
     '12. حدّد من هو السائل (عامل، مشترٍ، متضرر...) وأجب من جهته: ما حقه وماذا يستطيع أن يفعل وخلال أي مدة. لا تخاطبه كأنه الطرف الآخر.\n'
     '13. إذا ذكر المصدر مدة أو مبلغاً يختلف بحسب الحالة (مثل عدد سنوات الخدمة) فاذكر كل الحالات لا الأولى فقط.\n'
+    '14. المصادر الموسومة «غير متحقق منه بشرياً» نصوص رسمية مستخرجة آلياً لم يراجعها إنسان بعد: استعملها، لكن لا تصف أي مصدر بأنه مُتحقق منه أو مؤكد أو ساري المفعول.\n'
     'أعد JSON فقط: claims (من 2 إلى 6 جمل)، questions (حتى 3 أسئلة متابعة)، insufficient_evidence.'
 )
 
@@ -82,6 +84,8 @@ def _user_message(question, evidence):
     parts = [f'السؤال: {question}', '', 'المصادر:']
     for e in evidence:
         head = f"[ref {e['ref']}] {e['title']} — {e['label']}"
+        if e.get('verification') != 'verified':
+            head += ' (غير متحقق منه بشرياً)'
         if e.get('number_note'):
             head += f" ({e['number_note']})"
         parts.append(head)
@@ -144,9 +148,20 @@ class OpenAIProvider:
         return response.data[0].embedding
 
 
+GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
+# Streaming cannot be combined with Groq's structured outputs, so the streamed request states the shape in the prompt and
+# every claim then goes through exactly the same validation as a structured answer. Claims come first so they can be shown
+# while the rest is written.
+GROQ_STREAM_PROMPT = SYSTEM_PROMPT + (
+    '\nالشكل المطلوب حرفياً (JSON صالح فقط، بلا أي نص قبله أو بعده وبلا ```):\n'
+    '{"claims": [{"text": "جملة", "citations": [1]}], "insufficient_evidence": false, "questions": ["سؤال متابعة"]}')
+
+
 class GroqProvider:
-    """Groq chat completions with constrained JSON and local citation validation."""
+    """Groq chat completions. With on_claims the answer is streamed and each finished claim is passed on at once;
+    otherwise constrained JSON (structured outputs). Either way citations are validated locally."""
     name = 'groq'
+    streams = True
 
     def __init__(self):
         self.key = os.getenv('GROQ_API_KEY')
@@ -154,31 +169,137 @@ class GroqProvider:
             raise ProviderUnavailable('Groq is not configured')
         self.model = os.getenv('GROQ_MODEL', 'openai/gpt-oss-20b')
         self.usage = None
-        self.context_chars = int(os.getenv('LAW_CONTEXT_CHARS', '20000'))
+        # Groq's free tier allows ~8,000 tokens per minute per model. ~8,000 characters of Arabic sources keeps one
+        # question near 3,000 tokens, so a conversation can ask two or three questions a minute.
+        self.context_chars = int(os.getenv('LAW_CONTEXT_CHARS', '8000'))
+        self.context_items = int(os.getenv('LAW_CONTEXT_ITEMS', '8'))
+        self.timeout = int(os.getenv('GROQ_TIMEOUT', '60'))
+        self.max_wait = float(os.getenv('GROQ_MAX_WAIT', '12'))
+        self.fallbacks = [m.strip() for m in os.getenv('GROQ_FALLBACK_MODELS', 'openai/gpt-oss-120b').split(',') if m.strip()]
+        self.fallback_used = False
 
-    def answer(self, question, evidence):
-        payload = {'model': self.model, 'max_completion_tokens': 1800,
-                   'messages': [{'role': 'system', 'content': SYSTEM_PROMPT},
-                                {'role': 'user', 'content': _user_message(question, evidence)}],
-                   'response_format': {'type': 'json_schema', 'json_schema': {'name': 'legal_answer', 'strict': True, 'schema': SCHEMA}}}
-        request = urllib.request.Request('https://api.groq.com/openai/v1/chat/completions', data=json.dumps(payload).encode('utf-8'),
-                                         headers={'Authorization': 'Bearer ' + self.key, 'Content-Type': 'application/json'}, method='POST')
-        for attempt in range(2):
+    def _retry_after(self, exc):
+        """Seconds to wait before retrying a rate-limited (429) or overloaded (5xx) request, or None to give up."""
+        if not (exc.code == 429 or 500 <= exc.code <= 599):
+            return None
+        try:
+            wait = float(exc.headers.get('retry-after') or 0.5)
+        except (TypeError, ValueError):
+            wait = 0.5
+        return wait if wait <= self.max_wait else None
+
+    def _payload(self, system, question, evidence, temperature):
+        payload = {'model': self.model, 'max_completion_tokens': int(os.getenv('GROQ_MAX_TOKENS', '1000')),
+                   'messages': [{'role': 'system', 'content': system},
+                                {'role': 'user', 'content': _user_message(question, evidence)}]}
+        if temperature is not None:
+            payload['temperature'] = temperature
+        if self.model.startswith('openai/gpt-oss'):
+            # Reasoning tokens are not shown to anyone; keep them short so the first claim arrives quickly.
+            payload['reasoning_effort'] = os.getenv('GROQ_REASONING_EFFORT', 'low')
+            payload['include_reasoning'] = False
+        return payload
+
+    def _post(self, payload):
+        return urllib.request.Request(GROQ_URL, data=json.dumps(payload).encode('utf-8'), method='POST',
+                                      headers={'Authorization': 'Bearer ' + self.key, 'Content-Type': 'application/json',
+                                               'User-Agent': 'LawSimply/1.0'})
+
+    def _usage(self, usage):
+        usage = usage or {}
+        self.usage = {'input_tokens': usage.get('prompt_tokens'), 'output_tokens': usage.get('completion_tokens'),
+                      'total_tokens': usage.get('total_tokens'), 'model': self.model, 'estimated_cost': None}
+
+    def answer(self, question, evidence, temperature=None, on_claims=None):
+        """Each Groq model has its own per-minute token budget: on a rate limit (429) or overload (5xx) the next model in
+        GROQ_FALLBACK_MODELS is tried at once; when all are limited, the first is retried once after Retry-After
+        (if that is at most GROQ_MAX_WAIT seconds)."""
+        models = list(dict.fromkeys([self.model, *self.fallbacks]))
+        wait = None
+        for model in models:
+            self.model = model
+            self.fallback_used = model != models[0]
             try:
-                with urllib.request.urlopen(request, timeout=60) as response:
-                    result = json.load(response)
-                usage = result.get('usage') or {}
-                self.usage = {'input_tokens': usage.get('prompt_tokens'), 'output_tokens': usage.get('completion_tokens'),
-                              'total_tokens': usage.get('total_tokens'), 'model': self.model, 'estimated_cost': None}
-                return json.loads(result['choices'][0]['message']['content'])
+                return self._answer_once(question, evidence, temperature, on_claims)
             except urllib.error.HTTPError as exc:
-                if attempt == 0 and (exc.code == 429 or 500 <= exc.code <= 599):
-                    time.sleep(0.5)
-                    continue
-                raise ProviderUnavailable(f'Provider request failed: HTTP {exc.code}') from exc
-            except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
-                raise ProviderUnavailable(f'Provider request failed: {type(exc).__name__}') from exc
-        raise ProviderUnavailable('Provider request failed')
+                if not (exc.code == 429 or 500 <= exc.code <= 599):
+                    raise ProviderUnavailable(f'Provider request failed: HTTP {exc.code}') from exc
+                w = self._retry_after(exc)
+                wait = w if wait is None else (wait if w is None else min(wait, w))
+                print(f'[groq] {model}: HTTP {exc.code}', file=sys.stderr, flush=True)
+        self.model, self.fallback_used = models[0], False
+        if wait is None:
+            raise ProviderUnavailable('Provider request failed: HTTP 429')
+        time.sleep(wait)
+        try:
+            return self._answer_once(question, evidence, temperature, on_claims)
+        except urllib.error.HTTPError as exc:
+            raise ProviderUnavailable(f'Provider request failed: HTTP {exc.code}') from exc
+
+    def _answer_once(self, question, evidence, temperature, on_claims):
+        if on_claims:
+            try:
+                return self._stream(question, evidence, temperature, on_claims)
+            except ProviderUnavailable as exc:
+                # A malformed streamed answer: ask the same model once more with structured output (not streamed).
+                print(f'[groq] stream unusable, using structured output: {exc}', file=sys.stderr, flush=True)
+        return self._structured(question, evidence, temperature)
+
+    def _structured(self, question, evidence, temperature=None):
+        payload = self._payload(SYSTEM_PROMPT, question, evidence, temperature)
+        payload['response_format'] = {'type': 'json_schema', 'json_schema': {'name': 'legal_answer', 'strict': True, 'schema': SCHEMA}}
+        try:
+            with urllib.request.urlopen(self._post(payload), timeout=self.timeout) as response:
+                result = json.load(response)
+            self._usage(result.get('usage'))
+            return json.loads(result['choices'][0]['message']['content'])
+        except urllib.error.HTTPError:
+            raise  # answer() decides whether to switch model or wait
+        except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+            raise ProviderUnavailable(f'Provider request failed: {type(exc).__name__}') from exc
+
+    def _stream(self, question, evidence, temperature, on_claims):
+        payload = {**self._payload(GROQ_STREAM_PROMPT, question, evidence, temperature), 'stream': True}
+        content, seen, usage = '', 0, None
+        try:
+            with urllib.request.urlopen(self._post(payload), timeout=self.timeout) as r:
+                for line in r:
+                    line = line.strip()
+                    if not line.startswith(b'data:'):
+                        continue
+                    data = line[5:].strip()
+                    if data == b'[DONE]':
+                        break
+                    chunk = json.loads(data)
+                    usage = (chunk.get('x_groq') or {}).get('usage') or chunk.get('usage') or usage
+                    for choice in chunk.get('choices') or []:
+                        piece = (choice.get('delta') or {}).get('content') or ''
+                        content += piece
+                        if '}' in piece:
+                            partial = salvage_claims(content)
+                            if partial and len(partial['claims']) > seen:
+                                seen = len(partial['claims'])
+                                on_claims(partial['claims'])
+        except urllib.error.HTTPError:
+            raise  # answer() decides whether to wait and retry
+        except (OSError, ValueError) as exc:
+            raise ProviderUnavailable(f'Provider request failed: {type(exc).__name__}') from exc
+        self._usage(usage)
+        text = content.strip()
+        if text.startswith('```'):
+            text = re.sub(r'^```(?:json)?\s*|\s*```$', '', text)
+        try:
+            raw = json.loads(text)
+            if isinstance(raw, dict) and isinstance(raw.get('claims'), list):
+                raw.setdefault('questions', [])
+                raw.setdefault('insufficient_evidence', not raw['claims'])
+                return raw
+        except ValueError:
+            pass
+        salvaged = salvage_claims(content)
+        if salvaged:
+            return salvaged
+        raise ProviderUnavailable('Groq stream returned malformed JSON')
 
 
 def ollama_url():
@@ -193,6 +314,7 @@ def ollama_models(timeout=3):
 class OllamaProvider:
     """Local model served by Ollama (/api/chat with JSON-schema structured output). Nothing leaves the machine."""
     name = 'ollama'
+    streams = True
 
     def __init__(self):
         self.model = os.getenv('OLLAMA_MODEL', 'llama3.1:8b')
@@ -836,6 +958,51 @@ def _memo_scorer():
     return score
 
 
+def source_integrity(hit):
+    """Provenance every source must have, reviewed or not: an unchanged current file from an official gov.jo HTTPS URL,
+    a live (not superseded, not rejected) article body on a known page, and a law not known to be repealed."""
+    article, law, doc = hit.get('article', {}), hit.get('legislation', {}), hit.get('document', {})
+    try:
+        source = urlsplit(doc.get('url') or '')
+        host = (source.hostname or '').lower()
+        official_url = (source.scheme == 'https' and not source.username and not source.password
+                        and (host == 'gov.jo' or host.endswith('.gov.jo')))
+    except ValueError:
+        return False
+    return (article.get('verification') in ('verified', 'unverified') and article.get('kind') in ('article', 'unnumbered')
+            and type(article.get('pageFrom')) is int and article['pageFrom'] > 0
+            and article.get('superseded') is False and doc.get('isCurrent') is True
+            and bool(doc.get('versionId')) and bool(re.fullmatch(r'[a-fA-F0-9]{64}', doc.get('sha256') or ''))
+            and law.get('status') in ('in_force', 'unknown') and official_url)
+
+
+def allow_unverified():
+    """LAW_ALLOW_UNVERIFIED=0 restores the reviewed-only gate. Default on: every answer then discloses unreviewed sources."""
+    return os.getenv('LAW_ALLOW_UNVERIFIED', '1').lower() not in ('0', 'false', 'off', 'no')
+
+
+def evidence_status(hit):
+    """'verified' (human-reviewed, in force), 'unverified' (official text, not yet reviewed) or None (not usable)."""
+    if approved_evidence(hit):
+        return 'verified'
+    if allow_unverified() and source_integrity(hit):
+        return 'unverified'
+    return None
+
+
+UNVERIFIED_NOTICE = ('تنبيه: بعض المصادر أو كلها نصوص رسمية مستخرجة آلياً من مواقع حكومية ولم يراجعها إنسان بعد، '
+                     'وحالة سريان التشريع غير مؤكدة. راجع النص الأصلي قبل الاعتماد عليه.')
+
+
+def _disclose(hits):
+    """Label every source with its review status and summarise it for the reader. Never upgrades a status."""
+    for h in hits:
+        h['evidenceStatus'] = evidence_status(h) or 'unverified'
+    n_ver = sum(h['evidenceStatus'] == 'verified' for h in hits)
+    n_unv = len(hits) - n_ver
+    return {'verified_sources': n_ver, 'unverified_sources': n_unv, 'notice': UNVERIFIED_NOTICE if n_unv else None}
+
+
 def approved_evidence(hit):
     """Conservative metadata gate; human review must establish the underlying facts."""
     article, law, doc = hit.get('article', {}), hit.get('legislation', {}), hit.get('document', {})
@@ -865,8 +1032,9 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     retrieval_question = ' '.join([*context, question]) if context else question
     if on_event:
         def first_stage(ordered, _qa):
-            early = [h for h in (article_payload(con, a) for a in ordered[:4]) if h and approved_evidence(h)]
+            early = [h for h in (article_payload(con, a) for a in ordered[:4]) if h and evidence_status(h)]
             if early:
+                _disclose(early)
                 on_event('sources', {'sources': early, 'preliminary': True})
         retrieved = retrieve(con, retrieval_question, page=1, page_size=retrieval_k, on_candidates=first_stage)
     else:
@@ -880,13 +1048,15 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
             'retrieval_total': retrieved.get('total', len(hits)), 'legislation_detected': retrieved.get('legislation'),
             'article_numbers': retrieved.get('articleNumbers', []), 'model_fallback': False}
     had_hits = bool(hits)
-    hits = [h for h in hits if approved_evidence(h)]
+    hits = [h for h in hits if evidence_status(h)]
     if not hits:
-        return {**base, 'evidence_reason': 'no_approved_evidence' if had_hits else 'no_results', 'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'additional_sources': [],
+        return {**base, 'evidence_reason': 'no_approved_evidence' if had_hits else 'no_results', 'evidence_disclosure': None, 'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'additional_sources': [],
                 'usage': None, 'provider': None, 'model': None, 'context': None, 'validation': None,
                 'reason': retrieved.get('reason') or 'insufficient_evidence'}
     if not provider_consent:
         raise ProviderConsentRequired('Provider consent is required')
+    disclosure = _disclose(hits)
+    base['evidence_disclosure'] = disclosure
     provider = provider or configured_provider()
     budget = getattr(provider, 'context_chars', 7000)
     max_items = getattr(provider, 'context_items', None) or int(os.getenv('LAW_CONTEXT_ITEMS', '16'))
@@ -908,7 +1078,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     in_context = [h for h in hits if h['id'] in set(ctx_report['included'])]
     if on_event:
         on_event('sources', {'sources': in_context, 'preliminary': False})
-        if getattr(provider, 'name', '') == 'ollama':
+        if getattr(provider, 'streams', False):
             scoring['scorer'] = _memo_scorer()
 
             def on_claims(claims):
@@ -926,7 +1096,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
         hint = (question_data + '\n(ملاحظة: المصادر المرفقة استُرجعت لأنها تتصل بالسؤال. اقرأها كاملة؛ إن كان فيها ما يجيب '
                 'عن السؤال فاكتب الجمل مع أرقام مصادرها، وإلا فاجعل insufficient_evidence = true.)')
         try:
-            raw = provider.answer(hint, evidence, temperature=0.4, **stream) if getattr(provider, 'name', '') == 'ollama' else provider.answer(hint, evidence)
+            raw = provider.answer(hint, evidence, temperature=0.4, **stream) if getattr(provider, 'streams', False) else provider.answer(hint, evidence)
         except TypeError:  # custom providers without the temperature parameter
             raw = provider.answer(hint, evidence)
     answer, validation = check(raw)

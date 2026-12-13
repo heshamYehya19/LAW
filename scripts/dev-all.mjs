@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pythonInvocation } from './python.mjs';
+import { nodeEnv } from './vite.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const viteBin = join(root, 'node_modules', 'vite', 'bin', 'vite.js');
@@ -18,7 +19,7 @@ const python = pythonInvocation(['-m', 'pipeline.api', '--port', '8787']);
 const children = [
   { name: 'api', proc: spawn(python.command, python.args, { cwd: root, stdio: 'inherit' }) },
   // Run Vite's own entry with this Node binary: no shell, so the PID we hold is the real server.
-  { name: 'vite', proc: spawn(process.execPath, [viteBin], { cwd: root, stdio: 'inherit' }) },
+  { name: 'vite', proc: spawn(process.execPath, [viteBin], { cwd: root, stdio: 'inherit', env: nodeEnv() }) },
 ];
 
 let stopping = false;

@@ -31,7 +31,10 @@ const WHY: Record<string, string> = {
   answer_unavailable: 'لم يتمكن الخادم من إنتاج شرح موثّق الاستشهادات (النموذج غير مهيأ أو فشل التحقق من الاستشهادات).',
   rate_limited: 'تجاوزت عدد الطلبات المسموح به للشرح بالذكاء الاصطناعي. حاول بعد دقيقة.',
   unauthorized: 'الخادم يتطلب رمز دخول للشرح بالذكاء الاصطناعي.',
+  provider_consent_required: 'الشرح بالذكاء الاصطناعي يحتاج موافقتك على إرسال السؤال والمواد المسترجعة إلى مزوّد النموذج (انظر أسفل الصفحة).',
 };
+const CONSENT_KEY = 'lawsimply.aiConsent';
+const readConsent = () => { try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch { return false; } };
 
 function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
   const toast = useToast();
@@ -61,7 +64,10 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
         {ai && <Badge>{RETRIEVAL_LABEL[ai.retrieval] ?? ai.retrieval}</Badge>}
         {hits.some((h) => h.article.verification !== 'verified') && <Badge tone="gold">نصوص غير متحقق منها بشرياً</Badge>}
       </div>
-      <Section n={1} title="ملخص الإجابة"><p>{summary}</p></Section>
+      <Section n={1} title="ملخص الإجابة">
+        <p>{summary}</p>
+        {ai?.evidence_disclosure?.notice && <p className="mt-3 rounded-xl bg-gold-300/15 ring-1 ring-gold-300 p-3 text-sm" role="note"><Icon name="info" className="w-4 h-4 inline text-gold-600 me-1" />{ai.evidence_disclosure.notice}</p>}
+      </Section>
       <Section n={2} title="الوقائع كما وردت في سؤالك"><blockquote className="border-s-4 border-gold-300 ps-4 text-ink-900">{a.question}</blockquote></Section>
       {hits.length > 0 && <>
         <Section n={3} title="الشرح المبسّط" tone={ai ? 'ai' : 'plain'}>
@@ -127,7 +133,12 @@ export function AssistantPage({ initial }: { initial?: string }) {
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
   const [health, setHealth] = useState<Readiness | null>(null);
+  const [consent, setConsent] = useState(readConsent);
   const endRef = useRef<HTMLDivElement>(null);
+  // Earlier questions of this conversation, sent as context so follow-ups («وكم التعويض؟») are understood.
+  const asked = useRef<string[]>([]);
+  const giveConsent = () => { try { localStorage.setItem(CONSENT_KEY, '1'); } catch { /* storage unavailable */ } setConsent(true); };
+  const newConversation = () => { asked.current = []; setTurns([]); };
   const speech = useSpeechInput((t) => setQ(t));
   const history = loadHistory().slice(0, 6);
 
@@ -143,12 +154,14 @@ export function AssistantPage({ initial }: { initial?: string }) {
     const id = Date.now().toString(36);
     setTurns((ts) => [...ts, { id, q: question }]);
     setQ(''); setBusy(true);
+    const context = asked.current.slice(-3);
+    asked.current = [...asked.current, question];
     try {
       try {
         const toAnswer = (hits: Answer['hits'], ai?: AssistantAnswer): Answer => ({ id, question, topic: detectTopic(question), hits, terms: [], reason: ai?.insufficient_evidence ? 'insufficient_evidence' : null, createdAt: new Date().toISOString(), mode: ai?.retrieval ?? 'keyword_vector_rrf' });
-        const ai = await v1.assistant(question, ({ sources, claims }) => {
+        const ai = await v1.assistant(question, { context, providerConsent: readConsent(), onProgress: ({ sources, claims }) => {
           if (sources.length) patch(id, { answer: toAnswer(sources), mode: { kind: 'ai', writing: true, ai: { claims, questions: [], insufficient_evidence: false, sources, retrieval: 'keyword_vector_rrf' } } });
-        });
+        } });
         const answer = toAnswer(ai.sources, ai);
         patch(id, { answer, mode: { kind: 'ai', ai } });
         pushHistory(answer);
@@ -171,7 +184,7 @@ export function AssistantPage({ initial }: { initial?: string }) {
             <ul className="mt-2 space-y-1.5 text-ink-500">
               <li className="flex justify-between">الخادم {health ? <Badge tone="green">متصل</Badge> : <Badge tone="red">غير متصل</Badge>}</li>
               <li className="flex justify-between">قاعدة البيانات {health?.database === 'ready' ? <Badge tone="green">جاهزة</Badge> : <Badge>—</Badge>}</li>
-              <li className="flex justify-between">الشرح بالذكاء الاصطناعي {health?.openai_configured ? <Badge tone="green">مهيأ</Badge> : <Badge>غير مهيأ</Badge>}</li>
+              <li className="flex justify-between">الشرح بالذكاء الاصطناعي {health?.openai_configured ? <Badge tone="green">مهيأ{health.provider ? ` (${health.provider})` : ''}</Badge> : <Badge>غير مهيأ</Badge>}</li>
             </ul>
           </div>
           {history.length > 0 && (
@@ -210,7 +223,14 @@ export function AssistantPage({ initial }: { initial?: string }) {
           <div ref={endRef} />
         </div>
 
-        <form className="sticky bottom-4 mt-8 card p-2 flex items-end gap-2 no-print" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
+        {!consent && (
+          <div className="mt-8 card p-4 text-sm leading-7 no-print" role="region" aria-label="الموافقة على الشرح بالذكاء الاصطناعي">
+            <p>لكتابة شرح مبسّط نرسل سؤالك والمواد القانونية المسترجعة إلى مزوّد نموذج الذكاء الاصطناعي{health?.provider ? ` (${health.provider})` : ''}. لا نرسل اسمك أو أي بيانات أخرى. بدون موافقتك نعرض النصوص المسترجعة فقط.</p>
+            <button className="btn-primary mt-3" onClick={giveConsent}>أوافق على إرسال السؤال للشرح</button>
+          </div>
+        )}
+        {turns.length > 0 && <div className="mt-6 flex justify-end no-print"><button className="btn-ghost text-sm" onClick={newConversation} disabled={busy}>محادثة جديدة</button></div>}
+        <form className="sticky bottom-4 mt-4 card p-2 flex items-end gap-2 no-print" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
           <label htmlFor="aq" className="sr-only">سؤالك</label>
           <textarea id="aq" rows={1} value={q} maxLength={500} onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(q); } }}

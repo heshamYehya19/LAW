@@ -5,6 +5,9 @@
     "lib": ["ES2023", "DOM"],
     "module": "esnext",
     "types": ["vite/client"],
+    /* The project folder may itself be named node_modules, which hides ./node_modules from TypeScript lookup. */
+    "typeRoots": ["./node_modules/@types", "./node_modules"],
+    "paths": { "*": ["./node_modules/@types/*", "./node_modules/*"] },
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
 

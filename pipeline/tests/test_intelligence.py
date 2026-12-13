@@ -7,7 +7,7 @@ import io
 from pathlib import Path
 from unittest.mock import patch
 
-from pipeline.intelligence import InvalidCitations, answer_question, validate_answer, rank_hybrid, GroqProvider, ProviderUnavailable, ProviderConsentRequired, approved_evidence
+from pipeline.intelligence import InvalidCitations, answer_question, validate_answer, rank_hybrid, GroqProvider, ProviderUnavailable, ProviderConsentRequired, approved_evidence, evidence_status, UNVERIFIED_NOTICE
 from pipeline.embeddings import open_index, build_index
 
 
@@ -21,6 +21,15 @@ def reviewed_hit():
             'article': {'label': 'المادة 1', 'text': 'نص', 'verification': 'verified', 'verifiedBy': 'reviewer',
                         'verifiedAt': '2026-01-01', 'kind': 'article', 'number': 1, 'pageFrom': 2, 'superseded': False},
             'document': {'url': 'https://www.moj.gov.jo/test.pdf', 'versionId': 1, 'isCurrent': True, 'sha256': 'a' * 64}}
+
+
+def official_unverified_hit(identifier=1):
+    h = reviewed_hit()
+    h['id'] = identifier
+    h['legislation'].update(status='unknown')
+    h['article'].update(verification='unverified', verifiedBy=None, verifiedAt=None, kind='unnumbered', number=None,
+                        text='يستحق العامل اجازة سنوية بأجر كامل مدتها اربعة عشر يوما عن كل سنة خدمة')
+    return h
 
 
 class FakeProvider:
@@ -42,7 +51,7 @@ class RecoveredCorpusTests(unittest.TestCase):
         self.addCleanup(con.close)
         cases = Path(__file__).resolve().parents[1] / 'evaluation' / 'diagnostic_unreviewed.jsonl'
         question = json.loads(cases.read_text(encoding='utf-8').splitlines()[0])['question']
-        with patch.dict(os.environ, {'LAW_ENABLE_SEMANTIC': '0'}), patch('pipeline.intelligence.configured_provider') as provider:
+        with patch.dict(os.environ, {'LAW_ENABLE_SEMANTIC': '0', 'LAW_ALLOW_UNVERIFIED': '0'}), patch('pipeline.intelligence.configured_provider') as provider:
             result = answer_question(con, question, provider_consent=True)
         self.assertTrue(result['insufficient_evidence'])
         self.assertEqual(result['evidence_reason'], 'no_approved_evidence')
@@ -132,6 +141,80 @@ class IntelligenceTests(unittest.TestCase):
             self.assertEqual(mode, 'keyword_vector_rrf')
             self.assertIsNone(fallback)
         corpus.close()
+
+    def test_unverified_official_text_is_used_and_disclosed(self):
+        answer = {'claims': [{'text': 'يستحق العامل اجازة سنوية بأجر كامل مدتها اربعة عشر يوما', 'citations': [1]}], 'questions': [], 'insufficient_evidence': False}
+        provider = FakeProvider(answer)
+        with patch('pipeline.intelligence.retrieve', return_value={'hits': [official_unverified_hit()]}), patch.dict(os.environ, {'LAW_ENABLE_SEMANTIC': '0', 'LAW_ALLOW_UNVERIFIED': '1'}):
+            result = answer_question(None, 'سؤال قانوني', provider, provider_consent=True)
+        self.assertTrue(provider.called)
+        self.assertFalse(result['insufficient_evidence'])
+        self.assertEqual(result['sources'][0]['evidenceStatus'], 'unverified')
+        self.assertEqual(result['evidence_disclosure'], {'verified_sources': 0, 'unverified_sources': 1, 'notice': UNVERIFIED_NOTICE})
+
+    def test_unverified_text_never_counts_as_verified(self):
+        self.assertEqual(evidence_status(reviewed_hit()), 'verified')
+        with patch.dict(os.environ, {'LAW_ALLOW_UNVERIFIED': '1'}):
+            self.assertEqual(evidence_status(official_unverified_hit()), 'unverified')
+            for path, key, value in [('legislation', 'status', 'repealed'), ('article', 'verification', 'rejected'), ('article', 'superseded', True),
+                                     ('article', 'kind', 'preamble'), ('document', 'url', 'https://example.com/a.pdf'), ('document', 'sha256', None)]:
+                h = official_unverified_hit()
+                h[path][key] = value
+                self.assertIsNone(evidence_status(h), (path, key, value))
+        with patch.dict(os.environ, {'LAW_ALLOW_UNVERIFIED': '0'}):
+            self.assertIsNone(evidence_status(official_unverified_hit()))
+
+    def test_groq_stream_passes_each_finished_claim_and_validates(self):
+        text = json.dumps({'claims': [{'text': 'أولى', 'citations': [1]}, {'text': 'ثانية', 'citations': [1]}], 'insufficient_evidence': False, 'questions': ['؟']}, ensure_ascii=False)
+        pieces = [text[i:i + 7] for i in range(0, len(text), 7)]
+        body = ''.join('data: ' + json.dumps({'choices': [{'delta': {'content': p}}]}) + '\n\n' for p in pieces)
+        body += 'data: ' + json.dumps({'choices': [], 'x_groq': {'usage': {'prompt_tokens': 5, 'completion_tokens': 9, 'total_tokens': 14}}}) + '\n\ndata: [DONE]\n\n'
+        seen = []
+        with patch.dict(os.environ, {'GROQ_API_KEY': 'test-key'}), patch('pipeline.intelligence.urllib.request.urlopen', return_value=io.BytesIO(body.encode())) as post:
+            provider = GroqProvider()
+            raw = provider.answer('سؤال', [], on_claims=lambda c: seen.append(len(c)))
+        self.assertTrue(json.loads(post.call_args[0][0].data)['stream'])
+        self.assertEqual(seen, [1, 2])
+        self.assertEqual([c['text'] for c in raw['claims']], ['أولى', 'ثانية'])
+        self.assertEqual(provider.usage['total_tokens'], 14)
+
+    def test_groq_malformed_stream_falls_back_to_structured(self):
+        result = {'claims': [{'text': 'نص', 'citations': [1]}], 'questions': [], 'insufficient_evidence': False}
+        bad = io.BytesIO(('data: ' + json.dumps({'choices': [{'delta': {'content': 'لا أعرف'}}]}) + '\n\ndata: [DONE]\n\n').encode())
+        good = io.BytesIO(json.dumps({'choices': [{'message': {'content': json.dumps(result)}}], 'usage': {}}).encode())
+        with patch.dict(os.environ, {'GROQ_API_KEY': 'test-key'}), patch('pipeline.intelligence.urllib.request.urlopen', side_effect=[bad, good]):
+            self.assertEqual(GroqProvider().answer('سؤال', [], on_claims=lambda c: None), result)
+
+    def test_groq_rate_limit_waits_for_retry_after_then_streams(self):
+        import urllib.error
+        text = json.dumps({'claims': [{'text': 'أولى', 'citations': [1]}], 'insufficient_evidence': False, 'questions': []}, ensure_ascii=False)
+        ok = io.BytesIO(('data: ' + json.dumps({'choices': [{'delta': {'content': text}}]}) + '\n\ndata: [DONE]\n\n').encode())
+        limited = urllib.error.HTTPError('u', 429, 'rate', {'retry-after': '2'}, None)
+        with patch.dict(os.environ, {'GROQ_API_KEY': 'test-key', 'GROQ_FALLBACK_MODELS': ''}), patch('pipeline.intelligence.urllib.request.urlopen', side_effect=[limited, ok]), \
+                patch('pipeline.intelligence.time.sleep') as sleep:
+            raw = GroqProvider().answer('سؤال', [], on_claims=lambda c: None)
+        sleep.assert_called_once_with(2.0)
+        self.assertEqual(raw['claims'][0]['text'], 'أولى')
+
+    def test_groq_long_rate_limit_is_unavailable(self):
+        import urllib.error
+        limited = urllib.error.HTTPError('u', 429, 'rate', {'retry-after': '50'}, None)
+        with patch.dict(os.environ, {'GROQ_API_KEY': 'test-key', 'GROQ_FALLBACK_MODELS': 'b'}), patch('pipeline.intelligence.urllib.request.urlopen', side_effect=[limited, limited]):
+            with self.assertRaises(ProviderUnavailable):
+                GroqProvider().answer('سؤال', [], on_claims=lambda c: None)
+
+    def test_groq_rate_limit_switches_to_fallback_model_at_once(self):
+        import urllib.error
+        text = json.dumps({'claims': [{'text': 'أولى', 'citations': [1]}], 'insufficient_evidence': False, 'questions': []}, ensure_ascii=False)
+        ok = io.BytesIO(('data: ' + json.dumps({'choices': [{'delta': {'content': text}}]}) + '\n\ndata: [DONE]\n\n').encode())
+        limited = urllib.error.HTTPError('u', 429, 'rate', {'retry-after': '30'}, None)
+        with patch.dict(os.environ, {'GROQ_API_KEY': 'test-key', 'GROQ_MODEL': 'a', 'GROQ_FALLBACK_MODELS': 'b'}), \
+                patch('pipeline.intelligence.urllib.request.urlopen', side_effect=[limited, ok]) as post, patch('pipeline.intelligence.time.sleep') as sleep:
+            provider = GroqProvider()
+            provider.answer('سؤال', [], on_claims=lambda c: None)
+        sleep.assert_not_called()
+        self.assertEqual(json.loads(post.call_args[0][0].data)['model'], 'b')
+        self.assertEqual((provider.model, provider.fallback_used), ('b', True))
 
     def test_missing_groq_key_is_unavailable(self):
         with patch.dict(os.environ, {'GROQ_API_KEY': ''}), self.assertRaises(ProviderUnavailable):
