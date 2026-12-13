@@ -190,14 +190,50 @@ class AnnualLeaveFocusTests(unittest.TestCase):
 
 
 class LatencySettingsTests(unittest.TestCase):
-    def test_groq_fails_fast_and_has_a_second_model_family(self):
+    def test_groq_fails_fast_and_keeps_its_fallback_model(self):
         import os
         from pipeline.intelligence import GroqProvider
         env = {k: v for k, v in os.environ.items() if not k.startswith('GROQ_')}
         with patch.dict(os.environ, {**env, 'GROQ_API_KEY': 'test-key'}, clear=True):
             p = GroqProvider()
         self.assertEqual(p.timeout, 20)
-        self.assertEqual(p.fallbacks, ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile'])
+        self.assertEqual(p.fallbacks, ['openai/gpt-oss-120b'])
+        self.assertEqual(p.context_chars, 5000)
+        self.assertFalse(p.retry_on_abstention)
+
+    def test_a_fallback_model_the_account_cannot_use_is_skipped(self):
+        import io, os, urllib.error
+        from pipeline.intelligence import GroqProvider
+        def err(code):
+            return urllib.error.HTTPError('u', code, 'x', {'retry-after': '0'}, io.BytesIO(b''))
+        ok = {'claims': [], 'questions': [], 'insufficient_evidence': True}
+        with patch.dict(os.environ, {'GROQ_API_KEY': 'k', 'GROQ_MODEL': 'a', 'GROQ_FALLBACK_MODELS': 'b,c'}):
+            p = GroqProvider()
+        with patch.object(GroqProvider, '_answer_once', side_effect=[err(429), err(404), ok]) as call:
+            self.assertEqual(p.answer('q', []), ok)  # a: rate-limited, b: not available, c: answers
+        self.assertEqual(call.call_count, 3)
+        with patch.object(GroqProvider, '_answer_once', side_effect=[err(401)]):
+            with self.assertRaises(Exception):
+                p.answer('q', [])  # the primary model failing for another reason (e.g. a bad key) is reported
+
+    def test_groq_is_asked_once_when_it_abstains(self):
+        from pipeline.intelligence import answer_question
+        hit = {'id': 7, 'legislation': {'id': 5, 'title': 'قانون'}, 'article': {'verification': 'unverified', 'text': 'نص', 'label': 'مادة'}}
+
+        class Abstains:
+            name, streams, context_chars, context_items, retry_on_abstention = 'groq', False, 3000, 4, False
+            calls = 0
+
+            def answer(self, q, ev, **k):
+                Abstains.calls += 1
+                return {'claims': [], 'questions': [], 'insufficient_evidence': True}
+        with patch('pipeline.intelligence._retrieve_situation', return_value={'hits': [hit], 'concepts': []}), \
+                patch('pipeline.intelligence.evidence_status', return_value='unverified_official'), \
+                patch('pipeline.intelligence.build_context', return_value=([{'ref': 1, 'id': 7, 'title': 'قانون', 'text': 'نص'}], {'included': [7]})), \
+                patch('pipeline.intelligence._live_ids', return_value={7}):
+            out = answer_question(None, 'سؤال عام', provider=Abstains(), provider_consent=True)
+        self.assertEqual(Abstains.calls, 1)
+        self.assertFalse(out['validation']['retried_after_abstention'])
 
     def test_answers_report_stage_timings(self):
         from pipeline.intelligence import answer_question
@@ -220,3 +256,66 @@ class LatencySettingsTests(unittest.TestCase):
         self.assertTrue({'retrieval_ms', 'model_ms', 'validation_ms', 'total_ms'} <= set(t))
         self.assertGreaterEqual(t['total_ms'], t['model_ms'])
         self.assertEqual(len(out['claims']), 1)
+
+
+class PrizeTaxAndNoEvidenceTests(unittest.TestCase):
+    def test_prize_tax_questions_go_to_the_income_tax_law(self):
+        for q in ['فزت بمسابقة على مستوى الأردن هل عليها ضريبة؟', 'ربحت جائزة بسحب، بدفع عليها ضريبة؟', 'هل على اليانصيب ضريبة دخل؟']:
+            with self.subTest(q):
+                area = detect_area(q)
+                self.assertEqual(area['key'], 'prize_tax')
+                self.assertEqual(area['laws'], ('قانون ضريبة الدخل',))
+                self.assertIn('الجوائز واليانصيب', area['terms'])
+
+    def test_other_tax_or_competition_questions_are_not_captured(self):
+        self.assertIsNone(detect_area('كم ضريبة المبيعات على الملابس؟'))
+        self.assertNotEqual((detect_area('فزت بمسابقة بالجامعة، شو لازم أعمل؟') or {}).get('key'), 'prize_tax')
+        self.assertEqual(detect_area('صاحب العمل رافض يعطيني إجازتي السنوية')['key'], 'annual_leave')
+
+    def test_no_evidence_gives_a_plain_explanation_and_no_legal_conclusion(self):
+        from pipeline.intelligence import answer_question
+        hit = {'id': 7, 'legislation': {'id': 5, 'title': 'قانون الجمارك'}, 'article': {'verification': 'unverified',
+               'text': 'ترد الرسوم الجمركية والضرائب الأخرى', 'label': 'مادة'}}
+
+        class Abstains:
+            name, streams, context_chars, context_items = 'fake', False, 3000, 4
+
+            def answer(self, q, ev, **k):
+                return {'claims': [], 'questions': [], 'insufficient_evidence': True}
+        with patch('pipeline.intelligence._retrieve_situation', return_value={'hits': [hit], 'concepts': []}), \
+                patch('pipeline.intelligence.evidence_status', return_value='unverified_official'), \
+                patch('pipeline.intelligence.build_context', return_value=([{'ref': 1, 'id': 7, 'title': 'قانون الجمارك', 'text': hit['article']['text']}],
+                                                                          {'included': [7]})), \
+                patch('pipeline.intelligence._live_ids', return_value={7}):
+            out = answer_question(None, 'كم ضريبة المبيعات على الملابس؟', provider=Abstains(), provider_consent=True)
+        self.assertEqual(out['claims'], [])
+        self.assertTrue(out['insufficient_evidence'])
+        self.assertIn('لم نجد في النصوص المتوفرة لدينا مادة تجيب مباشرة عن سؤالك', out['notice'])
+        self.assertIn('قانون الجمارك', out['notice'])
+        self.assertNotIn('ضريبة المبيعات', out['notice'])  # the notice states no rule of its own
+
+
+class DocumentGroundingTests(unittest.TestCase):
+    EV = [{'ref': 1, 'id': 9, 'title': 'قانون ضريبة الدخل',
+           'text': 'يلتزم كل شخص له مصدر دخل او اكثر خاضع للضريبة بتقديم الإقرار الضريبي وفق النموذج المعتمد لدى الدائرة'}]
+
+    def _run(self, text):
+        from pipeline.intelligence import sanitize_answer
+        with patch('pipeline.intelligence._live_ids', return_value={9}):
+            return sanitize_answer({'claims': [{'text': text, 'citations': [1]}], 'questions': [], 'insufficient_evidence': False}, self.EV)
+
+    def test_a_document_the_source_does_not_name_is_dropped(self):
+        out, report = self._run('يجب عليك تقديم الإقرار الضريبي لدى الدائرة مع إرفاق وثيقة تثبت حصولك على الجائزة.')
+        self.assertEqual(out['claims'], [])
+        self.assertEqual(report['dropped'][0]['reason'], 'document_not_in_source')
+
+    def test_the_same_claim_without_the_invented_document_is_kept(self):
+        out, _ = self._run('يلتزم كل شخص له دخل خاضع للضريبة بتقديم الإقرار الضريبي وفق النموذج المعتمد لدى الدائرة.')
+        self.assertEqual(len(out['claims']), 1)
+
+    def test_a_document_the_source_names_is_allowed(self):
+        from pipeline.intelligence import _documents_not_in
+        ev = [{'text': 'يقدم صاحب العمل جواباً مرفقاً به المستندات والبيانات التي تثبت وفاءه بالأجور'}]
+        self.assertEqual(_documents_not_in('أرفق المستندات التي تثبت دفع الأجر', ev), [])
+        self.assertEqual(_documents_not_in('أرفق الوثائق التي تثبت الجائزة', [{'text': 'الوثيقة الرسمية'}]), [])
+        self.assertEqual(_documents_not_in('يمكنك طلب مخالصة من الدائن لتوثيق ما تم سداده', [{'text': 'المخالصة'}]), [])  # a verb

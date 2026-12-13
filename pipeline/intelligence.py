@@ -15,7 +15,8 @@ from urllib.parse import urlsplit
 from typing import Protocol
 
 from .search import article_payload
-from .situations import (AREA_FOCUS, MISSING_LAW_NAMES, MISSING_LAW_NOTICE, NEWER_LAW_NOTICE, NO_DIRECT_TEXT_NOTICE, NOT_IN_DATABASE,
+from .situations import (AREA_FOCUS, MISSING_LAW_NAMES, MISSING_LAW_NOTICE, NEWER_LAW_NOTICE, NO_DIRECT_TEXT_NOTICE, NO_EVIDENCE_NOTICE,
+                         NOT_IN_DATABASE,
                          detect_area, heading_match, law_ids)
 from .embeddings import DEFAULT_INDEX, DEFAULT_MODEL, vector_search
 from .arabic import article_blocks, index_text, normalize, to_western_digits
@@ -186,6 +187,9 @@ class GroqProvider:
     otherwise constrained JSON (structured outputs). Either way citations are validated locally."""
     name = 'groq'
     streams = True
+    # Groq models do not show the spurious abstention seen with small local models, and a second request would double
+    # the tokens counted against the per-minute limit. An abstention is shown as such (with a plain explanation).
+    retry_on_abstention = False
 
     def __init__(self):
         self.key = os.getenv('GROQ_API_KEY')
@@ -193,15 +197,16 @@ class GroqProvider:
             raise ProviderUnavailable('Groq is not configured')
         self.model = os.getenv('GROQ_MODEL', 'openai/gpt-oss-20b')
         self.usage = None
-        # Groq's free tier allows ~8,000 tokens per minute per model. ~8,000 characters of Arabic sources keeps one
-        # question near 3,000 tokens, so a conversation can ask two or three questions a minute.
-        self.context_chars = int(os.getenv('LAW_CONTEXT_CHARS', '8000'))
+        # Groq's free tier allows ~8,000 tokens per minute per model. 5,000 characters of sources keeps one question near
+        # 2,500 tokens (the retrieval benchmarks keep the same expected articles in context as with 8,000), so a demo can
+        # ask about three questions a minute per model before a rate limit.
+        self.context_chars = int(os.getenv('LAW_CONTEXT_CHARS', '5000'))
         self.context_items = int(os.getenv('LAW_CONTEXT_ITEMS', '8'))
         # Fail fast: an unreachable Groq gives way to the retrieval-only answer (sources shown at once) instead of a
-        # minute of waiting. Each Groq model has its own rate limit, so a second family is added to the chain.
+        # minute of waiting. Each Groq model has its own rate limit; a fallback model the account cannot use is skipped.
         self.timeout = int(os.getenv('GROQ_TIMEOUT', '20'))
         self.max_wait = float(os.getenv('GROQ_MAX_WAIT', '12'))
-        self.fallbacks = [m.strip() for m in os.getenv('GROQ_FALLBACK_MODELS', 'openai/gpt-oss-120b,llama-3.3-70b-versatile').split(',') if m.strip()]
+        self.fallbacks = [m.strip() for m in os.getenv('GROQ_FALLBACK_MODELS', 'openai/gpt-oss-120b').split(',') if m.strip()]
         self.fallback_used = False
 
     def _retry_after(self, exc):
@@ -250,7 +255,11 @@ class GroqProvider:
                 return self._answer_once(question, evidence, temperature, on_claims)
             except urllib.error.HTTPError as exc:
                 if not (exc.code == 429 or 500 <= exc.code <= 599):
-                    raise ProviderUnavailable(f'Provider request failed: HTTP {exc.code}') from exc
+                    if model == models[0]:
+                        raise ProviderUnavailable(f'Provider request failed: HTTP {exc.code}') from exc
+                    # A fallback model this account cannot use (404/400/403): try the next one instead of failing.
+                    print(f'[groq] {model}: HTTP {exc.code}, skipped', file=sys.stderr, flush=True)
+                    continue
                 w = self._retry_after(exc)
                 wait = w if wait is None else (wait if w is None else min(wait, w))
                 print(f'[groq] {model}: HTTP {exc.code}', file=sys.stderr, flush=True)
@@ -822,6 +831,19 @@ _LEAD_FILLER = re.compile(r'^\s*(?:حسناً|حسنًا|حسنا|بالتأكي
 _STATUS_WORDS = re.compile(r'\s*\(?\s*(?:ال)?(?:غير\s+)?(?:الم|م)?(?:تحق[قّ]?[ةه]?|متحق[قّ]?[ةه]?)\s+(?:منه[اـ]?|من)\s*(?:ال)?بشري(?:اً|ا|ًا)?\s*\)?')
 
 
+# Kinds of document a claim may tell the reader to provide (normalized stems). Each must occur in a cited source.
+# Noun forms only: the verb «لتوثيق» (to record) is not a document.
+_DOCUMENT_STEMS = {'وثيقه': ('وثيق', 'وثايق'), 'وثايق': ('وثيق', 'وثايق'), 'مستند': ('مستند',), 'شهاده': ('شهاد',),
+                   'شهادات': ('شهاد',), 'ايصال': ('ايصال',), 'فاتور': ('فاتور',)}
+
+
+def _documents_not_in(text, cited_ev):
+    """Document words of a claim (وثيقة، مستند، شهادة، إيصال، فاتورة) that none of its cited sources mentions."""
+    claim = normalize(text)
+    sources = ' '.join(normalize(e.get('text', '')) for e in cited_ev)
+    return sorted({stem for stem, forms in _DOCUMENT_STEMS.items() if stem in claim and not any(f in sources for f in forms)})
+
+
 def clean_claim_text(text: str) -> str:
     """Remove a leading filler word («حسناً.») and any «(غير) متحقق منه بشرياً» wording from a claim. Only these
     words are removed; the claim then goes through every citation, number and grounding check unchanged."""
@@ -900,6 +922,12 @@ def sanitize_answer(raw, evidence, con=None, question=''):
                     report['citations_reattributed'] = report.get('citations_reattributed', 0) + 1
             if missing:
                 report['dropped'].append({'text': text[:200], 'reason': 'number_not_in_source', 'numbers': missing})
+                continue
+            docs = _documents_not_in(text, cited_ev)
+            if docs:
+                # Like a number, a required document must be named by the cited text: «أرفق وثيقة تثبت الجائزة» was
+                # stated for an article that only says a return must be filed.
+                report['dropped'].append({'text': text[:200], 'reason': 'document_not_in_source', 'documents': docs})
                 continue
             garbled = garbled_ratios(text)
             if garbled:
@@ -1385,7 +1413,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     raw = provider.answer(question_data, evidence, **stream)
     timings['model_ms'] = round((time.perf_counter() - t_model) * 1000)
     retried = False
-    if _abstained(raw) and evidence:
+    if _abstained(raw) and evidence and getattr(provider, 'retry_on_abstention', True):
         # Small models sometimes return the empty abstention for answerable questions (observed with llama3.1:8b on
         # identical input). Ask once more; the model may abstain again, and any answer is validated like the first.
         retried = True
@@ -1410,6 +1438,9 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
         gap = NOT_IN_DATABASE.get(area['key'])
         base['notice'] = NO_DIRECT_TEXT_NOTICE.format(label=area['label'], laws='، '.join(searched),
                                                       gap=f'، وقد ينظمه «{gap}» غير الموجود في قاعدة بياناتنا' if gap else '')
+    elif answer['insufficient_evidence'] and not answer['claims'] and in_context:
+        searched = list(dict.fromkeys(h['legislation']['title'] for h in in_context))[:3]
+        base['notice'] = NO_EVIDENCE_NOTICE.format(laws='، '.join(searched))
     return {**base, **answer, 'sources': in_context,
             'additional_sources': [h for h in hits if h['id'] not in set(ctx_report['included'])],
             'usage': getattr(provider, 'usage', None), 'model_fallback': getattr(provider, 'fallback_used', False),
