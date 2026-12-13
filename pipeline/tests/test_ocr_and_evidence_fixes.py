@@ -141,3 +141,82 @@ class EvidenceFilterTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class AnswerQualityTests(unittest.TestCase):
+    def test_status_wording_and_filler_are_removed_from_claims(self):
+        from pipeline.intelligence import clean_claim_text
+        raw = ('حسناً. وفقاً للمادة غير المتحقة من بشرياً من قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته، '
+               'إذا لم تبلغ مدة خدمة العامل السنة فيحق له إجازة.')
+        self.assertEqual(clean_claim_text(raw), 'وفقاً لقانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته، '
+                                                'إذا لم تبلغ مدة خدمة العامل السنة فيحق له إجازة.')
+        self.assertEqual(clean_claim_text('يحق للعامل إجازة (غير متحقق منه بشرياً).'), 'يحق للعامل إجازة.')
+        legal = 'لكل عامل الحق في إجازة سنوية مدتها أربعة عشر يوماً.'
+        self.assertEqual(clean_claim_text(legal), legal)
+
+    def test_prompt_carries_no_verification_label(self):
+        from pipeline.intelligence import _user_message
+        msg = _user_message('سؤال', [{'ref': 1, 'title': 'قانون العمل', 'label': 'مادة', 'verification': 'unverified', 'text': 'نص'}])
+        self.assertNotIn('متحقق', msg)
+
+    def test_cleaned_claims_still_pass_every_citation_check(self):
+        from pipeline.intelligence import sanitize_answer
+        ev = [{'ref': 1, 'id': 7, 'title': 'قانون العمل', 'text': 'لكل عامل الحق باجازة سنوية بأجر كامل لمدة أربعة عشر يوما عن كل سنة خدمة'}]
+        raw = {'claims': [{'text': 'حسناً. لكل عامل الحق في إجازة سنوية بأجر كامل أربعة عشر يوما عن كل سنة خدمة.', 'citations': [1]},
+                          {'text': 'حسناً. للعامل إجازة ثلاثين يوما.', 'citations': [1]},
+                          {'text': 'حسناً.', 'citations': [1]}], 'questions': [], 'insufficient_evidence': False}
+        with patch('pipeline.intelligence._live_ids', return_value={7}):
+            out, report = sanitize_answer(raw, ev)
+        self.assertEqual([c['text'][:12] for c in out['claims']], ['لكل عامل الح'])
+        self.assertEqual(report['claims_received'], 3)
+
+
+class AnnualLeaveFocusTests(unittest.TestCase):
+    def test_annual_leave_question_has_its_own_area(self):
+        self.assertEqual(detect_area('صاحب العمل رافض يعطيني إجازتي السنوية، شو حقي؟')['key'], 'annual_leave')
+        self.assertEqual(detect_area('أنا موظف حكومي، كم يوم إجازتي السنوية؟')['key'], 'civil_service')
+        self.assertEqual(detect_area('بدي إجازة مرضية')['key'], 'working_conditions')
+
+    def test_other_leave_types_never_reach_the_model(self):
+        area = detect_area('صاحب العمل رافض يعطيني إجازتي السنوية')
+        hits = [_hit(1, 'لكل عامل الحق في اجازة مدتها أربعة عشر يوماً في السنة مدفوعة الأجر لأداء فريضة الحج'),
+                _hit(2, 'لكل عامل الحق باجازة سنوية بأجر كامل لمدة أربعة عشر يوما'),
+                _hit(3, 'للمرأة العاملة اجازة امومة'),
+                _hit(4, 'يعتبر باطلا كل اتفاق يقضي بتنازل العامل عن اجازته السنوية'),
+                _hit(5, 'لا يجوز لصاحب العمل أنهاء خدمة العامل أو توجيه إشعار إليه لإنهاء خدمته في أي من الحالات التاليه : '
+                        'المرأة العاملة الحامل خلال اجازة الأمومة، العامل المكلف بخدمة العلم في أثناء قيامه بتلك الخدمة، '
+                        'العامل في أثناء اجازته السنوية أو المرضية أو الاجازة الممنوحة له لأغراض الحج')]
+        self.assertEqual([h['id'] for h in filter_area_evidence(hits, area)], [2, 4])
+
+
+class LatencySettingsTests(unittest.TestCase):
+    def test_groq_fails_fast_and_has_a_second_model_family(self):
+        import os
+        from pipeline.intelligence import GroqProvider
+        env = {k: v for k, v in os.environ.items() if not k.startswith('GROQ_')}
+        with patch.dict(os.environ, {**env, 'GROQ_API_KEY': 'test-key'}, clear=True):
+            p = GroqProvider()
+        self.assertEqual(p.timeout, 20)
+        self.assertEqual(p.fallbacks, ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile'])
+
+    def test_answers_report_stage_timings(self):
+        from pipeline.intelligence import answer_question
+        hit = {'id': 7, 'legislation': {'id': 81, 'title': 'قانون العمل'}, 'article': {'verification': 'unverified',
+               'text': 'لكل عامل الحق باجازة سنوية بأجر كامل لمدة أربعة عشر يوما عن كل سنة خدمة', 'label': 'مادة'}}
+
+        class P:
+            name, streams, context_chars, context_items = 'fake', False, 3000, 4
+
+            def answer(self, q, ev, **k):
+                return {'claims': [{'text': 'لكل عامل الحق في إجازة سنوية بأجر كامل أربعة عشر يوما عن كل سنة خدمة', 'citations': [1]}],
+                        'questions': [], 'insufficient_evidence': False}
+        with patch('pipeline.intelligence._retrieve_situation', return_value={'hits': [hit], 'concepts': []}), \
+                patch('pipeline.intelligence.evidence_status', return_value='unverified_official'), \
+                patch('pipeline.intelligence.build_context', return_value=([{'ref': 1, 'id': 7, 'title': 'قانون العمل', 'text': hit['article']['text']}],
+                                                                          {'included': [7]})), \
+                patch('pipeline.intelligence._live_ids', return_value={7}):
+            out = answer_question(None, 'صاحب العمل رافض يعطيني إجازتي السنوية', provider=P(), provider_consent=True)
+        t = out['validation']['timings']
+        self.assertTrue({'retrieval_ms', 'model_ms', 'validation_ms', 'total_ms'} <= set(t))
+        self.assertGreaterEqual(t['total_ms'], t['model_ms'])
+        self.assertEqual(len(out['claims']), 1)

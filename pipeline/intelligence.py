@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from typing import Protocol
 
 from .search import article_payload
-from .situations import MISSING_LAW_NAMES, MISSING_LAW_NOTICE, NO_DIRECT_TEXT_NOTICE, NOT_IN_DATABASE, detect_area, law_ids
+from .situations import AREA_FOCUS, MISSING_LAW_NAMES, MISSING_LAW_NOTICE, NO_DIRECT_TEXT_NOTICE, NOT_IN_DATABASE, detect_area, law_ids
 from .embeddings import DEFAULT_INDEX, DEFAULT_MODEL, vector_search
 from .arabic import article_blocks, index_text, normalize, to_western_digits
 from .dialect import restate
@@ -74,7 +74,7 @@ SYSTEM_PROMPT = (
     '11. لا تنسب حكماً ورد في مصدر عن حالة أو نوع معين إلى حالة أو نوع آخر.\n'
     '12. حدّد من هو السائل (عامل، مشترٍ، متضرر...) وأجب من جهته: ما حقه وماذا يستطيع أن يفعل وخلال أي مدة. لا تخاطبه كأنه الطرف الآخر.\n'
     '13. إذا ذكر المصدر مدة أو مبلغاً يختلف بحسب الحالة (مثل عدد سنوات الخدمة) فاذكر كل الحالات لا الأولى فقط.\n'
-    '14. المصادر الموسومة «غير متحقق منه بشرياً» نصوص رسمية مستخرجة آلياً لم يراجعها إنسان بعد: استعملها، لكن لا تصف أي مصدر بأنه مُتحقق منه أو مؤكد أو ساري المفعول.\n'
+    '14. لا تصف أي مصدر بأنه متحقق منه أو غير متحقق منه أو مؤكد أو ساري المفعول، ولا تبدأ أي جملة بتمهيد مثل «حسناً» أو «بالتأكيد».\n'
     '15. situation: جملة واحدة تلخص وقائع السائل كما ذكرها هو، بلا أي حكم قانوني أو رقم من عندك.\n'
     '16. لكل جملة في claims حدد kind: right (حق للسائل أو حكم لصالحه)، step (خطوة عملية يفعلها: دعوى، شكوى، طلب، إشعار)، '
     'deadline (مدة أو موعد)، document (وثيقة أو إثبات مطلوب)، where (الجهة أو المحكمة المختصة)، rule (حكم آخر ذو صلة). '
@@ -86,8 +86,16 @@ SYSTEM_PROMPT = (
 
 
 # Local CPU model: fewer sentences, and the verdict before the follow-up questions so generation can stop there.
-OLLAMA_PROMPT = SYSTEM_PROMPT.replace('من 2 إلى 6 جمل', 'من 2 إلى 4 جمل')
-OLLAMA_SCHEMA = {**SCHEMA, 'properties': {k: SCHEMA['properties'][k] for k in ('claims', 'insufficient_evidence', 'questions')},
+OLLAMA_PROMPT = SYSTEM_PROMPT.replace('claims (من 3 إلى 8 جمل)', 'claims (من 2 إلى 5 جمل)')
+assert OLLAMA_PROMPT != SYSTEM_PROMPT
+# Bounded arrays: without maxItems llama3.1:8b on CPU was observed repeating a citation (1, 1, 1, ...) until the token
+# limit. The bounds only shape generation; every claim is still validated in full afterwards.
+_OLLAMA_CLAIM = {**SCHEMA['properties']['claims']['items'],
+                 'properties': {**SCHEMA['properties']['claims']['items']['properties'],
+                                'citations': {'type': 'array', 'items': {'type': 'integer'}, 'minItems': 1, 'maxItems': 3}}}
+OLLAMA_SCHEMA = {**SCHEMA, 'properties': {'claims': {'type': 'array', 'items': _OLLAMA_CLAIM, 'minItems': 1, 'maxItems': 5},
+                                          'insufficient_evidence': SCHEMA['properties']['insufficient_evidence'],
+                                          'questions': {'type': 'array', 'items': {'type': 'string'}, 'maxItems': 2}},
                  'required': ['claims', 'questions', 'insufficient_evidence']}
 
 
@@ -95,8 +103,8 @@ def _user_message(question, evidence):
     parts = [f'السؤال: {question}', '', 'المصادر:']
     for e in evidence:
         head = f"[ref {e['ref']}] {e['title']} — {e['label']}"
-        if e.get('verification') != 'verified':
-            head += ' (غير متحقق منه بشرياً)'
+        # Review status is disclosed to the reader by the app (evidence_disclosure), never by the model: a label in the
+        # prompt was copied into answers as «وفقاً للمادة غير المتحقة من بشرياً».
         if e.get('number_note'):
             head += f" ({e['number_note']})"
         parts.append(head)
@@ -185,9 +193,11 @@ class GroqProvider:
         # question near 3,000 tokens, so a conversation can ask two or three questions a minute.
         self.context_chars = int(os.getenv('LAW_CONTEXT_CHARS', '8000'))
         self.context_items = int(os.getenv('LAW_CONTEXT_ITEMS', '8'))
-        self.timeout = int(os.getenv('GROQ_TIMEOUT', '60'))
+        # Fail fast: an unreachable Groq gives way to the retrieval-only answer (sources shown at once) instead of a
+        # minute of waiting. Each Groq model has its own rate limit, so a second family is added to the chain.
+        self.timeout = int(os.getenv('GROQ_TIMEOUT', '20'))
         self.max_wait = float(os.getenv('GROQ_MAX_WAIT', '12'))
-        self.fallbacks = [m.strip() for m in os.getenv('GROQ_FALLBACK_MODELS', 'openai/gpt-oss-120b').split(',') if m.strip()]
+        self.fallbacks = [m.strip() for m in os.getenv('GROQ_FALLBACK_MODELS', 'openai/gpt-oss-120b,llama-3.3-70b-versatile').split(',') if m.strip()]
         self.fallback_used = False
 
     def _retry_after(self, exc):
@@ -722,6 +732,25 @@ def _support(claim_words, source_words):
     return sum(1 for w in claim_words if w in source_words or any(s.startswith(w) or w.startswith(s) for s in source_words if len(s) >= 4 and len(w) >= 4)) / len(claim_words)
 
 
+# Model filler and review-status wording that belongs to the app's disclosure, not to a legal sentence.
+_LEAD_FILLER = re.compile(r'^\s*(?:حسناً|حسنًا|حسنا|بالتأكيد|بالطبع|طبعاً|طبعا|نعم|أكيد|اكيد)\s*[.،,:!؛-]*\s*')
+_STATUS_WORDS = re.compile(r'\s*\(?\s*(?:ال)?(?:غير\s+)?(?:الم|م)?(?:تحق[قّ]?[ةه]?|متحق[قّ]?[ةه]?)\s+(?:منه[اـ]?|من)\s*(?:ال)?بشري(?:اً|ا|ًا)?\s*\)?')
+
+
+def clean_claim_text(text: str) -> str:
+    """Remove a leading filler word («حسناً.») and any «(غير) متحقق منه بشرياً» wording from a claim. Only these
+    words are removed; the claim then goes through every citation, number and grounding check unchanged."""
+    t = _STATUS_WORDS.sub(' ', text)
+    t = re.sub(r'(المادة|مادة)\s+(?=من\s)', r'\1 ', t)
+    prev = None
+    while prev != t:
+        prev, t = t, _LEAD_FILLER.sub('', t)
+    t = re.sub(r'\s{2,}', ' ', t).strip()
+    t = re.sub(r'\s+([.،,؛:])', r'\1', t)
+    t = re.sub(r'^وفقا?ً?\s+للمادة\s+من\s+', 'وفقاً ل', t)  # «وفقاً للمادة من قانون العمل» -> «وفقاً لقانون العمل»
+    return t
+
+
 def sanitize_answer(raw, evidence, con=None, question=''):
     """Map provider refs to real article ids, drop claims whose citations are missing or invalid, and verify every
     cited id against the live database. Article numbers a claim states must be real numbers of its cited articles
@@ -751,6 +780,10 @@ def sanitize_answer(raw, evidence, con=None, question=''):
                 refs.append(v)
         text, inline = split_ref_markers(c['text'])
         refs += inline
+        text = clean_claim_text(text)
+        if not text:
+            report['dropped'].append({'reason': 'malformed'})
+            continue
         ids, bad = [], []
         for r in dict.fromkeys(refs):
             aid = ref_to_id.get(r)
@@ -1023,6 +1056,7 @@ def _disclose(hits):
 
 GENERIC_TERMS = {'عمل', 'العمل', 'حق', 'دعوي', 'عقد', 'العقد', 'قانون', 'طلب', 'شكوي', 'مده', 'دفع', 'اخر', 'ليس', 'عليه'}
 MIN_AREA_STEMS = 2  # distinct legal-vocabulary words an article of the governing law must contain to reach the model
+FOCUS_CHARS = 160  # a focused subject must be named this early in an article
 MIN_KEPT = 3  # never filter the evidence below this many articles
 
 
@@ -1049,6 +1083,15 @@ def _mentions_area(hit, area):
 def filter_area_evidence(hits, area):
     """Drop articles of the governing law that share too little of the area's legal vocabulary to bear on the question
     (an article on killing animals for an assault question). Keeps order; never leaves fewer than MIN_KEPT articles."""
+    focus = AREA_FOCUS.get((area or {}).get('key'))
+    if focus:
+        # A narrow subject (annual leave): only articles about that subject reach the model, so other kinds of leave
+        # (hajj, maternity, sick) cannot be mixed into the answer. Falls back to the area filter if none match.
+        # The subject must appear in the opening of the article (where its subject is stated), not in passing: the
+        # dismissal-protection article mentions annual leave in a list with hajj and maternity leave.
+        focused = [h for h in hits if re.search(focus, normalize(h.get('article', {}).get('text') or '')[:FOCUS_CHARS])]
+        if focused:
+            return focused
     stems = _area_stems(area or {})
     if not stems:
         return hits
@@ -1130,6 +1173,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
       'sources' {sources, preliminary}  retrieved articles: first-stage order at once, then the ones the model reads
       'claims'  {claims}                claims so far, each already through every citation check
     """
+    t_start, timings = time.perf_counter(), {}
     # Client-supplied context is untrusted user data, never a source or system instruction.
     context = context or []
     retrieval_question = ' '.join([*context, question]) if context else question
@@ -1187,6 +1231,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
         return prune_off_topic(answer, evidence, retrieved.get('concepts'), validation), validation
 
     stream = {}
+    timings['retrieval_ms'] = round((time.perf_counter() - t_start) * 1000)
     in_context = [h for h in hits if h['id'] in set(ctx_report['included'])]
     if on_event:
         on_event('sources', {'sources': in_context, 'preliminary': False})
@@ -1195,11 +1240,15 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
 
             def on_claims(claims):
                 done, _ = check({'claims': claims, 'questions': [], 'insufficient_evidence': False})
+                if done['claims'] and 'first_claim_ms' not in timings:
+                    timings['first_claim_ms'] = round((time.perf_counter() - t_start) * 1000)
                 if done['claims']:
                     validate_answer(done, in_context)
                     on_event('claims', {'claims': done['claims']})
             stream = {'on_claims': on_claims}
+    t_model = time.perf_counter()
     raw = provider.answer(question_data, evidence, **stream)
+    timings['model_ms'] = round((time.perf_counter() - t_model) * 1000)
     retried = False
     if _abstained(raw) and evidence:
         # Small models sometimes return the empty abstention for answerable questions (observed with llama3.1:8b on
@@ -1211,7 +1260,11 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
             raw = provider.answer(hint, evidence, temperature=0.4, **stream) if getattr(provider, 'streams', False) else provider.answer(hint, evidence)
         except TypeError:  # custom providers without the temperature parameter
             raw = provider.answer(hint, evidence)
+    t_check = time.perf_counter()
     answer, validation = check(raw)
+    timings['validation_ms'] = round((time.perf_counter() - t_check) * 1000)
+    timings['total_ms'] = round((time.perf_counter() - t_start) * 1000)
+    validation['timings'] = timings  # measured stage durations (no question text); used to profile latency
     validation['retried_after_abstention'] = retried
     validate_answer(answer, in_context)
     answer['situation'] = _situation(raw, question_data)

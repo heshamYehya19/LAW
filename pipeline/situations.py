@@ -47,6 +47,8 @@ AREAS: list[tuple[str, str, str, tuple[str, ...], str]] = [
      LABOR, 'فصل العامل تعسفيا دعوى تعويض بدل الإشعار مكافأة نهاية الخدمة'),
     ('wages', 'الأجور', r'(راتب|رواتب|معاشي|اجري|اجوري|الاجور|اجر العامل|ما دفعلي|ما بدفعلي|ما عطاني|خصم من)',
      LABOR, 'دفع الأجر استحقاق الأجر سلطة الأجور اقتطاع'),
+    ('annual_leave', 'الإجازة السنوية', r'(اجاز\w*\s+(ال)?سنوي|(ال)?سنويه\s+(ال)?اجاز|اجاز\w* سنويه)',
+     LABOR, 'إجازة سنوية بأجر كامل سنة خدمة تأجيل الإجازة رفض طلب العامل'),
     ('working_conditions', 'الإجازات وساعات العمل', r'(اجازه|اجازتي|اجازات|ساعات العمل|ساعات الدوام|الدوام|اوفرتايم|عمل اضافي|العمل الاضافي|استقال|استقيل)',
      LABOR, 'إجازة سنوية مدفوعة الأجر ساعات العمل'),
     ('lease', 'الإيجار', r'(موجر|مؤجر|مستاجر|ايجار|اجار|الاجره|اجره البيت|اجره الشقه|يخليني|اخلاء|يطلعني من|اطلع من الشقه|المأجور|الماجور|شقه|عقد الايجار)',
@@ -71,6 +73,9 @@ AREAS: list[tuple[str, str, str, tuple[str, ...], str]] = [
 NOT_IN_DATABASE = {'lease': 'قانون المالكين والمستأجرين'}
 
 # Governing law of an area answered as missing (named in the notice so the reader knows what to consult).
+# Areas whose evidence must be about one subject: an article reaches the model only if its normalized text matches.
+AREA_FOCUS = {'annual_leave': r'(اجاز\w*|الاجاز\w*)\s+(ال)?سنوي'}
+
 MISSING_LAW_NAMES = {'tenancy_eviction': 'قانون المالكين والمستأجرين رقم 11 لسنة 1994 وتعديلاته'}
 
 NO_DIRECT_TEXT_NOTICE = ('بحثنا في التشريع الذي ينظم «{label}» ({laws}) ولم نجد فيه نصاً يجيب مباشرة عن موقفك{gap}. '
