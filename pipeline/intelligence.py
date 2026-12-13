@@ -363,7 +363,7 @@ class GeminiProvider(GroqProvider):
         self.key = os.getenv('GEMINI_API_KEY')
         if not self.key:
             raise ProviderUnavailable('Gemini is not configured')
-        self.model = os.getenv('GEMINI_MODEL', 'gemini-4-hydrogen')
+        self.model = os.getenv('GEMINI_MODEL', 'gemini-3.1-flash-lite')
         self.timeout = int(os.getenv('GEMINI_TIMEOUT', '30'))
         self.context_chars = int(os.getenv('LAW_CONTEXT_CHARS', '5000'))
         self.context_items = int(os.getenv('LAW_CONTEXT_ITEMS', '8'))

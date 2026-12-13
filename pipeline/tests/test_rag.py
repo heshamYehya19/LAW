@@ -368,6 +368,13 @@ class DialectAndEvidenceTests(unittest.TestCase):
         from pipeline.dialect import restate
         self.assertEqual(restate('شو بتقول المادة 8 من قانون العلامات؟'), 'ما نص المادة 8 من قانون العلامات؟')
 
+    def test_general_giving_and_payment_do_not_assume_wages(self):
+        from pipeline.dialect import restate
+        self.assertIn('يعطيني شهادة خبرة', restate('المدير مش راضي يعطيني شهادة خبرة'))
+        self.assertNotIn('يدفع لي شهادة', restate('المدير مش راضي يعطيني شهادة خبرة'))
+        self.assertNotIn('الأجر', restate('المشتري بدو يدفعلي ثمن البضاعة'))
+        self.assertIn('لم يدفع لي', restate('صاحب العمل ما دفعلي راتبي'))
+
     def test_merged_articles_are_split_and_only_the_relevant_one_is_excerpted(self):
         rest = 'يكون يوم الجمعة من كل أسبوع يوم العطلة للعامل بأجر كامل. ' * 12
         leave = 'لكل عامل الحق باجازة سنوية لمدة أربعة عشر يوما وتكون واحدا وعشرين يوما بعد خمس سنوات متصلة.'

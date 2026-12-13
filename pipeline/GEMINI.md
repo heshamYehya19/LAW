@@ -2,7 +2,7 @@
 
 The assistant can explicitly select Gemini with `LAW_AI_PROVIDER=gemini`. Set
 `GEMINI_API_KEY` and optionally `GEMINI_MODEL` and `GEMINI_TIMEOUT` in the
-backend environment file. The default model is `gemini-4-hydrogen`; availability,
+backend environment file. The default model is `gemini-3.1-flash-lite`; availability,
 rate limits and pricing depend on the account. Do not put keys in browser code.
 
 The existing provider consent requirement and local citation validation apply.

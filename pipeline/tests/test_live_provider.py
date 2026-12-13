@@ -6,7 +6,7 @@ import unittest
 
 from pipeline import db
 from pipeline.api import load_config
-from pipeline.intelligence import answer_question, configured_provider, validate_answer
+from pipeline.intelligence import answer_question, configured_provider, sanitize_answer, validate_answer
 
 
 @unittest.skipUnless(os.getenv('LAW_TEST_LIVE_AI') == '1' and os.getenv('LAW_TEST_RECOVERED_DB'), 'live provider test not enabled')
@@ -44,6 +44,17 @@ class LiveClassificationTests(unittest.TestCase):
             with self.subTest(question=question):
                 response = provider.classify(instruction, question)
                 self.assertEqual(response.get('domain'), expected)
+
+    def test_fictional_answer_has_only_valid_test_citations(self):
+        # Entirely invented test input: no real legal corpus or user conversation is sent.
+        load_config()
+        provider = configured_provider()
+        evidence = [{'ref': 1, 'id': 990001, 'title': 'قواعد خيالية لاختبار النظام فقط', 'label': 'نص خيالي',
+                     'kind': 'unnumbered', 'text': 'في القصة الخيالية، يحق للعامل طلب نسخة من شهادة خبرته عند انتهاء عمله.'}]
+        raw = provider.answer('في القصة الخيالية، المدير مش راضي يعطيني شهادة خبرة. شو بطلب؟', evidence)
+        checked, _ = sanitize_answer(raw, evidence)
+        validate_answer(checked, [{'id': 990001}])
+        self.assertTrue(checked['claims'] or checked['insufficient_evidence'])
 
 
 if __name__ == '__main__':
