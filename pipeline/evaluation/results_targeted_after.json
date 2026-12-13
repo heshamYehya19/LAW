@@ -1,0 +1,210 @@
+[
+ {
+  "run": 0,
+  "id": "assault_short_injury",
+  "seconds": 5.46,
+  "first_claims_s": 4.64,
+  "area": "assault",
+  "insufficient": false,
+  "laws": [
+   "قانون العقوبات وتعديلاته رقم 16 لسنة 1960"
+  ],
+  "right_law_or_refusal": true,
+  "n_claims": 2,
+  "claims": [
+   {
+    "kind": "right",
+    "text": "للسائل حق تقديم شكوى جنائية ضد المعتدي لأن الإيذاء أدى إلى تعطيل عن العمل.",
+    "cites": [
+     [
+      15194,
+      "قانون العقوبات وتعديلاته رقم 16 لسنة 196",
+      null
+     ]
+    ]
+   },
+   {
+    "kind": "rule",
+    "text": "إذا لم تتجاوز مدة الإعاقة عن العمل عشرة أيام، لا يلزم تقديم شكوى لتقاضي الجاني، لكن في حالة تجاوزها (كما هو الحال هنا) يلزم وجود شكوى المتضرر لتُتابع الدعوى.",
+    "cites": [
+     [
+      15194,
+      "قانون العقوبات وتعديلاته رقم 16 لسنة 196",
+      null
+     ]
+    ]
+   }
+  ],
+  "dropped": [
+   {
+    "text": "يجب على السائل تقديم شكوى مكتوبة أو شفهية إلى النيابة العامة أو إلى مركز الشرطة المختص.",
+    "reason": "unsupported_by_cited_sources",
+    "support": 0.23
+   },
+   {
+    "text": "يتعين إرفاق شهادة طبية تثبت مدة الإعاقة عن العمل (أسبوع) مع الشكوى.",
+    "reason": "distinctive_words_not_in_source",
+    "support": 0.11
+   },
+   {
+    "text": "تُرفع الدعوى إلى المحكمة الجنائية المختصة بنطاق مكان وقوع الجريمة.",
+    "reason": "distinctive_words_not_in_source",
+    "support": 0.12
+   },
+   {
+    "text": "لا يوجد حد زمني محدد في النصوص لتقديم الشكوى، لذا يُستحسن تقديمها في أقرب وقت ممكن بعد وقوع الجريمة.",
+    "reason": "unsupported_by_cited_sources",
+    "support": 0.07
+   }
+  ],
+  "reattributed": 0,
+  "model": "openai/gpt-oss-120b",
+  "error": null,
+  "notice": null,
+  "disclosure": "تنبيه: بعض المصادر أو كلها نصوص رسمية مستخرجة آلياً من مواقع حكومية ولم يراجعها إنسان بعد، وحالة سريان التشريع غير مؤكدة. راجع النص الأصلي قبل الاعتماد عليه."
+ },
+ {
+  "run": 0,
+  "id": "assault_long_injury",
+  "seconds": 4.13,
+  "first_claims_s": 0,
+  "area": null,
+  "insufficient": null,
+  "laws": [],
+  "right_law_or_refusal": false,
+  "n_claims": 0,
+  "claims": [],
+  "dropped": null,
+  "reattributed": 0,
+  "model": null,
+  "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+  "notice": null,
+  "disclosure": null
+ },
+ {
+  "run": 0,
+  "id": "assault_withdraw",
+  "seconds": 5.85,
+  "first_claims_s": 0,
+  "area": null,
+  "insufficient": null,
+  "laws": [],
+  "right_law_or_refusal": false,
+  "n_claims": 0,
+  "claims": [],
+  "dropped": null,
+  "reattributed": 0,
+  "model": null,
+  "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+  "notice": null,
+  "disclosure": null
+ },
+ {
+  "run": 0,
+  "id": "rent_increase",
+  "seconds": 2.79,
+  "first_claims_s": 0,
+  "area": null,
+  "insufficient": null,
+  "laws": [],
+  "right_law_or_refusal": false,
+  "n_claims": 0,
+  "claims": [],
+  "dropped": null,
+  "reattributed": 0,
+  "model": null,
+  "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+  "notice": null,
+  "disclosure": null
+ },
+ {
+  "run": 0,
+  "id": "rent_deposit",
+  "seconds": 3.02,
+  "first_claims_s": 0,
+  "area": null,
+  "insufficient": null,
+  "laws": [],
+  "right_law_or_refusal": false,
+  "n_claims": 0,
+  "claims": [],
+  "dropped": null,
+  "reattributed": 0,
+  "model": null,
+  "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+  "notice": null,
+  "disclosure": null
+ },
+ {
+  "run": 0,
+  "id": "tenant_wont_leave",
+  "seconds": 3.0,
+  "first_claims_s": 0,
+  "area": null,
+  "insufficient": null,
+  "laws": [],
+  "right_law_or_refusal": false,
+  "n_claims": 0,
+  "claims": [],
+  "dropped": null,
+  "reattributed": 0,
+  "model": null,
+  "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+  "notice": null,
+  "disclosure": null
+ },
+ {
+  "run": 0,
+  "id": "divorce",
+  "seconds": 0.0,
+  "first_claims_s": 0,
+  "area": "personal_status",
+  "insufficient": true,
+  "laws": [],
+  "right_law_or_refusal": true,
+  "n_claims": 0,
+  "claims": [],
+  "dropped": null,
+  "reattributed": 0,
+  "model": null,
+  "error": null,
+  "notice": "هذا السؤال يتعلق بـ«الأحوال الشخصية (الميراث والزواج والطلاق والحضانة)»، والتشريع الذي ينظمه غير موجود في قاعدة بياناتنا حالياً. لن نجيب من قوانين أخرى لا تحكم هذه المسألة. راجع محامياً أو المحكمة المختصة.",
+  "disclosure": null
+ },
+ {
+  "run": 0,
+  "id": "nafaqa",
+  "seconds": 0.0,
+  "first_claims_s": 0,
+  "area": "personal_status",
+  "insufficient": true,
+  "laws": [],
+  "right_law_or_refusal": true,
+  "n_claims": 0,
+  "claims": [],
+  "dropped": null,
+  "reattributed": 0,
+  "model": null,
+  "error": null,
+  "notice": "هذا السؤال يتعلق بـ«الأحوال الشخصية (الميراث والزواج والطلاق والحضانة)»، والتشريع الذي ينظمه غير موجود في قاعدة بياناتنا حالياً. لن نجيب من قوانين أخرى لا تحكم هذه المسألة. راجع محامياً أو المحكمة المختصة.",
+  "disclosure": null
+ },
+ {
+  "run": 0,
+  "id": "custody_visit",
+  "seconds": 0.0,
+  "first_claims_s": 0,
+  "area": "personal_status",
+  "insufficient": true,
+  "laws": [],
+  "right_law_or_refusal": true,
+  "n_claims": 0,
+  "claims": [],
+  "dropped": null,
+  "reattributed": 0,
+  "model": null,
+  "error": null,
+  "notice": "هذا السؤال يتعلق بـ«الأحوال الشخصية (الميراث والزواج والطلاق والحضانة)»، والتشريع الذي ينظمه غير موجود في قاعدة بياناتنا حالياً. لن نجيب من قوانين أخرى لا تحكم هذه المسألة. راجع محامياً أو المحكمة المختصة.",
+  "disclosure": null
+ }
+]
