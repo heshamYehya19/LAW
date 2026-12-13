@@ -1,9 +1,11 @@
 """Checks that keep each claim tied to the article that says it, and keep OCR misreadings out of answers."""
+import json
 import os
 import unittest
+from pathlib import Path
 
 from pipeline.arabic import index_text, normalize
-from pipeline.intelligence import _content, _idf, _support, _weighted_support, authorities_in, complaint_rule_reversed, payment_default_unsupported, garbled_ratios, numbers_in, reversed_conditions, sanitize_answer
+from pipeline.intelligence import _content, _idf, _support, _weighted_support, authorities_in, complaint_rule_reversed, optional_complaint_unsupported, payment_default_unsupported, garbled_ratios, numbers_in, reversed_conditions, sanitize_answer
 from pipeline.situations import NEWER_LAW_NOTICE, detect_area
 
 LEAVE = 'يستحق العامل اجازة سنوية باجر كامل مدتها اربعة عشر يوما عن كل سنة خدمة'
@@ -160,6 +162,9 @@ class RentCitationCorpusTests(unittest.TestCase):
                               concepts=ret.get('concepts') or None)
         return ev
 
+    def test_unpaid_rent_evidence_starts_with_when_rent_is_due(self):
+        self.assertTrue(any('ميعاد دفع الاجرة' in e['text'] for e in self.evidence()[:2]))
+
     def test_rent_default_claim_on_the_unit_count_article_is_dropped(self):
         ev = self.evidence()
         units = next((e for e in ev if 'عدد وحداته' in e['text']), None)
@@ -197,6 +202,78 @@ class MissingLawDetectionTests(unittest.TestCase):
 
     def test_shop_complaint_stays_consumer(self):
         self.assertEqual(detect_area('صاحب المحل رافض يرجع التلفون')['key'], 'consumer')
+
+
+FIXTURES = Path(__file__).resolve().parent / 'fixtures'
+
+
+class ClaimRegressionTests(unittest.TestCase):
+    """Every claim from today's live answers, with the stored text of the articles it cites: the condition, payment-default
+    and optional-complaint checks must flag exactly the claims hand-checked as wrong, and nothing else."""
+    def test_verdicts_on_past_claims_do_not_change(self):
+        data = json.loads((FIXTURES / 'claim_regression.json').read_text(encoding='utf-8'))
+        changed = []
+        for c in data['claims']:
+            src = [data['articles'][str(i)] for i in c['cites']]
+            flags = [n for n, fn in (('condition_reversed', lambda t, s: reversed_conditions(t, s) or complaint_rule_reversed(t, s)),
+                                     ('payment_default', payment_default_unsupported),
+                                     ('optional_complaint', optional_complaint_unsupported)) if fn(c['text'], src)]
+            if flags != c['flags']:
+                changed.append((c['scenario'], c['text'][:80], c['flags'], flags))
+        self.assertGreaterEqual(len(data['claims']), 325)
+        self.assertEqual(changed, [])
+
+
+class OptionalComplaintTests(unittest.TestCase):
+    def test_complaint_called_optional_needs_the_article_to_say_so(self):
+        for claim in ('يمكن للمتضرر تقديم الشكوى طواعيةً دون شرط قانوني خاص.', 'تقديم الشكوى يبقى مستحباً لتوثيق الحادث.'):
+            self.assertTrue(optional_complaint_unsupported(claim, [ASSAULT_334]), claim)
+        self.assertFalse(optional_complaint_unsupported('للمجني عليه حق تقديم شكوى مكتوبة أو شفهية.', [ASSAULT_334]))
+
+
+class DialectTests(unittest.TestCase):
+    def rows(self, name):
+        return [json.loads(l) for l in (FIXTURES / name).read_text(encoding='utf-8').splitlines() if l.strip()]
+
+    def test_dialect_set_maps_to_its_area(self):
+        for r in self.rows('unseen_dialect.jsonl'):
+            self.assertEqual((detect_area(r['q']) or {}).get('key'), r['area'], r['q'])
+
+    def test_held_out_set_does_not_regress(self):
+        """Written after the vocabulary was widened and never used to tune it: 14 of 24 on 2026-12-13. An unrecognised
+        question still gets a whole-corpus search; a wrong area is worse, so at most one may be misrouted."""
+        rows = self.rows('heldout_dialect.jsonl')
+        found = [(detect_area(r['q']) or {}).get('key') for r in rows]
+        self.assertGreaterEqual(sum(f == r['area'] for f, r in zip(found, rows)), 14)
+        self.assertLessEqual(sum(f not in (None, r['area']) for f, r in zip(found, rows)), 1)
+
+    def test_threat_from_an_ex_spouse_is_a_threat(self):
+        self.assertEqual(detect_area('طليقي بهددني انه رح ياخد الولاد بالقوة')['key'], 'threats')
+
+
+class AbstentionTests(unittest.TestCase):
+    def test_missing_law_and_insufficient_evidence_are_told_apart(self):
+        from unittest.mock import patch
+        from pipeline.intelligence import answer_question
+        hit = {'id': 1, 'legislation': {'title': 'القانون المدني', 'status': 'unknown'},
+               'article': {'label': 'مادة', 'kind': 'article', 'number': None, 'text': 'ينتهي الايجار بانتهاء المدة', 'verification': 'unverified'}}
+
+        class Abstains:
+            name, model, streams = 'fake', 'x', False
+
+            def answer(self, q, ev, **k):
+                return {'claims': [], 'questions': [], 'insufficient_evidence': True}
+        out = {}
+        for q in ('المستأجر ما دفع الأجرة', 'جاري ضربني'):
+            with patch('pipeline.intelligence._retrieve_situation', return_value={'hits': [dict(hit)], 'total': 1}), \
+                    patch('pipeline.intelligence.evidence_status', return_value='unverified'), \
+                    patch('pipeline.intelligence._live_ids', side_effect=lambda con, ids: set(ids)):
+                out[q] = answer_question(None, q, provider=Abstains(), provider_consent=True)
+        self.assertEqual(out['المستأجر ما دفع الأجرة']['abstention'], 'governing_law_not_in_database')
+        self.assertIn('قانون المالكين والمستأجرين', out['المستأجر ما دفع الأجرة']['notice'])
+        self.assertEqual(out['جاري ضربني']['abstention'], 'insufficient_evidence')
+        missing = answer_question(None, 'بدي أتطلق من زوجي كيف؟', provider_consent=True)
+        self.assertEqual(missing['abstention'], 'law_not_in_database')
 
 
 if __name__ == '__main__':

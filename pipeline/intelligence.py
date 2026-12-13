@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from typing import Protocol
 
 from .search import article_payload
-from .situations import MISSING_LAW_NOTICE, NEWER_LAW_NOTICE, NO_DIRECT_TEXT_NOTICE, NOT_IN_DATABASE, detect_area, heading_match, law_ids
+from .situations import GOVERNING_LAW_MISSING_NOTICE, MISSING_LAW_NOTICE, NEWER_LAW_NOTICE, NO_DIRECT_TEXT_NOTICE, NOT_IN_DATABASE, detect_area, heading_match, law_ids, subtopic_terms
 from .embeddings import DEFAULT_INDEX, DEFAULT_MODEL, vector_search
 from .arabic import article_blocks, index_text, normalize, to_western_digits
 from .dialect import restate
@@ -927,6 +927,19 @@ def complaint_rule_reversed(claim, sources):
     return sorted(set(bad))
 
 
+# ---- a complaint is optional, voluntary or merely advisable only if the article says so in those terms
+_OPTIONAL = re.compile(r'(?:اختياري|اختياريا|اختياريه|طواعيه|طوعا|مستحب|مستحبا|يستحب|يفضل|ينصح|ليس شرطا|ليست شرطا|غير ملزم|غير الزامي|'
+                       r'دون شرط|بلا شرط|ليس ضروريا|ليست ضروريه|غير ضروري|لا يشترط|لا تشترط)')
+
+
+def optional_complaint_unsupported(claim, sources):
+    """True when the claim calls a complaint optional (or not required) and no cited source says that."""
+    n = normalize(claim)
+    if 'شكو' not in n or not _OPTIONAL.search(n):
+        return False
+    return not any(_OPTIONAL.search(normalize(t)) for t in sources)
+
+
 # ---- a claim about not paying (rent, a debt, a price) must cite a source about paying it
 _DEFAULT = re.compile(r'(?:عدم|لم|دون|بدون|تخلف\S*(?: \S+){0,2} عن|امتنع\S*(?: \S+){0,2} عن|امتناع\S* عن|تاخر\S* (?:في|عن)|التاخر (?:في|عن)|ما)\s+'
                       r'(?:ال)?(?:دفع|يدفع|تدفع|سداد|يسدد|تسديد|اداء|يؤد|الوفاء|وفاء|يوف)')
@@ -1057,6 +1070,9 @@ def sanitize_answer(raw, evidence, con=None, question=''):
         reversed_at = reversed_conditions(text, cited_texts) or complaint_rule_reversed(text, cited_texts)
         if reversed_at:
             report['dropped'].append({'text': text[:200], 'reason': 'condition_reversed', 'numbers': reversed_at})
+            continue
+        if cited_texts and optional_complaint_unsupported(text, cited_texts):
+            report['dropped'].append({'text': text[:200], 'reason': 'optional_complaint_not_in_source'})
             continue
         if cited_texts and payment_default_unsupported(text, cited_texts):
             report['dropped'].append({'text': text[:200], 'reason': 'payment_default_not_in_source'})
@@ -1341,6 +1357,16 @@ def _retrieve_situation(con, question, area, k, on_candidates=None):
         return retrieve(con, question, page=1, page_size=k, on_candidates=on_candidates)
     # Heading rerank (stable): articles whose opening is about the subject first, keeping the fused order otherwise.
     merged.sort(key=lambda h: not heading_match(area, h['article']['text']))
+    sub = subtopic_terms(area, question)
+    if sub:
+        # The articles on the narrower question lead (e.g. when rent falls due, for a question on unpaid rent).
+        first, ids = [], set()
+        for query in sub:
+            for h in retrieve(con, query, page=1, page_size=1, scope_ids=scope)['hits']:
+                if h['id'] not in ids:
+                    first.append(h)
+                    ids.add(h['id'])
+        merged = first + [h for h in merged if h['id'] not in ids]
     concepts = by_words.get('concepts') or []
     concepts += [c for c in by_terms.get('concepts') or [] if c not in concepts]
     return {**by_words, 'hits': merged[:k], 'total': len(merged), 'concepts': concepts, 'scope': scope}
@@ -1392,7 +1418,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
                 'model_fallback': False, 'area': area_info, 'applicable_laws': [], 'situation': None, 'evidence_reason': 'law_not_in_database',
                 'evidence_disclosure': None, 'notice': MISSING_LAW_NOTICE.format(label=area['label']), 'claims': [], 'questions': [],
                 'insufficient_evidence': True, 'sources': [], 'additional_sources': [], 'usage': None, 'provider': None, 'model': None,
-                'context': None, 'validation': None, 'reason': 'law_not_in_database'}
+                'context': None, 'validation': None, 'reason': 'law_not_in_database', 'abstention': 'law_not_in_database'}
     first_stage = None
     if on_event:
         def first_stage(ordered, _qa):
@@ -1413,7 +1439,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     had_hits = bool(hits)
     hits = [h for h in hits if evidence_status(h)]
     if not hits:
-        return {**base, 'evidence_reason': 'no_approved_evidence' if had_hits else 'no_results', 'evidence_disclosure': None, 'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'additional_sources': [],
+        return {**base, 'abstention': 'insufficient_evidence', 'evidence_reason': 'no_approved_evidence' if had_hits else 'no_results', 'evidence_disclosure': None, 'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'additional_sources': [],
                 'usage': None, 'provider': None, 'model': None, 'context': None, 'validation': None,
                 'reason': retrieved.get('reason') or 'insufficient_evidence'}
     if not provider_consent:
@@ -1432,6 +1458,11 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     formal = restate(question)
     if formal != question:
         question_data += f'\n(السؤال بالفصحى: {formal})'
+    gap = NOT_IN_DATABASE.get(area['key']) if area else None
+    if gap:
+        # Only the general law is held: answer the parts its articles cover, and nothing from the missing special law.
+        question_data += (f'\n(ملاحظة: «{gap}» غير متاح بين المصادر. اذكر ما تنص عليه المصادر المرفقة عن جوانب السؤال التي '
+                          'تغطيها، ولا تذكر أي إجراء أو سبب إخلاء أو مدة غير واردة فيها نصاً.)')
     scoring = {}
 
     def check(raw_answer):
@@ -1467,15 +1498,26 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
             raw = provider.answer(hint, evidence)
     answer, validation = check(raw)
     validation['retried_after_abstention'] = retried
+    if answer['claims'] and answer['insufficient_evidence']:
+        # Every kept claim passed the checks against its article: a partial answer is an answer. What the sources do not
+        # cover is said by the notice (e.g. the landlord-tenant law is not in the database).
+        answer['insufficient_evidence'] = False
+        validation['partial_answer'] = True
     validate_answer(answer, in_context)
     answer['situation'] = _situation(raw, question_data)
     title_of = {h['id']: h['legislation']['title'] for h in in_context}
     answer['applicable_laws'] = list(dict.fromkeys(title_of[a] for c in answer['claims'] for a in c['citations'] if a in title_of))
-    if answer['insufficient_evidence'] and not answer['claims'] and area:
-        searched = list(dict.fromkeys(h['legislation']['title'] for h in in_context))[:3]
-        gap = NOT_IN_DATABASE.get(area['key'])
-        base['notice'] = NO_DIRECT_TEXT_NOTICE.format(label=area['label'], laws='، '.join(searched),
-                                                      gap=f'، وقد ينظمه «{gap}» غير الموجود في قاعدة بياناتنا' if gap else '')
+    # Why there is no answer: the law that governs the matter is not in the database (a missing source), or the laws
+    # that govern it were searched and hold no text on this situation (insufficient evidence).
+    abstention = None
+    if answer['insufficient_evidence'] and not answer['claims']:
+        gap = NOT_IN_DATABASE.get(area['key']) if area else None
+        abstention = 'governing_law_not_in_database' if gap else 'insufficient_evidence'
+        if area:
+            searched = list(dict.fromkeys(h['legislation']['title'] for h in in_context))[:3]
+            base['notice'] = (GOVERNING_LAW_MISSING_NOTICE.format(gap=gap, laws='، '.join(searched)) if gap else
+                              NO_DIRECT_TEXT_NOTICE.format(label=area['label'], laws='، '.join(searched), gap=''))
+    base['abstention'] = abstention
     return {**base, **answer, 'sources': in_context,
             'additional_sources': [h for h in hits if h['id'] not in set(ctx_report['included'])],
             'usage': getattr(provider, 'usage', None), 'model_fallback': getattr(provider, 'fallback_used', False),
