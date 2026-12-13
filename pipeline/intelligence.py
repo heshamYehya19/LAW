@@ -1764,7 +1764,8 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     # "Compensation for dismissal" alone does not say whether dismissal was from employment,
     # education, or another setting. Do not search unrelated laws as though the facts were known.
     ambiguous_dismissal = bool(re.fullmatch(r'(?:ما|كم|ماهو|ماهي|هل|حقوق|حق|طلب|ما هو|ما هي|ما مقدار|ما قيمة|كم قيمة|كم مقدار|تعويض|التعويض|عن|بدل|الفصل|الفصل التعسفي|فصل|\s|\?|؟)+', normalize(question))) and bool(re.search(r'تعويض|بدل', normalize(question))) and bool(re.search(r'فصل', normalize(question)))
-    if not area and not context and not issues and (matching.too_vague(question) or ambiguous_dismissal):
+    broad_worker_rights = bool(re.fullmatch(r'(?:(?:ما|ما هي|شو|ايش)\s+)?(?:هي\s+)?حقوق\s+(?:العامل|العمال|الموظف|الموظفين)[؟?\s]*', normalize(question)))
+    if not area and not context and not issues and (matching.too_vague(question) or ambiguous_dismissal or broad_worker_rights):
         # «شو حقوقي؟», «عندي مشكلة قانونية»: no fact to match against any law. Searching the whole corpus would hand
         # the model unrelated articles; ask for the facts instead (no model call).
         return {'retrieval': None, 'retrieval_fallback': None, 'retrieval_total': 0, 'legislation_detected': None, 'article_numbers': [],

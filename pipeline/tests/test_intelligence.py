@@ -69,6 +69,13 @@ class IntelligenceTests(unittest.TestCase):
         retrieve.assert_not_called()
         provider.assert_not_called()
 
+    def test_broad_worker_rights_asks_which_situation(self):
+        with patch('pipeline.intelligence.retrieve') as retrieve:
+            result = answer_question(None, 'حقوق العامل', evidence_only=True)
+        self.assertEqual(result['reason'], 'needs_facts')
+        self.assertTrue(result['questions'])
+        retrieve.assert_not_called()
+
     def test_evidence_only_never_calls_provider(self):
         provider = FakeProvider({})
         with patch('pipeline.intelligence.retrieve', return_value={'hits': [reviewed_hit()]}), \
