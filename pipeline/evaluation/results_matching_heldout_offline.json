@@ -1,0 +1,365 @@
+{
+ "summary": {
+  "scenarios": 12,
+  "domain_recall_mean": 0.806,
+  "evidence_has_expected": "8/10",
+  "missing_law_handled": "1/2",
+  "follow_up_ok": "11/12",
+  "median_seconds": 0.39
+ },
+ "results": [
+  {
+   "id": "h_hackathon_company_claims",
+   "group": "university_prize",
+   "seconds": 0.41,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "tax"
+   ],
+   "domain_recall": 0.6666666666666666,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13582
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": null,
+   "follow_ups": [
+    "هل الجائزة مُنحت لك شخصياً أم لفريق أو للجامعة؟",
+    "هل نظّمت الجامعة المسابقة أم جهة خارجية؟ وهل لها شروط مكتوبة؟"
+   ],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "prize_owner",
+     "found"
+    ],
+    [
+     "organizer",
+     "depends_on_document"
+    ],
+    [
+     "prize_tax",
+     "found"
+    ],
+    [
+     "income_taxable",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "h_prize_withheld",
+   "group": "university_prize",
+   "seconds": 0.35,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "contract",
+    "intellectual_property",
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13582
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": null,
+   "follow_ups": [
+    "هل الجائزة مُنحت لك شخصياً أم لفريق أو للجامعة؟",
+    "هل نظّمت الجامعة المسابقة أم جهة خارجية؟ وهل لها شروط مكتوبة؟",
+    "هل استُخدمت في الوصول إلى الاختراع موارد جهة أخرى (تمويل أو أدوات أو معلومات جامعة أو صاحب عمل)؟ وهل يوجد اتفاق خطي على ملكيته؟"
+   ],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "prize_owner",
+     "found"
+    ],
+    [
+     "organizer",
+     "depends_on_document"
+    ],
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "invention_owner",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "h_lottery_tax",
+   "group": "tax",
+   "seconds": 0.39,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "contract",
+    "prize_tax",
+    "tax"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    17336
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": null,
+   "follow_ups": [
+    "هل الجائزة مُنحت لك شخصياً أم لفريق أو للجامعة؟",
+    "هل نظّمت الجامعة المسابقة أم جهة خارجية؟ وهل لها شروط مكتوبة؟"
+   ],
+   "follow_up_ok": false,
+   "subquestions": [
+    [
+     "prize_owner",
+     "found"
+    ],
+    [
+     "organizer",
+     "depends_on_document"
+    ],
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "prize_tax",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "h_engineer_invention",
+   "group": "intellectual_property",
+   "seconds": 0.72,
+   "error": null,
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": []
+  },
+  {
+   "id": "h_brand_name",
+   "group": "intellectual_property",
+   "seconds": 0.14,
+   "error": null,
+   "domains_found": [
+    "consumer",
+    "intellectual_property"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16439
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "trademark",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "h_thesis_stolen",
+   "group": "missing_law",
+   "seconds": 0.01,
+   "error": null,
+   "domains_found": [
+    "intellectual_property",
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "governing_law_not_in_database",
+   "missing_handled": true,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "copyright",
+     "not_indexed"
+    ],
+    [
+     "university_rules",
+     "not_indexed"
+    ]
+   ]
+  },
+  {
+   "id": "h_scholarship_drop",
+   "group": "scholarship",
+   "seconds": 0.18,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "debt",
+    "scholarship"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13532
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": null,
+   "follow_ups": [
+    "هل وقّعت تعهداً أو عقد منحة؟ وماذا ينص عن الإرجاع أو الخدمة بعد التخرج؟"
+   ],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "scholarship_terms",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "h_uni_fees_refund",
+   "group": "missing_law",
+   "seconds": 0.17,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": false,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "university_rules",
+     "not_indexed"
+    ]
+   ]
+  },
+  {
+   "id": "h_contract_unpaid",
+   "group": "contract",
+   "seconds": 0.44,
+   "error": null,
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": []
+  },
+  {
+   "id": "h_salary_deduction",
+   "group": "employment",
+   "seconds": 0.15,
+   "error": null,
+   "domains_found": [
+    "wages"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16283
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": []
+  },
+  {
+   "id": "h_team_prize_member_left",
+   "group": "university_prize",
+   "seconds": 0.44,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "contract",
+    "intellectual_property"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    14322
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": null,
+   "follow_ups": [
+    "هل الجائزة مُنحت لك شخصياً أم لفريق أو للجامعة؟",
+    "هل نظّمت الجامعة المسابقة أم جهة خارجية؟ وهل لها شروط مكتوبة؟",
+    "هل اتفق أعضاء الفريق أو نصّت شروط المسابقة على طريقة توزيع الجائزة؟",
+    "هل استُخدمت في الوصول إلى الاختراع موارد جهة أخرى (تمويل أو أدوات أو معلومات جامعة أو صاحب عمل)؟ وهل يوجد اتفاق خطي على ملكيته؟"
+   ],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "prize_owner",
+     "found"
+    ],
+    [
+     "organizer",
+     "depends_on_document"
+    ],
+    [
+     "team_split",
+     "found"
+    ],
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "invention_owner",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "h_rental_owed_rent",
+   "group": "rental",
+   "seconds": 0.42,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "lease"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13974,
+    13975
+   ],
+   "abstention": "governing_law_not_in_database",
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": []
+  }
+ ]
+}

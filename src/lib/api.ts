@@ -117,7 +117,21 @@ export interface AssistantAnswer {
   situation?: string | null; area?: { key: string; label: string } | null; applicable_laws?: string[];
   /** Set when the governing law is not in the database: the question is not answered from other laws. */
   notice?: string | null; reason?: string | null;
+  /** Why there is no answer: the governing law is missing, or the laws searched hold no text on this situation. */
+  abstention?: 'law_not_in_database' | 'governing_law_not_in_database' | 'insufficient_evidence' | null;
+  /** The situation as investigated: facts stated, every domain it touches, the legal sub-questions searched. */
+  analysis?: SituationAnalysis | null;
+  /** Each conclusion with what supports it, and each sub-question no text settles. */
+  findings?: Finding[];
 }
+export interface SituationAnalysis {
+  facts: { parties: { key: string; label: string }[]; amounts: number[]; durations: string[]; documents: { key: string; label: string }[]; claims: { key: string; label: string }[] };
+  domains: { key: string; label: string; missing_laws: string[] }[];
+  subquestions: { key: string; domain: string; question: string; status: 'found' | 'depends_on_document' | 'not_indexed' | 'no_rule_found'; sources: number[]; missing_laws: string[] }[];
+  follow_ups: { question: string; why: string }[];
+}
+export type FindingStatus = 'confirmed_by_law' | 'supported_by_regulation' | 'conditional' | 'depends_on_document' | 'not_indexed' | 'not_established';
+export interface Finding { status: FindingStatus; text: string; citations: number[]; missing_laws?: string[] }
 /** Options for one assistant request. `context` holds up to 3 earlier user questions of the same conversation. */
 export interface AssistantOptions { context?: string[]; providerConsent?: boolean; onProgress?: (p: AssistantProgress) => void; signal?: AbortSignal }
 /** Progress of a streamed answer. `claims` only ever holds sentences that passed the server's citation checks. */

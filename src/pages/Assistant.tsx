@@ -10,6 +10,7 @@ import { SourceCard, legCitation } from '../components/SourceCard';
 import { AudioPlayer } from '../components/AudioPlayer';
 import { Icon } from '../components/Icon';
 import { Badge, ErrorState, Skeleton, useToast } from '../components/ui';
+import { DomainsLine, FindingsView, MissingFacts } from '../components/Investigation';
 
 type Mode = { kind: 'ai'; ai: AssistantAnswer; writing?: boolean } | { kind: 'retrieval'; why: string };
 type Turn = { id: string; q: string; answer?: Answer; mode?: Mode; error?: unknown };
@@ -73,6 +74,7 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
       <Section n={1} title="ملخص الإجابة">
         {ai?.situation && <p className="mb-2"><span className="font-semibold text-forest-900">فهمنا من سؤالك: </span>{ai.situation}</p>}
         <p>{summary}</p>
+        {ai?.analysis && <DomainsLine analysis={ai.analysis} />}
         {!!ai?.applicable_laws?.length && <p className="mt-2 text-sm"><span className="font-semibold text-forest-900">التشريع المطبق: </span>{ai.applicable_laws.join('، ')}</p>}
         {ai?.evidence_disclosure?.notice && <p className="mt-3 rounded-xl bg-gold-300/15 ring-1 ring-gold-300 p-3 text-sm" role="note"><Icon name="info" className="w-4 h-4 inline text-gold-600 me-1" />{ai.evidence_disclosure.notice}</p>}
       </Section>
@@ -112,6 +114,14 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
           )}
         </Section>
         <Section n={4} title="تطبيق النص على الحالة">
+          {!writing && ai?.findings?.length ? <div className="mb-3"><FindingsView findings={ai.findings} skipEstablished cite={(id) => idx(id) >= 0 && (
+            <button onClick={() => jump(id)} className="align-super text-[11px] font-bold text-forest-700 hover:underline ms-0.5" aria-label={`افتح المصدر ${idx(id) + 1}`}>[{(idx(id) + 1).toLocaleString('ar-JO')}]</button>)} /></div> : null}
+          {!writing && !!ai?.analysis?.follow_ups.length && (
+            <div className="mb-3 rounded-2xl bg-gold-300/15 ring-1 ring-gold-300 p-4">
+              <p className="font-semibold text-forest-900 mb-2">معلومات قد تغيّر الجواب</p>
+              <MissingFacts analysis={ai.analysis} />
+            </div>
+          )}
           <p className="text-sm">لا نطبّق النص على حالتك تلقائياً: الحكم يتوقف على وقائع وتواريخ وأدلة لا نعرفها. جرّب <a className="text-forest-700 underline" href="#/simulator">المحاكي</a> لتتبّع موقفك خطوة بخطوة، أو راجع محامياً.</p>
         </Section>
         <Section n={5} title="النصوص القانونية الأصلية" tone="law">

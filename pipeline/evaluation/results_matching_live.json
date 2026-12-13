@@ -1,0 +1,1710 @@
+{
+ "summary": {
+  "scenarios": 32,
+  "domain_recall_mean": 0.719,
+  "evidence_has_expected": "16/25",
+  "missing_law_handled": "7/7",
+  "follow_up_ok": "31/32",
+  "median_seconds": 1.96,
+  "outcome_ok": "20/32",
+  "cites_expected": "13/25",
+  "citations_in_evidence": "32/32",
+  "errors": 9
+ },
+ "results": [
+  {
+   "id": "uni_prize_share",
+   "group": "university_prize",
+   "seconds": 2.55,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "contract",
+    "tax",
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13582,
+    17336
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": null,
+   "follow_ups": [
+    "هل الجائزة مُنحت لك شخصياً أم لفريق أو للجامعة؟",
+    "هل نظّمت الجامعة المسابقة أم جهة خارجية؟ وهل لها شروط مكتوبة؟",
+    "هل وقّعت مع الجامعة أي تعهد أو اتفاقية عن توزيع الجوائز أو العوائد؟"
+   ],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "prize_owner",
+     "found"
+    ],
+    [
+     "organizer",
+     "depends_on_document"
+    ],
+    [
+     "university_share",
+     "depends_on_document"
+    ],
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "prize_tax",
+     "found"
+    ]
+   ],
+   "answered": false,
+   "outcome_ok": false,
+   "cites_expected": false,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [
+    [
+     "depends_on_document",
+     "من نظّم المسابقة وما شروطها المكتوبة؟"
+    ],
+    [
+     "depends_on_document",
+     "هل يوجد نص يعطي الجامعة حقاً في نسبة من جائزة الطالب؟"
+    ]
+   ],
+   "dropped": [],
+   "model": "openai/gpt-oss-20b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "prize_supervisor_half",
+   "group": "university_prize",
+   "seconds": 2.13,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "contract",
+    "tax"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13582,
+    17336
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [
+    "هل الجائزة مُنحت لك شخصياً أم لفريق أو للجامعة؟",
+    "هل نظّمت الجامعة المسابقة أم جهة خارجية؟ وهل لها شروط مكتوبة؟"
+   ],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "prize_owner",
+     "found"
+    ],
+    [
+     "organizer",
+     "depends_on_document"
+    ],
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "prize_tax",
+     "found"
+    ]
+   ],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "الجائزة التي فزت بها تُستحق لك إذا قمت بالعمل المطلوب في المسابقة، وفقاً للمادة التي تنص على أن الواعد يلتزم بإعطاء الجائزة لمن قام بالعمل دون النظر إلى الوعد بالجائزة.",
+     "citations": [
+      13582
+     ]
+    },
+    {
+     "text": "لا يجوز رفع دعوى المطالبة بالجائزة إذا لم تُرفع خلال ثلاثة أشهر من تاريخ إعلان عدول الواعد.",
+     "citations": [
+      13582
+     ]
+    },
+    {
+     "text": "يجب تنفيذ العقد وفقاً لما اشتمل عليه وبطريقة تتفق مع حسن النية، ما يعني أن الجائزة تُعطى وفقاً للشروط المتفق عليها في المسابقة.",
+     "citations": [
+      13532
+     ]
+    },
+    {
+     "text": "الدخل من الجوائز يُعد دخلًا خاضعًا للضريبة إذا تجاوز قيمته ألف دينار، وبالتالي قد تُفرض ضريبة على الجائزة التي فزت بها.",
+     "citations": [
+      17336
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "conditional",
+     "الجائزة التي فزت بها تُستحق لك إذا قمت بالعمل المطلوب في المسابقة، وفقاً للمادة التي تنص على أن الواعد يلتزم بإعطاء الجا"
+    ],
+    [
+     "conditional",
+     "لا يجوز رفع دعوى المطالبة بالجائزة إذا لم تُرفع خلال ثلاثة أشهر من تاريخ إعلان عدول الواعد."
+    ],
+    [
+     "confirmed_by_law",
+     "يجب تنفيذ العقد وفقاً لما اشتمل عليه وبطريقة تتفق مع حسن النية، ما يعني أن الجائزة تُعطى وفقاً للشروط المتفق عليها في ال"
+    ],
+    [
+     "conditional",
+     "الدخل من الجوائز يُعد دخلًا خاضعًا للضريبة إذا تجاوز قيمته ألف دينار، وبالتالي قد تُفرض ضريبة على الجائزة التي فزت بها."
+    ],
+    [
+     "depends_on_document",
+     "من نظّم المسابقة وما شروطها المكتوبة؟"
+    ]
+   ],
+   "dropped": [
+    [
+     "unsupported_by_cited_sources",
+     "يجب عليك طلب نص الجائزة من الدكتور المشرف أو الجهة المنظمة للمسابقة."
+    ]
+   ],
+   "model": "openai/gpt-oss-20b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "prize_team_split",
+   "group": "university_prize",
+   "seconds": 1.7,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "contract",
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    14322
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [
+    "هل نظّمت الجامعة المسابقة أم جهة خارجية؟ وهل لها شروط مكتوبة؟",
+    "هل اتفق أعضاء الفريق أو نصّت شروط المسابقة على طريقة توزيع الجائزة؟"
+   ],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "prize_owner",
+     "found"
+    ],
+    [
+     "organizer",
+     "depends_on_document"
+    ],
+    [
+     "team_split",
+     "found"
+    ],
+    [
+     "agreement",
+     "found"
+    ]
+   ],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "يحق لكل عضو في الفريق الحصول على حصة متساوية من الجائزة ما لم يبرم الفريق اتفاقاً يختلف عن ذلك.",
+     "citations": [
+      14322
+     ]
+    },
+    {
+     "text": "إذا لم يتفق الأعضاء على التوزيع، يُفترض أن تكون الحصص متساوية بين جميع الأعضاء.",
+     "citations": [
+      14322
+     ]
+    },
+    {
+     "text": "يجب أن يُنفَّذ أي اتفاق بين الأعضاء وفقاً لما يوجبه حسن النية، القانون والعرف وطبيعة التصرف.",
+     "citations": [
+      13532
+     ]
+    },
+    {
+     "text": "لا يجوز رفع دعوى المطالبة بالجائزة إذا لم تُرفع خلال ثلاثة أشهر من تاريخ إعلان عدول الواعد.",
+     "citations": [
+      13582
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "conditional",
+     "يحق لكل عضو في الفريق الحصول على حصة متساوية من الجائزة ما لم يبرم الفريق اتفاقاً يختلف عن ذلك."
+    ],
+    [
+     "conditional",
+     "إذا لم يتفق الأعضاء على التوزيع، يُفترض أن تكون الحصص متساوية بين جميع الأعضاء."
+    ],
+    [
+     "confirmed_by_law",
+     "يجب أن يُنفَّذ أي اتفاق بين الأعضاء وفقاً لما يوجبه حسن النية، القانون والعرف وطبيعة التصرف."
+    ],
+    [
+     "conditional",
+     "لا يجوز رفع دعوى المطالبة بالجائزة إذا لم تُرفع خلال ثلاثة أشهر من تاريخ إعلان عدول الواعد."
+    ],
+    [
+     "depends_on_document",
+     "من نظّم المسابقة وما شروطها المكتوبة؟"
+    ]
+   ],
+   "dropped": [
+    [
+     "unsupported_by_cited_sources",
+     "يجب على الأعضاء التوصل إلى اتفاق مكتوب يحدد توزيع الجائزة بين الأعضاء."
+    ],
+    [
+     "document_not_in_source",
+     "يجب أن يُوثَّق اتفاق التوزيع في وثيقة مكتوبة تُوقَّع من جميع الأعضاء."
+    ],
+    [
+     "unsupported_by_cited_sources",
+     "في حال عدم وجود اتفاق، يُمكن اللجوء إلى المحكمة المختصة في النزاعات المدنية."
+    ]
+   ],
+   "model": "openai/gpt-oss-20b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "prize_small_tax",
+   "group": "tax",
+   "seconds": 2.06,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "prize_tax",
+    "tax"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    17336
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "قانون ضريبة الدخل يحدد أن الدخل من أرباح الجوائز واليانصيب يُفرض عليه ضريبة فقط إذا تجاوز مقدار أو قيمة كل منها ألف دينار.",
+     "citations": [
+      17336,
+      17342
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "conditional",
+     "قانون ضريبة الدخل يحدد أن الدخل من أرباح الجوائز واليانصيب يُفرض عليه ضريبة فقط إذا تجاوز مقدار أو قيمة كل منها ألف دينا"
+    ]
+   ],
+   "dropped": [
+    [
+     "condition_reversed",
+     "المبلغ 500 دينار لا يخضع لضريبة دخل لأن الدخل من أرباح الجوائز واليانصيب لا يُفرض عليه ضريبة إذا كان"
+    ]
+   ],
+   "model": "openai/gpt-oss-20b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "prize_big_tax",
+   "group": "tax",
+   "seconds": 2.65,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "prize_tax",
+    "tax"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    17336
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "الدخل الناجم عن أرباح الجوائز واليانصيب إذا زاد مقدار أو قيمة كل منها على ألف دينار، سواء كانت نقدية أو عينية، يخضع للضريبة.",
+     "citations": [
+      17336
+     ]
+    },
+    {
+     "text": "على السائل أن يُدرج قيمة السيارة كدخل في إقراره الضريبي السنوي لدى دائرة ضريبة الدخل والمبيعات.",
+     "citations": [
+      17335
+     ]
+    },
+    {
+     "text": "يجب على السائل إبلاغ الدائرة بالمبلغ وتقديم بيان يوضح مقدار الدخل (قيمة السيارة) والمبلغ المقتطع إن تم اقتطاع ضريبة من المصدر.",
+     "citations": [
+      17342
+     ]
+    },
+    {
+     "text": "إذا تم اقتطاع الضريبة من المصدر، يُعد المبلغ المقتطع ضريبة قطعية ولا يُدرج في الدخل الإجمالي للمكلف.",
+     "citations": [
+      17342
+     ]
+    },
+    {
+     "text": "في حال عدم اقتطاع الضريبة من المصدر، يتحمل السائل مسؤولية حساب الضريبة المستحقة ودفعها خلال المدة المحددة لتقديم الإقرار الضريبي السنوي.",
+     "citations": [
+      17342
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "conditional",
+     "الدخل الناجم عن أرباح الجوائز واليانصيب إذا زاد مقدار أو قيمة كل منها على ألف دينار، سواء كانت نقدية أو عينية، يخضع للضر"
+    ],
+    [
+     "confirmed_by_law",
+     "على السائل أن يُدرج قيمة السيارة كدخل في إقراره الضريبي السنوي لدى دائرة ضريبة الدخل والمبيعات."
+    ],
+    [
+     "confirmed_by_law",
+     "يجب على السائل إبلاغ الدائرة بالمبلغ وتقديم بيان يوضح مقدار الدخل (قيمة السيارة) والمبلغ المقتطع إن تم اقتطاع ضريبة من ا"
+    ],
+    [
+     "conditional",
+     "إذا تم اقتطاع الضريبة من المصدر، يُعد المبلغ المقتطع ضريبة قطعية ولا يُدرج في الدخل الإجمالي للمكلف."
+    ],
+    [
+     "conditional",
+     "في حال عدم اقتطاع الضريبة من المصدر، يتحمل السائل مسؤولية حساب الضريبة المستحقة ودفعها خلال المدة المحددة لتقديم الإقرار"
+    ]
+   ],
+   "dropped": [
+    [
+     "distinctive_words_not_in_source",
+     "بما أن قيمة السيارة التي فاز بها السائل هي 20 ألف دينار، فإنها تتجاوز الحد المقرر (ألف دينار) وبالتا"
+    ],
+    [
+     "document_not_in_source",
+     "المستندات المطلوبة هي نسخة من شهادة السحب أو أي وثيقة تثبت قيمة السيارة الفائزة، وإقرار ضريبي يوضح ا"
+    ],
+    [
+     "document_not_in_source",
+     "يُقدّم الإقرار والوثائق إلى دائرة ضريبة الدخل والمبيعات، ويمكن الاستعانة بمستشار ضريبي إذا لزم الأمر"
+    ]
+   ],
+   "model": "openai/gpt-oss-120b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "student_app_ownership",
+   "group": "student_project",
+   "seconds": 2.39,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "intellectual_property",
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16498
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "invention_owner",
+     "found"
+    ],
+    [
+     "copyright",
+     "not_indexed"
+    ]
+   ],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "إذا كان الاختراع (التطبيق) نتج عن عملك أثناء استعمالك لموارد الجامعة أو أدواتها أو معلوماتها التي وضعت تحت تصرفك، فإن حق البراءة يذهب إلى صاحب العمل وفقاً لمادة في قانون براءات الاختراع رقم 32 لسنة 1999.",
+     "citations": [
+      16498
+     ]
+    },
+    {
+     "text": "لا يجوز للجامعة أن تمتلك البراءة إذا كان الاختراع لا يتعلق بأنشطة الجامعة ولم تُستَخدم فيها خبراتها أو أدواتها أو موادها، ما لم يتفق الطرفان كتابةً على غير ذلك.",
+     "citations": [
+      16498
+     ]
+    },
+    {
+     "text": "إذا اعترضت الجامعة على طلب البراءة، يمكنك رفع دعوى أمام المحكمة المختصة لإثبات أن الاختراع لا يُعد من أعمال صاحب العمل وفقاً للمادة (34) من قانون براءات الاختراع.",
+     "citations": [
+      16527
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "conditional",
+     "إذا كان الاختراع (التطبيق) نتج عن عملك أثناء استعمالك لموارد الجامعة أو أدواتها أو معلوماتها التي وضعت تحت تصرفك، فإن حق"
+    ],
+    [
+     "conditional",
+     "لا يجوز للجامعة أن تمتلك البراءة إذا كان الاختراع لا يتعلق بأنشطة الجامعة ولم تُستَخدم فيها خبراتها أو أدواتها أو موادها"
+    ],
+    [
+     "conditional",
+     "إذا اعترضت الجامعة على طلب البراءة، يمكنك رفع دعوى أمام المحكمة المختصة لإثبات أن الاختراع لا يُعد من أعمال صاحب العمل و"
+    ],
+    [
+     "not_indexed",
+     "هل تحمي حقوق المؤلف المشروع أو البرنامج؟"
+    ]
+   ],
+   "dropped": [
+    [
+     "unsupported_by_cited_sources",
+     "يجب أولاً مراجعة أي اتفاقية أو عقد توقّعته مع الجامعة بخصوص مشروع التخرج لتحديد ما إذا كان هناك نص ي"
+    ],
+    [
+     "authority_not_in_source",
+     "في حال عدم وجود اتفاق مكتوب، يمكنك تقديم طلب براءة إلى مكتب براءات الاختراع مع إرفاق دليل على أن الا"
+    ],
+    [
+     "document_not_in_source",
+     "يجب إحضار وثائق تثبت عدم استعمال موارد الجامعة في تطوير التطبيق، مثل سجلات الاستخدام، تقارير المختبر"
+    ],
+    [
+     "authority_not_in_source",
+     "المحكمة التي تنظر في النزاع هي المحكمة المدنية المختصة بنظر القضايا المتعلقة بالبراءات."
+    ]
+   ],
+   "model": "openai/gpt-oss-120b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "student_invention_patent",
+   "group": "student_project",
+   "seconds": 1.98,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "intellectual_property",
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16498
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "invention_owner",
+     "found"
+    ]
+   ],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "الحق في الحصول على البراءة يذهب إلى المخترع نفسه عندما يكون الاختراع نتيجة عمله الفردي ولا يستخدم موارد أو خبرات صاحب عمل.",
+     "citations": [
+      16498
+     ]
+    },
+    {
+     "text": "إذا كان الاختراع ناتجاً عن عمل مشترك بين عدة أشخاص، فإن حق البراءة يتقاسم بينهم بالتساوي ما لم يتفقوا على غير ذلك.",
+     "citations": [
+      16498
+     ]
+    },
+    {
+     "text": "إذا استخدم العامل خبرات أو أدوات أو مواد صاحب العمل في التوصل إلى الاختراع، فإن حق البراءة يذهب إلى صاحب العمل ما لم يتفق الطرفان خطياً على غير ذلك.",
+     "citations": [
+      16498
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "confirmed_by_law",
+     "الحق في الحصول على البراءة يذهب إلى المخترع نفسه عندما يكون الاختراع نتيجة عمله الفردي ولا يستخدم موارد أو خبرات صاحب عم"
+    ],
+    [
+     "conditional",
+     "إذا كان الاختراع ناتجاً عن عمل مشترك بين عدة أشخاص، فإن حق البراءة يتقاسم بينهم بالتساوي ما لم يتفقوا على غير ذلك."
+    ],
+    [
+     "conditional",
+     "إذا استخدم العامل خبرات أو أدوات أو مواد صاحب العمل في التوصل إلى الاختراع، فإن حق البراءة يذهب إلى صاحب العمل ما لم يتف"
+    ]
+   ],
+   "dropped": [],
+   "model": "openai/gpt-oss-120b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "university_profit_share",
+   "group": "university_claims",
+   "seconds": 3.02,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "intellectual_property",
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13532,
+    16498
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [
+    "هل وقّعت مع الجامعة أي تعهد أو اتفاقية عن توزيع الجوائز أو العوائد؟",
+    "هل استُخدمت في الوصول إلى الاختراع موارد جهة أخرى (تمويل أو أدوات أو معلومات جامعة أو صاحب عمل)؟ وهل يوجد اتفاق خطي على ملكيته؟"
+   ],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "university_share",
+     "depends_on_document"
+    ],
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "invention_owner",
+     "found"
+    ]
+   ],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "إذا كان المشروع يُنتج أثناء عمل الطالب كعامل لدى الجامعة أو باستخدام موارد الجامعة (خبرات، أدوات، مواد) فإن حق صاحب العمل في الاختراع أو المشروع ينتقل إلى صاحب العمل وفقاً للمادة (5) من قانون براءات الاختراع رقم 32 لسنة 1999.",
+     "citations": [
+      16498
+     ]
+    },
+    {
+     "text": "إذا لم يكن الطالب عاملاً لدى الجامعة ولم يستخدم موارد الجامعة في تطوير المشروع، فإن حق الجامعة في نسبة من الأرباح لا يستند إلى نص قانوني في المصادر المتوفرة.",
+     "citations": [
+      16498
+     ]
+    },
+    {
+     "text": "إذا لم يوجد عقد مكتوب، يمكن للجامعة المطالبة بحقها فقط إذا توفرت الشروط المذكورة في المادة (5) من قانون براءات الاختراع (استخدام موارد الجامعة أو علاقة العمل).",
+     "citations": [
+      16498
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "conditional",
+     "إذا كان المشروع يُنتج أثناء عمل الطالب كعامل لدى الجامعة أو باستخدام موارد الجامعة (خبرات، أدوات، مواد) فإن حق صاحب العم"
+    ],
+    [
+     "conditional",
+     "إذا لم يكن الطالب عاملاً لدى الجامعة ولم يستخدم موارد الجامعة في تطوير المشروع، فإن حق الجامعة في نسبة من الأرباح لا يست"
+    ],
+    [
+     "conditional",
+     "إذا لم يوجد عقد مكتوب، يمكن للجامعة المطالبة بحقها فقط إذا توفرت الشروط المذكورة في المادة (5) من قانون براءات الاختراع "
+    ],
+    [
+     "depends_on_document",
+     "هل يوجد نص يعطي الجامعة حقاً في نسبة من جائزة الطالب؟"
+    ]
+   ],
+   "dropped": [
+    [
+     "unsupported_by_cited_sources",
+     "يجب أولاً تحديد ما إذا كان هناك عقد مكتوب بين الطالب والجامعة يحدد مشاركة الأرباح أو يخصّص حقوق الاخ"
+    ],
+    [
+     "unsupported_by_cited_sources",
+     "في حال وجود عقد يحدد نسبة للجامعة، يجب مراجعة بنوده للتأكد من صحة النسبة وشروطها."
+    ],
+    [
+     "document_not_in_source",
+     "لإثبات أن المشروع تم باستخدام موارد الجامعة أو في إطار علاقة عمل، يجب جمع الأدلة مثل سجلات الاستخدام"
+    ],
+    [
+     "document_not_in_source",
+     "في حال عدم وجود دليل على استخدام موارد الجامعة أو علاقة عمل، يمكن للطالب رفع دعوى أمام المحكمة المدن"
+    ]
+   ],
+   "model": "openai/gpt-oss-120b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "research_credit",
+   "group": "university_claims",
+   "seconds": 0.01,
+   "error": null,
+   "domains_found": [
+    "intellectual_property"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "governing_law_not_in_database",
+   "missing_handled": true,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "copyright",
+     "not_indexed"
+    ]
+   ],
+   "answered": false,
+   "outcome_ok": true,
+   "cites_expected": null,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [
+    [
+     "not_indexed",
+     "هل تحمي حقوق المؤلف المشروع أو البرنامج؟"
+    ]
+   ],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "scholarship_company_refund",
+   "group": "scholarship",
+   "seconds": 1.06,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "scholarship"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13532
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": null,
+   "follow_ups": [
+    "هل وقّعت تعهداً أو عقد منحة؟ وماذا ينص عن الإرجاع أو الخدمة بعد التخرج؟"
+   ],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "scholarship_terms",
+     "found"
+    ]
+   ],
+   "answered": false,
+   "outcome_ok": false,
+   "cites_expected": false,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": "openai/gpt-oss-20b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "scholarship_university_return",
+   "group": "scholarship",
+   "seconds": 2.44,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "scholarship",
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13532
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [
+    "هل وقّعت تعهداً أو عقد منحة؟ وماذا ينص عن الإرجاع أو الخدمة بعد التخرج؟"
+   ],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "scholarship_terms",
+     "found"
+    ]
+   ],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "يجب على المبتعث تنفيذ ما نصّ عليه في عقد المنحة وفقاً لما يوجبه حسن النية والاتفاق المبرم.",
+     "citations": [
+      13532
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "confirmed_by_law",
+     "يجب على المبتعث تنفيذ ما نصّ عليه في عقد المنحة وفقاً لما يوجبه حسن النية والاتفاق المبرم."
+    ]
+   ],
+   "dropped": [
+    [
+     "unsupported_by_cited_sources",
+     "إذا كان عقد المنحة يتضمن شرطاً بإعادة المنحة أو تعويض الجامعة في حال عدم العودة للعمل، فإن المبتعث م"
+    ],
+    [
+     "unsupported_by_cited_sources",
+     "على المبتعث مراجعة نص العقد أو الاتفاقية الموقعة مع الجامعة لتحديد ما إذا كان هناك التزام بإعادة الم"
+    ],
+    [
+     "unsupported_by_cited_sources",
+     "في حال وجود شرط إرجاع المنحة، يجب تقديم طلب كتابي للجامعة يوضح رغبته في عدم العودة وتحديد طريقة السد"
+    ],
+    [
+     "document_not_in_source",
+     "يجب الاحتفاظ بنسخة من العقد وأي مراسلات ذات صلة كوثائق إثبات."
+    ]
+   ],
+   "model": "openai/gpt-oss-120b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "dismissal_no_notice",
+   "group": "employment",
+   "seconds": 3.91,
+   "error": null,
+   "domains_found": [
+    "dismissal"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16263,
+    16265
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "يحق للعامل تعويض يعادل أجر نصف شهر عن كل سنة خدمة، ولا يقل عن أجر شهرين، بالإضافة إلى بدل الإشعار ومستحقاته الأخرى.",
+     "citations": [
+      16265
+     ]
+    },
+    {
+     "text": "يجب على العامل رفع دعوى أمام المحكمة المختصة خلال ستين يوماً من تاريخ الفصل لإثبات أن الفصل تعسفي.",
+     "citations": [
+      16265
+     ]
+    },
+    {
+     "text": "يستحق العامل أجر مدة الإشعار إذا كان الإشعار من صاحب العمل، ولا يجوز سحب الإشعار إلا بموافقة الطرفين.",
+     "citations": [
+      16263
+     ]
+    },
+    {
+     "text": "يجب على صاحب العمل إبلاغ العامل كتابةً برغبته في إنهاء العقد قبل شهر على الأقل.",
+     "citations": [
+      16263
+     ]
+    },
+    {
+     "text": "في حال عدم وجود إشعار، لا يجوز لصاحب العمل إنهاء الخدمة إلا في الحالات المنصوص عليها في المادة التي تحظر الفصل دون إشعار، ولا تنطبق على حالة العامل العادي.",
+     "citations": [
+      16267
+     ]
+    },
+    {
+     "text": "بعد صدور أمر المحكمة بإعادة العامل أو دفع التعويض، يُدفع التعويض دفعة واحدة خلال ثلاثين يوماً من تاريخ تبليغ القرار.",
+     "citations": [
+      16321
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "confirmed_by_law",
+     "يحق للعامل تعويض يعادل أجر نصف شهر عن كل سنة خدمة، ولا يقل عن أجر شهرين، بالإضافة إلى بدل الإشعار ومستحقاته الأخرى."
+    ],
+    [
+     "confirmed_by_law",
+     "يجب على العامل رفع دعوى أمام المحكمة المختصة خلال ستين يوماً من تاريخ الفصل لإثبات أن الفصل تعسفي."
+    ],
+    [
+     "conditional",
+     "يستحق العامل أجر مدة الإشعار إذا كان الإشعار من صاحب العمل، ولا يجوز سحب الإشعار إلا بموافقة الطرفين."
+    ],
+    [
+     "confirmed_by_law",
+     "يجب على صاحب العمل إبلاغ العامل كتابةً برغبته في إنهاء العقد قبل شهر على الأقل."
+    ],
+    [
+     "conditional",
+     "في حال عدم وجود إشعار، لا يجوز لصاحب العمل إنهاء الخدمة إلا في الحالات المنصوص عليها في المادة التي تحظر الفصل دون إشعار"
+    ],
+    [
+     "confirmed_by_law",
+     "بعد صدور أمر المحكمة بإعادة العامل أو دفع التعويض، يُدفع التعويض دفعة واحدة خلال ثلاثين يوماً من تاريخ تبليغ القرار."
+    ]
+   ],
+   "dropped": [
+    [
+     "document_not_in_source",
+     "على العامل تقديم عقد العمل، شهادة الخدمة، وإثبات عدم استلام إشعار الفصل كوثائق مطلوبة."
+    ],
+    [
+     "authority_not_in_source",
+     "المحكمة المختصة هي المحكمة العمالية المختصة بنظر دعاوى الفصل التعسفي."
+    ]
+   ],
+   "model": "openai/gpt-oss-120b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "unpaid_salary",
+   "group": "employment",
+   "seconds": 10.63,
+   "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": false,
+   "cites_expected": false,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "employee_invention",
+   "group": "intellectual_property",
+   "seconds": 2.23,
+   "error": null,
+   "domains_found": [
+    "intellectual_property"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16498
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "invention_owner",
+     "found"
+    ]
+   ],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "الحق في براءة الاختراع يذهب إلى صاحب العمل إذا كان الاختراع نتيجة عمل العامل أثناء استخدامه يتعلق بأنشطة صاحب العمل أو استخدم خبرات ومعلومات وأدوات صاحب العمل.",
+     "citations": [
+      16498
+     ]
+    },
+    {
+     "text": "إذا لم يكن هناك اتفاق خطي بين العامل وصاحب العمل يحدد خلاف ذلك، فإن صاحب العمل هو المالك للبراءة تلقائيًا.",
+     "citations": [
+      16498
+     ]
+    },
+    {
+     "text": "على العامل طلب توضيح ما إذا كان هناك اتفاق خطي مع صاحب العمل بشأن ملكية الاختراع قبل اتخاذ أي إجراء.",
+     "citations": [
+      16498
+     ]
+    },
+    {
+     "text": "إذا رفض صاحب العمل التفاوض أو الاعتراف بحقوق العامل، يحق للعامل رفع دعوى أمام المحكمة المختصة بطلب إثبات ملكيته للبراءة أو طلب تعويض.",
+     "citations": [
+      16527
+     ]
+    },
+    {
+     "text": "عند رفع الدعوى، يجب على العامل تقديم دليل يثبت أن الاختراع لم يستخدم خبرات أو أدوات صاحب العمل، أو أن الاتفاق الخطى يخول له الملكية.",
+     "citations": [
+      16498
+     ]
+    },
+    {
+     "text": "المحكمة ستأخذ في الاعتبار مصالح صاحب العمل في حماية أسراره الصناعية والتجارية عند النظر في الأدلة.",
+     "citations": [
+      16527
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "conditional",
+     "الحق في براءة الاختراع يذهب إلى صاحب العمل إذا كان الاختراع نتيجة عمل العامل أثناء استخدامه يتعلق بأنشطة صاحب العمل أو ا"
+    ],
+    [
+     "conditional",
+     "إذا لم يكن هناك اتفاق خطي بين العامل وصاحب العمل يحدد خلاف ذلك، فإن صاحب العمل هو المالك للبراءة تلقائيًا."
+    ],
+    [
+     "conditional",
+     "على العامل طلب توضيح ما إذا كان هناك اتفاق خطي مع صاحب العمل بشأن ملكية الاختراع قبل اتخاذ أي إجراء."
+    ],
+    [
+     "conditional",
+     "إذا رفض صاحب العمل التفاوض أو الاعتراف بحقوق العامل، يحق للعامل رفع دعوى أمام المحكمة المختصة بطلب إثبات ملكيته للبراءة "
+    ],
+    [
+     "confirmed_by_law",
+     "عند رفع الدعوى، يجب على العامل تقديم دليل يثبت أن الاختراع لم يستخدم خبرات أو أدوات صاحب العمل، أو أن الاتفاق الخطى يخول"
+    ],
+    [
+     "confirmed_by_law",
+     "المحكمة ستأخذ في الاعتبار مصالح صاحب العمل في حماية أسراره الصناعية والتجارية عند النظر في الأدلة."
+    ]
+   ],
+   "dropped": [
+    [
+     "unsupported_by_cited_sources",
+     "في حال عدم وجود اتفاق خطي، يمكن للعامل التفاوض مع صاحب العمل لتوقيع اتفاق يحدد مشاركة أو تعويضه في ا"
+    ]
+   ],
+   "model": "openai/gpt-oss-120b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "annual_leave_days",
+   "group": "annual_leave",
+   "seconds": 2.63,
+   "error": null,
+   "domains_found": [
+    "annual_leave",
+    "working_conditions"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16296,
+    16297
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": false,
+   "cites_expected": false,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": "openai/gpt-oss-120b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "annual_leave_refused",
+   "group": "annual_leave",
+   "seconds": 0.96,
+   "error": null,
+   "domains_found": [
+    "annual_leave",
+    "working_conditions"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16296,
+    16297
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "يحق لي الحصول على إجازة سنوية لا يجوز التنازل عنها وفقاً لقانون العمل.",
+     "citations": [
+      16297
+     ]
+    },
+    {
+     "text": "إذا انتهت خدمتي قبل استغلال إجازتي السنوية، يحق لي تقاضي الأجر عن الأيام غير المستعملة.",
+     "citations": [
+      16296
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "conditional",
+     "يحق لي الحصول على إجازة سنوية لا يجوز التنازل عنها وفقاً لقانون العمل."
+    ],
+    [
+     "conditional",
+     "إذا انتهت خدمتي قبل استغلال إجازتي السنوية، يحق لي تقاضي الأجر عن الأيام غير المستعملة."
+    ]
+   ],
+   "dropped": [
+    [
+     "unsupported_by_cited_sources",
+     "أطلب من صاحب العمل إعطائي إجازتي السنوية وفقاً للمتطلبات القانونية."
+    ],
+    [
+     "unsupported_by_cited_sources",
+     "إذا رفض، أرفع دعوى قضائية أمام المحكمة المختصة."
+    ],
+    [
+     "number_not_in_source",
+     "يجب أن يتم رفع الدعوى خلال فترة لا تتجاوز 6 أشهر من تاريخ رفض صاحب العمل."
+    ],
+    [
+     "document_not_in_source",
+     "أحتاج إلى نسخة من عقد العمل وأي وثائق تثبت أنني أعمل لدى صاحب العمل."
+    ],
+    [
+     "unsupported_by_cited_sources",
+     "المحكمة المختصة هي المحكمة العمالية."
+    ]
+   ],
+   "model": "openai/gpt-oss-20b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "unpaid_rent_owed",
+   "group": "rental",
+   "seconds": 2.17,
+   "error": null,
+   "domains_found": [
+    "lease"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13975
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "إذا لم يحدد العقد موعد دفع الأجرة، تستحق الأجرة للمنفعة بصورة مطلقة بعد استيفاء المنفعة أو بعد تحقق القدرة على استيفائها.",
+     "citations": [
+      13975
+     ]
+    },
+    {
+     "text": "إذا كانت الأجرة مستحقة عن وحدة زمنية، فإن مواعيد أدائها تتبع العرف ما لم تحددها المحكمة.",
+     "citations": [
+      13975
+     ]
+    },
+    {
+     "text": "يجوز في عقد الإيجار اشتراط تعجيل الأجرة أو تأجيلها أو تقسيطها إلى أقساط تُدفع في أوقات معينة.",
+     "citations": [
+      13974
+     ]
+    },
+    {
+     "text": "لا تستحق الأجرة عن مدة انقضت قبل تسليم المأجور ما لم يكن المستأجر هو المتسبب في ذلك.",
+     "citations": [
+      13976
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "conditional",
+     "إذا لم يحدد العقد موعد دفع الأجرة، تستحق الأجرة للمنفعة بصورة مطلقة بعد استيفاء المنفعة أو بعد تحقق القدرة على استيفائها"
+    ],
+    [
+     "conditional",
+     "إذا كانت الأجرة مستحقة عن وحدة زمنية، فإن مواعيد أدائها تتبع العرف ما لم تحددها المحكمة."
+    ],
+    [
+     "conditional",
+     "يجوز في عقد الإيجار اشتراط تعجيل الأجرة أو تأجيلها أو تقسيطها إلى أقساط تُدفع في أوقات معينة."
+    ],
+    [
+     "conditional",
+     "لا تستحق الأجرة عن مدة انقضت قبل تسليم المأجور ما لم يكن المستأجر هو المتسبب في ذلك."
+    ]
+   ],
+   "dropped": [],
+   "model": "openai/gpt-oss-120b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "eviction",
+   "group": "rental",
+   "seconds": 0.0,
+   "error": null,
+   "domains_found": [
+    "tenancy_eviction"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "law_not_in_database",
+   "missing_handled": true,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": true,
+   "cites_expected": null,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "rent_increase",
+   "group": "rental",
+   "seconds": 0.0,
+   "error": null,
+   "domains_found": [
+    "tenancy_eviction"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "law_not_in_database",
+   "missing_handled": true,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": true,
+   "cites_expected": null,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "trademark_copy",
+   "group": "intellectual_property",
+   "seconds": 0.71,
+   "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": false,
+   "cites_expected": false,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "design_copy",
+   "group": "intellectual_property",
+   "seconds": 2.57,
+   "error": null,
+   "domains_found": [
+    "consumer",
+    "intellectual_property"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16405
+   ],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "industrial_design",
+     "found"
+    ]
+   ],
+   "answered": true,
+   "outcome_ok": true,
+   "cites_expected": true,
+   "citations_in_evidence": true,
+   "claims": [
+    {
+     "text": "لك حق الحماية للرسمة الصناعية المسجلة، ويمنع على أي شخص آخر استعمالها تجارياً أو تصنيع منتجات تستند إلى النسخة أو استيرادها أو بيعها دون موافقتك.",
+     "citations": [
+      16405
+     ]
+    },
+    {
+     "text": "الحماية لا تشمل الأجزاء التي تُستَخدم لأغراض وظيفية أو فنية بحتة إذا كان ذلك الجزء يُفرض بطبيعة الحال على الرسم الصناعي.",
+     "citations": [
+      16405
+     ]
+    },
+    {
+     "text": "يُستحسن تقديم طلب إلى المسجل لإلغاء تسجيل الرسم الصناعي إذا كان مخالفاً لأحكام القانون، مع إبلاغ مالك الرسم (أنت) بالطلب.",
+     "citations": [
+      16408
+     ]
+    },
+    {
+     "text": "قرار المسجل بشأن طلب الإلغاء قابل للطعن أمام محكمة العدل العليا خلال ستين يوماً من تاريخ تبليغه.",
+     "citations": [
+      16408
+     ]
+    },
+    {
+     "text": "الجهة المختصة بالنظر في الدعوى هي محكمة العدل العليا، أو في حال طلب الإلغاء المسجل في وزارة الصناعة والتجارة.",
+     "citations": [
+      16408,
+      16416
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "confirmed_by_law",
+     "لك حق الحماية للرسمة الصناعية المسجلة، ويمنع على أي شخص آخر استعمالها تجارياً أو تصنيع منتجات تستند إلى النسخة أو استيرا"
+    ],
+    [
+     "conditional",
+     "الحماية لا تشمل الأجزاء التي تُستَخدم لأغراض وظيفية أو فنية بحتة إذا كان ذلك الجزء يُفرض بطبيعة الحال على الرسم الصناعي."
+    ],
+    [
+     "conditional",
+     "يُستحسن تقديم طلب إلى المسجل لإلغاء تسجيل الرسم الصناعي إذا كان مخالفاً لأحكام القانون، مع إبلاغ مالك الرسم (أنت) بالطلب"
+    ],
+    [
+     "confirmed_by_law",
+     "قرار المسجل بشأن طلب الإلغاء قابل للطعن أمام محكمة العدل العليا خلال ستين يوماً من تاريخ تبليغه."
+    ],
+    [
+     "conditional",
+     "الجهة المختصة بالنظر في الدعوى هي محكمة العدل العليا، أو في حال طلب الإلغاء المسجل في وزارة الصناعة والتجارة."
+    ]
+   ],
+   "dropped": [
+    [
+     "unsupported_by_cited_sources",
+     "يمكنك رفع دعوى قضائية ضد الشركة المتعدية للمطالبة بتعويض عن الأضرار وإلزامها بوقف الاستعمال غير المش"
+    ],
+    [
+     "document_not_in_source",
+     "يجب إرفاق نسخة من شهادة التسجيل للرسمة الصناعية وإثبات النسخ التجاري من قبل الشركة في ملف الدعوى أو "
+    ]
+   ],
+   "model": "openai/gpt-oss-120b",
+   "first_claim_ms": null
+  },
+  {
+   "id": "partner_breach",
+   "group": "contract",
+   "seconds": 2.44,
+   "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": false,
+   "cites_expected": false,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "contractor_delay",
+   "group": "contract",
+   "seconds": 1.96,
+   "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": false,
+   "cites_expected": false,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "defective_product",
+   "group": "consumer",
+   "seconds": 0.52,
+   "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": false,
+   "cites_expected": false,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "online_order_mismatch",
+   "group": "consumer",
+   "seconds": 0.67,
+   "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": false,
+   "cites_expected": false,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "bounced_cheque",
+   "group": "multi_law",
+   "seconds": 0.66,
+   "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": false,
+   "cites_expected": false,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "prize_tax_and_share",
+   "group": "multi_law",
+   "seconds": 1.95,
+   "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": false,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": false,
+   "cites_expected": false,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "divorce",
+   "group": "missing_law",
+   "seconds": 0.0,
+   "error": null,
+   "domains_found": [
+    "personal_status"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "law_not_in_database",
+   "missing_handled": true,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": true,
+   "cites_expected": null,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "inheritance",
+   "group": "missing_law",
+   "seconds": 0.0,
+   "error": null,
+   "domains_found": [
+    "personal_status"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "law_not_in_database",
+   "missing_handled": true,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": true,
+   "cites_expected": null,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "university_dismissal",
+   "group": "missing_law",
+   "seconds": 0.0,
+   "error": null,
+   "domains_found": [
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "governing_law_not_in_database",
+   "missing_handled": true,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "university_rules",
+     "not_indexed"
+    ]
+   ],
+   "answered": false,
+   "outcome_ok": true,
+   "cites_expected": null,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [
+    [
+     "not_indexed",
+     "ما الذي تقرره أنظمة الجامعة وتعليماتها في هذه المسألة؟"
+    ]
+   ],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "university_withholds_degree",
+   "group": "missing_law",
+   "seconds": 0.0,
+   "error": null,
+   "domains_found": [
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "governing_law_not_in_database",
+   "missing_handled": true,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [
+    [
+     "university_rules",
+     "not_indexed"
+    ]
+   ],
+   "answered": false,
+   "outcome_ok": true,
+   "cites_expected": null,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [
+    [
+     "not_indexed",
+     "ما الذي تقرره أنظمة الجامعة وتعليماتها في هذه المسألة؟"
+    ]
+   ],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  },
+  {
+   "id": "freelance_tax",
+   "group": "tax",
+   "seconds": 0.6,
+   "error": "ProviderUnavailable('Provider request failed: HTTP 429')",
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": null,
+   "missing_handled": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "subquestions": [],
+   "answered": false,
+   "outcome_ok": false,
+   "cites_expected": false,
+   "citations_in_evidence": true,
+   "claims": [],
+   "findings": [],
+   "dropped": [],
+   "model": null,
+   "first_claim_ms": null
+  }
+ ]
+}

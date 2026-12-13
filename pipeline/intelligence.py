@@ -22,6 +22,7 @@ from .situations import (AREA_FOCUS, MISSING_LAW_NAMES, MISSING_LAW_NOTICE, NEWE
 from .embeddings import DEFAULT_INDEX, DEFAULT_MODEL, vector_search
 from .arabic import article_blocks, index_text, normalize, to_western_digits
 from .dialect import restate
+from . import matching
 from .retrieval import retrieve
 from .vectors import windows
 
@@ -1543,7 +1544,30 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
             if early:
                 _disclose(early)
                 on_event('sources', {'sources': early, 'preliminary': True})
-    retrieved = _retrieve_situation(con, retrieval_question, area, retrieval_k, first_stage)
+    # Legal matching: the domains the situation touches and, for a situation that crosses several laws (a university,
+    # a competition, an invention, a scholarship), one search per legal sub-question in the law that governs it.
+    situation_text = question
+    found_domains = matching.domains(question)
+    facts = matching.understand(question)
+    investigation = None
+    if context and not matching.needs_investigation(found_domains, matching.plan(question, facts, found_domains), area['key'] if area else None):
+        # A reply to a follow-up question («ما وقعت اشي، والمسابقة نظمتها شركة») continues the situation it answers.
+        joined = ' '.join([*context, question])
+        joined_domains = matching.domains(joined)
+        if matching.needs_investigation(joined_domains, matching.plan(joined, matching.understand(joined), joined_domains), area['key'] if area else None):
+            situation_text, found_domains, facts = joined, joined_domains, matching.understand(joined)
+    if matching.needs_investigation(found_domains, matching.plan(situation_text, facts, found_domains), area['key'] if area else None):
+        investigation = matching.investigate(con, situation_text, k=retrieval_k, retrieve=retrieve, evidence_status=evidence_status)
+        retrieved = {'hits': investigation['hits'], 'total': len(investigation['hits']), 'mode': 'legal_matching',
+                     'concepts': investigation['concepts']}
+        if first_stage and investigation['hits']:
+            first_stage([h['id'] for h in investigation['hits']], None)
+    else:
+        retrieved = _retrieve_situation(con, retrieval_question, area, retrieval_k, first_stage)
+    analysis = (matching.analysis_payload(investigation) if investigation else
+                {'facts': facts, 'domains': [{'key': d['key'], 'label': d['label'],
+                                              'missing_laws': [m for m in d['missing'] if m != 'see_notice']} for d in found_domains],
+                 'subquestions': [], 'follow_ups': []})
     hits = [h for h in retrieved['hits'] if h['article']['verification'] != 'rejected']
     # An explicit article-number request is answered from the requested article(s) only.
     if retrieved.get('articleNumbers'):
@@ -1552,11 +1576,16 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     base = {'retrieval': retrieved.get('mode', 'keyword_fts5'), 'retrieval_fallback': retrieved.get('semanticNote'),
             'retrieval_total': retrieved.get('total', len(hits)), 'legislation_detected': retrieved.get('legislation'),
             'article_numbers': retrieved.get('articleNumbers', []), 'model_fallback': False, 'area': area_info, 'applicable_laws': [],
-            'situation': None, 'notice': None}
+            'situation': None, 'notice': None, 'analysis': analysis, 'findings': []}
     had_hits = bool(hits)
     hits = [h for h in hits if evidence_status(h)]
+    if not hits and investigation:
+        missing = sorted({m for sq in investigation['subquestions'] for m in sq['laws_missing']})
+        if missing:
+            base['notice'] = matching.MISSING_TEXTS_NOTICE.format(laws='، '.join(missing))
+        base['findings'] = matching.findings({}, [], investigation)
     if not hits:
-        return {**base, 'abstention': 'insufficient_evidence', 'evidence_reason': 'no_approved_evidence' if had_hits else 'no_results', 'evidence_disclosure': None, 'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'additional_sources': [],
+        return {**base, 'abstention': 'governing_law_not_in_database' if investigation and base['notice'] else 'insufficient_evidence', 'evidence_reason': 'no_approved_evidence' if had_hits else 'no_results', 'evidence_disclosure': None, 'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'additional_sources': [],
                 'usage': None, 'provider': None, 'model': None, 'context': None, 'validation': None,
                 'reason': retrieved.get('reason') or 'insufficient_evidence'}
     if not provider_consent:
@@ -1575,8 +1604,10 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     formal = restate(question)
     if formal != question:
         question_data += f'\n(السؤال بالفصحى: {formal})'
+    if investigation:
+        question_data += '\n' + matching.model_note(investigation)
     gap = NOT_IN_DATABASE.get(area['key']) if area else None
-    if gap:
+    if gap and not investigation:
         # Only the general law is held: answer the parts its articles cover, and nothing from the missing special law.
         question_data += (f'\n(ملاحظة: «{gap}» غير متاح بين المصادر. اذكر ما تنص عليه المصادر المرفقة عن جوانب السؤال التي '
                           'تغطيها، ولا تذكر أي إجراء أو سبب إخلاء أو مدة غير واردة فيها نصاً.)')
@@ -1646,7 +1677,12 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
         elif in_context:
             searched = list(dict.fromkeys(h['legislation']['title'] for h in in_context))[:3]
             base['notice'] = NO_EVIDENCE_NOTICE.format(laws='، '.join(searched))
+    if investigation and abstention:
+        missing = sorted({m for sq in investigation['subquestions'] for m in sq['laws_missing']})
+        if missing and not any(sq['status'] == 'found' for sq in investigation['subquestions']):
+            abstention = 'governing_law_not_in_database'
     base['abstention'] = abstention
+    base['findings'] = matching.findings(answer, in_context, investigation)
     return {**base, **answer, 'sources': in_context,
             'additional_sources': [h for h in hits if h['id'] not in set(ctx_report['included'])],
             'usage': getattr(provider, 'usage', None), 'model_fallback': getattr(provider, 'fallback_used', False),
