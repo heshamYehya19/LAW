@@ -154,16 +154,19 @@ class RentCitationCorpusTests(unittest.TestCase):
     def tearDown(self):
         self.con.close()
 
-    def evidence(self):
+    def evidence(self, q='المستأجر ما دفع الأجرة من أربع شهور، كيف بطلعه من البيت؟'):
         from pipeline.intelligence import _retrieve_situation, build_context, evidence_status
-        q = 'المستأجر ما دفع الأجرة من أربع شهور، كيف بطلعه من البيت؟'
         ret = _retrieve_situation(self.con, q, detect_area(q), 20)
         ev, _ = build_context([h for h in ret['hits'] if evidence_status(h)], budget_chars=7000, max_items=16,
                               concepts=ret.get('concepts') or None)
         return ev
 
     def test_unpaid_rent_evidence_starts_with_when_rent_is_due(self):
-        self.assertTrue(any('ميعاد دفع الاجرة' in e['text'] for e in self.evidence()[:2]))
+        # Eviction is the landlord-tenant law's (answered as missing); the rent owed is the Civil Code's.
+        self.assertEqual(detect_area('المستأجر ما دفع الأجرة، كيف بطلعه من البيت؟')['key'], 'tenancy_eviction')
+        q = 'المستأجر ما دفع الأجرة من أربع شهور'
+        self.assertEqual(detect_area(q)['key'], 'lease')
+        self.assertTrue(any('ميعاد دفع الاجرة' in e['text'] for e in self.evidence(q)[:2]))
 
     def test_rent_default_claim_on_the_unit_count_article_is_dropped(self):
         ev = self.evidence()
@@ -196,8 +199,12 @@ class MissingLawDetectionTests(unittest.TestCase):
         self.assertEqual(detect_area('زوجي ضربني')['key'], 'assault')
 
     def test_landlord_tenant_questions_get_the_missing_law_warning(self):
-        for q in ('صاحب البيت بدو يرفع الإيجار علي', 'المالك رافض يرجعلي التأمين', 'الساكن عندي ما بدو يطلع', 'صاحب العمارة قطع عني المي'):
+        for q in ('المالك رافض يرجعلي التأمين', 'الساكن عندي ما بدو يطلع', 'صاحب العمارة قطع عني المي'):
             self.assertEqual(detect_area(q)['key'], 'lease', q)
+        # Rent increases, eviction and renewal are decided by the Landlord and Tenant Law itself, which is not in the
+        # database: they are not answered from the Civil Code at all (tenancy_eviction, reported as a missing law).
+        area = detect_area('صاحب البيت بدو يرفع الإيجار علي')
+        self.assertEqual((area['key'], area['missing']), ('tenancy_eviction', True))
         self.assertIn('قانون المالكين والمستأجرين رقم 11 لسنة 1994', NEWER_LAW_NOTICE['lease'])
 
     def test_shop_complaint_stays_consumer(self):

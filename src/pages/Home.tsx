@@ -13,9 +13,6 @@ const MAX = 500;
 const FEATURES = [
   { href: '#/assistant', icon: 'chat', title: 'المساعد القانوني', body: 'محادثة عربية تعرض المواد ذات الصلة بسؤالك مع مصادرها وحالة التحقق.' },
   { href: '#/simulator', icon: 'route', title: 'محاكي المواقف', body: 'عِش موقفاً واقعياً خطوة بخطوة وشاهد أثر كل خيار.' },
-  { href: '#/explorer', icon: 'book', title: 'مستكشف التشريعات', body: 'بحث وفلاتر وقارئ مواد مع سجل نسخ الوثيقة الأصلية.' },
-  { href: '#/graph', icon: 'graph', title: 'الخريطة المعرفية', body: 'تصوّر تفاعلي لكل التشريعات وأنواعها وحجمها.' },
-  { href: '#/compare', icon: 'diff', title: 'مقارنة النصوص', body: 'قارن مادتين كلمةً بكلمة مع إبراز الإضافة والحذف.' },
   { href: '#/data', icon: 'chart', title: 'جودة البيانات', body: 'أرقام حقيقية عن الاستخراج والتعرف الضوئي والتحقق البشري.' },
 ];
 
@@ -158,13 +155,25 @@ export function Home() {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
         <p className="eyebrow">ماذا تستطيع أن تفعل</p>
         <h2 className="font-display font-semibold tracking-tight text-3xl sm:text-4xl text-forest-900 mt-2">أدوات مبنية على النص الرسمي، لا على التخمين.</h2>
-        <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="mt-8 grid sm:grid-cols-2 gap-4">
           {FEATURES.map((f) => (
-            <a key={f.href} href={f.href} className="card card-hover p-6 group">
-              <span className="grid place-items-center w-11 h-11 rounded-xl bg-forest-800 text-gold-300 group-hover:bg-gold-400 group-hover:text-forest-900 transition"><Icon name={f.icon} /></span>
-              <p className="mt-4 font-semibold text-forest-900 text-lg">{f.title}</p>
-              <p className="mt-1 text-sm text-ink-500 leading-7">{f.body}</p>
-            </a>
+            f.href === '#/assistant' ? (
+              // The assistant is the main tool: a full-width card in the brand colour, above the supporting tools.
+              <a key={f.href} href={f.href} className="sm:col-span-2 rounded-2xl bg-forest-800 text-cream-50 shadow-card p-7 sm:p-8 group flex flex-col sm:flex-row sm:items-center gap-5 hover:bg-forest-900 transition">
+                <span className="grid place-items-center w-14 h-14 shrink-0 rounded-2xl bg-gold-400 text-forest-900"><Icon name={f.icon} className="w-7 h-7" /></span>
+                <span className="flex-1">
+                  <span className="block font-semibold text-xl">{f.title}</span>
+                  <span className="block mt-1 text-[15px] text-cream-200 leading-7">{f.body}</span>
+                </span>
+                <span className="inline-flex items-center gap-1 font-semibold text-gold-300 group-hover:text-gold-400 whitespace-nowrap">اسأل الآن <Icon name="arrow" className="w-4 h-4" /></span>
+              </a>
+            ) : (
+              <a key={f.href} href={f.href} className="card card-hover p-6 group">
+                <span className="grid place-items-center w-11 h-11 rounded-xl bg-forest-800 text-gold-300 group-hover:bg-gold-400 group-hover:text-forest-900 transition"><Icon name={f.icon} /></span>
+                <p className="mt-4 font-semibold text-forest-900 text-lg">{f.title}</p>
+                <p className="mt-1 text-sm text-ink-500 leading-7">{f.body}</p>
+              </a>
+            )
           ))}
         </div>
         <ol className="mt-14 grid md:grid-cols-4 gap-4">
@@ -177,7 +186,7 @@ export function Home() {
         </ol>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#/how" className="btn-primary">كيف تعمل المنصة؟</a>
-          <a href="#/explorer" className="btn-ghost">تصفّح مكتبة التشريعات</a>
+          <a href="#/assistant" className="btn-ghost">اسأل المساعد القانوني</a>
           <a href="#/disclaimer" className="btn-ghost">إخلاء المسؤولية</a>
         </div>
       </section>
@@ -191,7 +200,7 @@ export function Home() {
           <p className="text-ink-500 leading-7 mt-2 text-[15px]">
             {stats ? `مستخرجة من ${stats.extractedOk} وثيقة رسمية. موثّق بمراجعة بشرية: ${stats.articlesVerified}. البقية غير متحقق منها، ومُعلَّمة بوضوح.` : 'نصوص مستخرجة من وثائق منشورة على مواقع حكومية أردنية، مع رابط الأصل وحالة التحقق لكل مادة.'}
           </p>
-          <a href="#/sources" className="btn-ghost mt-4">استعرض التشريعات <Icon name="back" className="w-4 h-4 rotate-180" /></a>
+          <a href="#/data" className="btn-ghost mt-4">اطّلع على جودة البيانات <Icon name="back" className="w-4 h-4 rotate-180" /></a>
         </div>
         {recent.length > 0 ? (
           <div className="card p-6">

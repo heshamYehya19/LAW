@@ -22,6 +22,14 @@ HEAD_RE = re.compile(
 )
 
 
+# OCR of right-to-left headings often reverses them: "7١ المادة -", "7١] المادة -", or mid-line after a sentence end
+# (". 71٠4 المادة - لكل عامل"). The digits are unreliable; the heading only splits the text (OCR text only).
+REV_HEAD_RE = re.compile(
+    r'(?:^[ \t]*|(?<=[.:؛])[ \t]+)(?P<num>[0-9٠-٩۰-۹|\]\[]{1,5})[ \t]*\]?[ \t]*(?:ال)?مـ*اـ*دـ*[ةه][ \t]*[-–—]',
+    re.M,
+)
+
+
 def parse_title(title: str | None) -> dict:
     t = to_western_digits(clean_extracted(title or '')).strip()
     t = re.sub(r'ـ+', '', t)
@@ -111,6 +119,13 @@ def segment(pages: list[tuple[int, str]], trust_numbers: bool = True) -> list[di
             continue
         raw = full[m.end('kw'): m.end()].strip(' 	-–—:.')[:12]
         cands.append((m.start(), _num(m.group('num')), bool(m.group('bis')), len(line.strip()) <= 30, bool(m.group('sep')), raw))
+    if not trust_numbers:
+        taken = {p for p, *_ in cands}
+        for m in REV_HEAD_RE.finditer(full):
+            pos = m.start('num')
+            if not any(abs(pos - p) <= 8 for p in taken):
+                cands.append((pos, None, False, True, True, m.group('num').strip('[]| ')))
+        cands.sort(key=lambda c: c[0])
 
     # 2) longest plausible increasing chain of numbered headings (robust to OCR digit errors / missed headings)
     numbered = [c for c in cands if c[1] is not None and c[1] > 0] if trust_numbers else []

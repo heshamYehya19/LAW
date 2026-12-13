@@ -119,7 +119,7 @@ export function AnswerPage({ q, topic }: { q: string; topic?: string }) {
               </p>
               <ul className="mt-3 text-sm text-ink-500 list-disc pr-5 leading-7">
                 <li>جرّب كلمات أقرب للغة القانون (مثلاً «إنهاء عقد العمل» بدل «فنشوني»)، أو اذكر رقم المادة واسم القانون.</li>
-                <li>استعرض <a className="text-forest-800 underline" href="#/sources">التشريعات المتوفرة</a> أو <a className="text-forest-800 underline" href="#/data">حالة البيانات</a>.</li>
+                <li>راجع <a className="text-forest-800 underline" href="#/data">حالة البيانات</a> لمعرفة التشريعات المتوفرة.</li>
               </ul>
               <div className="mt-5 flex flex-wrap gap-2">
                 {SAMPLE_QUESTIONS.slice(0, 3).map((s) => <a key={s.q} href={askHref(s.q, s.topic)} className="rounded-full border border-cream-200 bg-cream-50 px-3 py-1.5 text-sm hover:border-gold-400">{s.q}</a>)}

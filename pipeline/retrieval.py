@@ -244,6 +244,9 @@ def lexical(con, concepts: list[list[str]], allowed_legs: list[int] | None = Non
 _num_cache: dict = {}
 
 
+SHORT_TITLE_RE = re.compile(r'يسمي\s+هذا\s+(?:القانون|النظام|التعليمات)|تسمي\s+هذه\s+التعليمات')
+
+
 def _ocr_read(label: str, text: str) -> int | None:
     m = re.search('«([^»]*)»', label or '')
     cands = []
@@ -281,6 +284,11 @@ def inferred_numbers(con, leg_id: int) -> dict[int, dict]:
             hits = sum(1 for i, v in enumerate(reads[:20]) if v == i + 1 + off)
             if hits > best_hits:
                 best_off, best_hits = off, hits
+        # The short-title article («يسمى هذا القانون/النظام») is article 1 of Jordanian legislation: it anchors the
+        # sequence when OCR misreads the first headings (amending laws included, whose article 1 is also the title).
+        anchored = bool(version_rows) and bool(SHORT_TITLE_RE.search(normalize(version_rows[0][5][:300])))
+        if anchored:
+            best_off = 0
         prev = best_off
         for i, r in enumerate(version_rows):
             expected = prev + 1
@@ -289,7 +297,7 @@ def inferred_numbers(con, leg_id: int) -> dict[int, dict]:
             number = expected
             if r[2] == 'article' and r[3]:
                 number = r[3]
-            elif v and v != expected and prev < v <= expected + 5 and (v + 1 in nxt or v + 2 in nxt):
+            elif v and v != expected and not (anchored and i == 0) and prev < v <= expected + 5 and (v + 1 in nxt or v + 2 in nxt):
                 number = v  # re-synchronise after merged / missed article headings
             basis = 'official' if (r[2] == 'article' and r[3]) else ('ocr_and_sequence' if v == number else 'sequence')
             result[r[0]] = {'number': number, 'basis': basis}

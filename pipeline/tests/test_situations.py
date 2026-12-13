@@ -7,8 +7,8 @@ from pipeline.intelligence import answer_question
 from pipeline.situations import detect_area
 
 CASES = Path(__file__).resolve().parents[1] / 'evaluation' / 'situations.jsonl'
-EXPECTED_AREA = {'dismissal': 'dismissal', 'unpaid_salary': 'wages', 'annual_leave': 'working_conditions', 'work_injury': 'work_injury',
-                 'early_eviction': 'lease', 'unpaid_rent': 'lease', 'defective_product': 'consumer', 'contractor_delay': 'contract',
+EXPECTED_AREA = {'dismissal': 'dismissal', 'unpaid_salary': 'wages', 'annual_leave': 'annual_leave', 'work_injury': 'work_injury',
+                 'early_eviction': 'tenancy_eviction', 'unpaid_rent': 'tenancy_eviction', 'defective_product': 'consumer', 'contractor_delay': 'contract',
                  'bounced_cheque': 'cheque', 'unpaid_loan': 'debt', 'assault': 'assault', 'threats': 'threats',
                  'data_leak': 'data_privacy', 'civil_servant_leave': 'civil_service', 'inheritance': 'personal_status'}
 

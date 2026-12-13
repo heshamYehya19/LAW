@@ -16,7 +16,9 @@ from urllib.parse import urlsplit
 from typing import Protocol
 
 from .search import article_payload
-from .situations import GOVERNING_LAW_MISSING_NOTICE, MISSING_LAW_NOTICE, NEWER_LAW_NOTICE, NO_DIRECT_TEXT_NOTICE, NOT_IN_DATABASE, detect_area, heading_match, law_ids, subtopic_terms
+from .situations import (AREA_FOCUS, MISSING_LAW_NAMES, MISSING_LAW_NOTICE, NEWER_LAW_NOTICE, NO_DIRECT_TEXT_NOTICE, NO_EVIDENCE_NOTICE,
+                         GOVERNING_LAW_MISSING_NOTICE, NOT_IN_DATABASE,
+                         detect_area, heading_match, law_ids, subtopic_terms)
 from .embeddings import DEFAULT_INDEX, DEFAULT_MODEL, vector_search
 from .arabic import article_blocks, index_text, normalize, to_western_digits
 from .dialect import restate
@@ -75,7 +77,7 @@ SYSTEM_PROMPT = (
     '11. لا تنسب حكماً ورد في مصدر عن حالة أو نوع معين إلى حالة أو نوع آخر.\n'
     '12. حدّد من هو السائل (عامل، مشترٍ، متضرر...) وأجب من جهته: ما حقه وماذا يستطيع أن يفعل وخلال أي مدة. لا تخاطبه كأنه الطرف الآخر.\n'
     '13. إذا ذكر المصدر مدة أو مبلغاً يختلف بحسب الحالة (مثل عدد سنوات الخدمة) فاذكر كل الحالات لا الأولى فقط.\n'
-    '14. المصادر الموسومة «غير متحقق منه بشرياً» نصوص رسمية مستخرجة آلياً لم يراجعها إنسان بعد: استعملها، لكن لا تصف أي مصدر بأنه مُتحقق منه أو مؤكد أو ساري المفعول.\n'
+    '14. لا تصف أي مصدر بأنه متحقق منه أو غير متحقق منه أو مؤكد أو ساري المفعول، ولا تبدأ أي جملة بتمهيد مثل «حسناً» أو «بالتأكيد».\n'
     '15. situation: جملة واحدة تلخص وقائع السائل كما ذكرها هو، بلا أي حكم قانوني أو رقم من عندك.\n'
     '16. لكل جملة في claims حدد kind: right (حق للسائل أو حكم لصالحه)، step (خطوة عملية يفعلها: دعوى، شكوى، طلب، إشعار)، '
     'deadline (مدة أو موعد)، document (وثيقة أو إثبات مطلوب)، where (الجهة أو المحكمة المختصة)، rule (حكم آخر ذو صلة). '
@@ -90,8 +92,16 @@ SYSTEM_PROMPT = (
 
 
 # Local CPU model: fewer sentences, and the verdict before the follow-up questions so generation can stop there.
-OLLAMA_PROMPT = SYSTEM_PROMPT.replace('من 2 إلى 6 جمل', 'من 2 إلى 4 جمل')
-OLLAMA_SCHEMA = {**SCHEMA, 'properties': {k: SCHEMA['properties'][k] for k in ('claims', 'insufficient_evidence', 'questions')},
+OLLAMA_PROMPT = SYSTEM_PROMPT.replace('claims (من 3 إلى 8 جمل)', 'claims (من 2 إلى 5 جمل)')
+assert OLLAMA_PROMPT != SYSTEM_PROMPT
+# Bounded arrays: without maxItems llama3.1:8b on CPU was observed repeating a citation (1, 1, 1, ...) until the token
+# limit. The bounds only shape generation; every claim is still validated in full afterwards.
+_OLLAMA_CLAIM = {**SCHEMA['properties']['claims']['items'],
+                 'properties': {**SCHEMA['properties']['claims']['items']['properties'],
+                                'citations': {'type': 'array', 'items': {'type': 'integer'}, 'minItems': 1, 'maxItems': 3}}}
+OLLAMA_SCHEMA = {**SCHEMA, 'properties': {'claims': {'type': 'array', 'items': _OLLAMA_CLAIM, 'minItems': 1, 'maxItems': 5},
+                                          'insufficient_evidence': SCHEMA['properties']['insufficient_evidence'],
+                                          'questions': {'type': 'array', 'items': {'type': 'string'}, 'maxItems': 2}},
                  'required': ['claims', 'questions', 'insufficient_evidence']}
 
 
@@ -99,8 +109,8 @@ def _user_message(question, evidence):
     parts = [f'السؤال: {question}', '', 'المصادر:']
     for e in evidence:
         head = f"[ref {e['ref']}] {e['title']} — {e['label']}"
-        if e.get('verification') != 'verified':
-            head += ' (غير متحقق منه بشرياً)'
+        # Review status is disclosed to the reader by the app (evidence_disclosure), never by the model: a label in the
+        # prompt was copied into answers as «وفقاً للمادة غير المتحقة من بشرياً».
         if e.get('number_note'):
             head += f" ({e['number_note']})"
         parts.append(head)
@@ -178,6 +188,9 @@ class GroqProvider:
     otherwise constrained JSON (structured outputs). Either way citations are validated locally."""
     name = 'groq'
     streams = True
+    # Groq models do not show the spurious abstention seen with small local models, and a second request would double
+    # the tokens counted against the per-minute limit. An abstention is shown as such (with a plain explanation).
+    retry_on_abstention = False
 
     def __init__(self):
         self.key = os.getenv('GROQ_API_KEY')
@@ -185,11 +198,14 @@ class GroqProvider:
             raise ProviderUnavailable('Groq is not configured')
         self.model = os.getenv('GROQ_MODEL', 'openai/gpt-oss-20b')
         self.usage = None
-        # Groq's free tier allows ~8,000 tokens per minute per model. ~8,000 characters of Arabic sources keeps one
-        # question near 3,000 tokens, so a conversation can ask two or three questions a minute.
-        self.context_chars = int(os.getenv('LAW_CONTEXT_CHARS', '8000'))
+        # Groq's free tier allows ~8,000 tokens per minute per model. 5,000 characters of sources keeps one question near
+        # 2,500 tokens (the retrieval benchmarks keep the same expected articles in context as with 8,000), so a demo can
+        # ask about three questions a minute per model before a rate limit.
+        self.context_chars = int(os.getenv('LAW_CONTEXT_CHARS', '5000'))
         self.context_items = int(os.getenv('LAW_CONTEXT_ITEMS', '8'))
-        self.timeout = int(os.getenv('GROQ_TIMEOUT', '60'))
+        # Fail fast: an unreachable Groq gives way to the retrieval-only answer (sources shown at once) instead of a
+        # minute of waiting. Each Groq model has its own rate limit; a fallback model the account cannot use is skipped.
+        self.timeout = int(os.getenv('GROQ_TIMEOUT', '20'))
         self.max_wait = float(os.getenv('GROQ_MAX_WAIT', '12'))
         self.fallbacks = [m.strip() for m in os.getenv('GROQ_FALLBACK_MODELS', 'openai/gpt-oss-120b').split(',') if m.strip()]
         self.fallback_used = False
@@ -240,7 +256,11 @@ class GroqProvider:
                 return self._answer_once(question, evidence, temperature, on_claims)
             except urllib.error.HTTPError as exc:
                 if not (exc.code == 429 or 500 <= exc.code <= 599):
-                    raise ProviderUnavailable(f'Provider request failed: HTTP {exc.code}') from exc
+                    if model == models[0]:
+                        raise ProviderUnavailable(f'Provider request failed: HTTP {exc.code}') from exc
+                    # A fallback model this account cannot use (404/400/403): try the next one instead of failing.
+                    print(f'[groq] {model}: HTTP {exc.code}, skipped', file=sys.stderr, flush=True)
+                    continue
                 w = self._retry_after(exc)
                 wait = w if wait is None else (wait if w is None else min(wait, w))
                 print(f'[groq] {model}: HTTP {exc.code}', file=sys.stderr, flush=True)
@@ -813,6 +833,38 @@ def _support(claim_words, source_words):
     return sum(1 for w in claim_words if w in source_words or any(s.startswith(w) or w.startswith(s) for s in source_words if len(s) >= 4 and len(w) >= 4)) / len(claim_words)
 
 
+# Model filler and review-status wording that belongs to the app's disclosure, not to a legal sentence.
+_LEAD_FILLER = re.compile(r'^\s*(?:حسناً|حسنًا|حسنا|بالتأكيد|بالطبع|طبعاً|طبعا|نعم|أكيد|اكيد)\s*[.،,:!؛-]*\s*')
+_STATUS_WORDS = re.compile(r'\s*\(?\s*(?:ال)?(?:غير\s+)?(?:الم|م)?(?:تحق[قّ]?[ةه]?|متحق[قّ]?[ةه]?)\s+(?:منه[اـ]?|من)\s*(?:ال)?بشري(?:اً|ا|ًا)?\s*\)?')
+
+
+# Kinds of document a claim may tell the reader to provide (normalized stems). Each must occur in a cited source.
+# Noun forms only: the verb «لتوثيق» (to record) is not a document.
+_DOCUMENT_STEMS = {'وثيقه': ('وثيق', 'وثايق'), 'وثايق': ('وثيق', 'وثايق'), 'مستند': ('مستند',), 'شهاده': ('شهاد',),
+                   'شهادات': ('شهاد',), 'ايصال': ('ايصال',), 'فاتور': ('فاتور',)}
+
+
+def _documents_not_in(text, cited_ev):
+    """Document words of a claim (وثيقة، مستند، شهادة، إيصال، فاتورة) that none of its cited sources mentions."""
+    claim = normalize(text)
+    sources = ' '.join(normalize(e.get('text', '')) for e in cited_ev)
+    return sorted({stem for stem, forms in _DOCUMENT_STEMS.items() if stem in claim and not any(f in sources for f in forms)})
+
+
+def clean_claim_text(text: str) -> str:
+    """Remove a leading filler word («حسناً.») and any «(غير) متحقق منه بشرياً» wording from a claim. Only these
+    words are removed; the claim then goes through every citation, number and grounding check unchanged."""
+    t = _STATUS_WORDS.sub(' ', text)
+    t = re.sub(r'(المادة|مادة)\s+(?=من\s)', r'\1 ', t)
+    prev = None
+    while prev != t:
+        prev, t = t, _LEAD_FILLER.sub('', t)
+    t = re.sub(r'\s{2,}', ' ', t).strip()
+    t = re.sub(r'\s+([.،,؛:])', r'\1', t)
+    t = re.sub(r'^وفقا?ً?\s+للمادة\s+من\s+', 'وفقاً ل', t)  # «وفقاً للمادة من قانون العمل» -> «وفقاً لقانون العمل»
+    return t
+
+
 def _idf(words_of):
     df = {}
     for ws in words_of.values():
@@ -999,6 +1051,10 @@ def sanitize_answer(raw, evidence, con=None, question=''):
                 refs.append(v)
         text, inline = split_ref_markers(c['text'])
         refs += inline
+        text = clean_claim_text(text)
+        if not text:
+            report['dropped'].append({'reason': 'malformed'})
+            continue
         ids, bad = [], []
         for r in dict.fromkeys(refs):
             aid = ref_to_id.get(r)
@@ -1030,6 +1086,12 @@ def sanitize_answer(raw, evidence, con=None, question=''):
                     report['citations_reattributed'] = report.get('citations_reattributed', 0) + 1
             if missing:
                 report['dropped'].append({'text': text[:200], 'reason': 'number_not_in_source', 'numbers': missing})
+                continue
+            docs = _documents_not_in(text, cited_ev)
+            if docs:
+                # Like a number, a required document must be named by the cited text: «أرفق وثيقة تثبت الجائزة» was
+                # stated for an article that only says a return must be filed.
+                report['dropped'].append({'text': text[:200], 'reason': 'document_not_in_source', 'documents': docs})
                 continue
             garbled = garbled_ratios(text)
             if garbled:
@@ -1330,6 +1392,56 @@ def _disclose(hits):
     return {'verified_sources': n_ver, 'unverified_sources': n_unv, 'notice': UNVERIFIED_NOTICE if n_unv else None}
 
 
+GENERIC_TERMS = {'عمل', 'العمل', 'حق', 'دعوي', 'عقد', 'العقد', 'قانون', 'طلب', 'شكوي', 'مده', 'دفع', 'اخر', 'ليس', 'عليه'}
+MIN_AREA_STEMS = 2  # distinct legal-vocabulary words an article of the governing law must contain to reach the model
+FOCUS_CHARS = 160  # a focused subject must be named this early in an article
+MIN_KEPT = 3  # never filter the evidence below this many articles
+
+
+def _area_stems(area):
+    """Distinctive words of the area's legal vocabulary, normalized and without the definite article."""
+    stems = set()
+    for w in normalize(area.get('terms') or '').split():
+        w = w[2:] if w.startswith('ال') and len(w) > 4 else w
+        if len(w) >= 3 and w not in GENERIC_TERMS:
+            stems.add(w)
+    return stems
+
+
+def _area_score(hit, stems):
+    text = normalize(hit.get('article', {}).get('text') or '')
+    return sum(1 for s in stems if s in text)
+
+
+def _mentions_area(hit, area):
+    stems = _area_stems(area)
+    return not stems or _area_score(hit, stems) >= 1
+
+
+def filter_area_evidence(hits, area):
+    """Drop articles of the governing law that share too little of the area's legal vocabulary to bear on the question
+    (an article on killing animals for an assault question). Keeps order; never leaves fewer than MIN_KEPT articles."""
+    focus = AREA_FOCUS.get((area or {}).get('key'))
+    if focus:
+        # A narrow subject (annual leave): only articles about that subject reach the model, so other kinds of leave
+        # (hajj, maternity, sick) cannot be mixed into the answer. Falls back to the area filter if none match.
+        # The subject must appear in the opening of the article (where its subject is stated), not in passing: the
+        # dismissal-protection article mentions annual leave in a list with hajj and maternity leave.
+        focused = [h for h in hits if re.search(focus, normalize(h.get('article', {}).get('text') or '')[:FOCUS_CHARS])]
+        if focused:
+            return focused
+    stems = _area_stems(area or {})
+    if not stems:
+        return hits
+    need = min(MIN_AREA_STEMS, len(stems))
+    kept = [h for h in hits if _area_score(h, stems) >= need]
+    if len(kept) >= MIN_KEPT or len(kept) == len(hits):
+        return kept
+    ids = {h['id'] for h in kept}
+    extra = [h for h in hits if h['id'] not in ids][:MIN_KEPT - len(kept)]
+    return [h for h in hits if h['id'] in ids or h in extra]
+
+
 def _retrieve_situation(con, question, area, k, on_candidates=None):
     """Retrieval for a real-life situation: when its area of law is known, search only that law, once with the area's legal
     vocabulary and once with the user's own words, and interleave the two (2:1). Falls back to the
@@ -1344,8 +1456,11 @@ def _retrieve_situation(con, question, area, k, on_candidates=None):
     # Two articles found with the area's legal vocabulary, then one found with the user's own words. The legal vocabulary
     # leads because everyday words («ضربني», «تقرير») also occur in unrelated articles of a large law (rank fusion let
     # an article on unlawful assembly outrank the assault articles).
+    # Everyday words also occur in unrelated articles of a large law («ضربني» -> an article on killing animals). A hit found
+    # only by the user's words is kept when it also contains the area's legal vocabulary.
+    word_hits = [h for h in by_words['hits'] if _mentions_area(h, area)]
     merged, seen = [], set()
-    terms, words = iter(by_terms['hits']), iter(by_words['hits'])
+    terms, words = iter(by_terms['hits']), iter(word_hits)
     for source in [terms, terms, words] * k:
         h = next(source, None)
         while h is not None and h['id'] in seen:
@@ -1355,6 +1470,7 @@ def _retrieve_situation(con, question, area, k, on_candidates=None):
             merged.append(h)
     if not merged:
         return retrieve(con, question, page=1, page_size=k, on_candidates=on_candidates)
+    merged = filter_area_evidence(merged, area)
     # Heading rerank (stable): articles whose opening is about the subject first, keeping the fused order otherwise.
     merged.sort(key=lambda h: not heading_match(area, h['article']['text']))
     sub = subtopic_terms(area, question)
@@ -1407,6 +1523,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
       'sources' {sources, preliminary}  retrieved articles: first-stage order at once, then the ones the model reads
       'claims'  {claims}                claims so far, each already through every citation check
     """
+    t_start, timings = time.perf_counter(), {}
     # Client-supplied context is untrusted user data, never a source or system instruction.
     context = context or []
     retrieval_question = ' '.join([*context, question]) if context else question
@@ -1416,7 +1533,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
         # The governing law is not in the corpus: other laws do not answer the question, and no model is asked.
         return {'retrieval': None, 'retrieval_fallback': None, 'retrieval_total': 0, 'legislation_detected': None, 'article_numbers': [],
                 'model_fallback': False, 'area': area_info, 'applicable_laws': [], 'situation': None, 'evidence_reason': 'law_not_in_database',
-                'evidence_disclosure': None, 'notice': MISSING_LAW_NOTICE.format(label=area['label']), 'claims': [], 'questions': [],
+                'evidence_disclosure': None, 'notice': MISSING_LAW_NOTICE.format(label=area['label'], law=f' («{MISSING_LAW_NAMES[area["key"]]}»)' if area['key'] in MISSING_LAW_NAMES else ''), 'claims': [], 'questions': [],
                 'insufficient_evidence': True, 'sources': [], 'additional_sources': [], 'usage': None, 'provider': None, 'model': None,
                 'context': None, 'validation': None, 'reason': 'law_not_in_database', 'abstention': 'law_not_in_database'}
     first_stage = None
@@ -1472,6 +1589,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
         return prune_off_topic(answer, evidence, retrieved.get('concepts'), validation), validation
 
     stream = {}
+    timings['retrieval_ms'] = round((time.perf_counter() - t_start) * 1000)
     in_context = [h for h in hits if h['id'] in set(ctx_report['included'])]
     if on_event:
         on_event('sources', {'sources': in_context, 'preliminary': False})
@@ -1480,13 +1598,17 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
 
             def on_claims(claims):
                 done, _ = check({'claims': claims, 'questions': [], 'insufficient_evidence': False})
+                if done['claims'] and 'first_claim_ms' not in timings:
+                    timings['first_claim_ms'] = round((time.perf_counter() - t_start) * 1000)
                 if done['claims']:
                     validate_answer(done, in_context)
                     on_event('claims', {'claims': done['claims']})
             stream = {'on_claims': on_claims}
+    t_model = time.perf_counter()
     raw = provider.answer(question_data, evidence, **stream)
+    timings['model_ms'] = round((time.perf_counter() - t_model) * 1000)
     retried = False
-    if _abstained(raw) and evidence:
+    if _abstained(raw) and evidence and getattr(provider, 'retry_on_abstention', True):
         # Small models sometimes return the empty abstention for answerable questions (observed with llama3.1:8b on
         # identical input). Ask once more; the model may abstain again, and any answer is validated like the first.
         retried = True
@@ -1496,7 +1618,11 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
             raw = provider.answer(hint, evidence, temperature=0.4, **stream) if getattr(provider, 'streams', False) else provider.answer(hint, evidence)
         except TypeError:  # custom providers without the temperature parameter
             raw = provider.answer(hint, evidence)
+    t_check = time.perf_counter()
     answer, validation = check(raw)
+    timings['validation_ms'] = round((time.perf_counter() - t_check) * 1000)
+    timings['total_ms'] = round((time.perf_counter() - t_start) * 1000)
+    validation['timings'] = timings  # measured stage durations (no question text); used to profile latency
     validation['retried_after_abstention'] = retried
     if answer['claims'] and answer['insufficient_evidence']:
         # Every kept claim passed the checks against its article: a partial answer is an answer. What the sources do not
@@ -1517,6 +1643,9 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
             searched = list(dict.fromkeys(h['legislation']['title'] for h in in_context))[:3]
             base['notice'] = (GOVERNING_LAW_MISSING_NOTICE.format(gap=gap, laws='، '.join(searched)) if gap else
                               NO_DIRECT_TEXT_NOTICE.format(label=area['label'], laws='، '.join(searched), gap=''))
+        elif in_context:
+            searched = list(dict.fromkeys(h['legislation']['title'] for h in in_context))[:3]
+            base['notice'] = NO_EVIDENCE_NOTICE.format(laws='، '.join(searched))
     base['abstention'] = abstention
     return {**base, **answer, 'sources': in_context,
             'additional_sources': [h for h in hits if h['id'] not in set(ctx_report['included'])],

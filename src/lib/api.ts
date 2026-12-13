@@ -122,8 +122,6 @@ export interface AssistantAnswer {
 export interface AssistantOptions { context?: string[]; providerConsent?: boolean; onProgress?: (p: AssistantProgress) => void; signal?: AbortSignal }
 /** Progress of a streamed answer. `claims` only ever holds sentences that passed the server's citation checks. */
 export interface AssistantProgress { sources: Hit[]; claims: Claim[] }
-export interface CompareChange { operation: 'equal' | 'replace' | 'delete' | 'insert'; before: string; after: string }
-export interface CompareResult { before: Hit; after: Hit; changes: CompareChange[]; notice: string }
 
 /** v1 error bodies are `{ error: { code, message } }`. */
 export function apiErrorCode(e: unknown): string | null {
@@ -185,6 +183,5 @@ export const v1 = {
     const first = await get<Page<Amendment>>('/api/v1/amendments?page=1&page_size=100');
     return first;
   },
-  compare: (before: number, after: number) => get<CompareResult>(`/api/v1/compare?before=${before}&after=${after}`),
   assistant: assistantStream,
 };
