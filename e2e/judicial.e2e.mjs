@@ -47,6 +47,17 @@ try {
  await p.getByRole('radio',{name:/أجمع المستندات/}).click();await p.getByRole('button',{name:'عرض الخلاصة'}).click();
  await p.getByRole('button',{name:'ابحث عن نصوص ذات صلة'}).click();await p.getByText(/تعذر الاتصال بخدمة البحث/).waitFor();
  console.log('PASS search failure remains recoverable');await c.close();
+ const branch=await browser.newContext();const bp=await branch.newPage();await bp.goto(base+'#/simulator');
+ await bp.evaluate(()=>localStorage.setItem('law-simply-judicial-v1:labor',JSON.stringify({stage:5,court:'regular',picks:[1,1]})));
+ await bp.getByRole('button',{name:/الإجازة المؤجلة/}).click();
+ await bp.getByRole('heading',{name:'بعد هذا الاختيار، كيف تتعامل مع المعلومات الناقصة؟'}).waitFor();
+ assert.equal(await bp.getByRole('progressbar').getAttribute('aria-valuenow'),'5');
+ await bp.getByRole('radio',{name:/أعود إلى المستندات/}).click();await bp.getByRole('button',{name:'عرض الخلاصة'}).click();
+ assert.match(await bp.locator('body').innerText(),/أعود إلى المستندات وأطلب مشورة/);
+ await bp.getByRole('button',{name:/القرار الأول/}).click();await bp.getByRole('radio',{name:/أحتفظ بالطلب/}).click();await bp.getByRole('button',{name:'المرحلة التالية'}).click();
+ await bp.getByRole('heading',{name:'إذا استمر الخلاف، كيف أستعد؟'}).waitFor();
+ assert.equal(await bp.getByRole('button',{name:'عرض الخلاصة'}).isDisabled(),true);
+ console.log('PASS alternate branch, legacy progress migration and invalidation of later decisions');await branch.close();
  const smoke=await browser.newContext({viewport:{width:1280,height:800}});const sp=await smoke.newPage();const smokeErrors=[];sp.on('pageerror',e=>smokeErrors.push(e.message));
  for(const route of ['','assistant','simulator','reports','data','how','about','faq','disclaimer','history']){
   await sp.goto(base+'#/'+route);await sp.locator('h1').first().waitFor({timeout:10000});

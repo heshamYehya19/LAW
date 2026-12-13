@@ -3,11 +3,18 @@ import { api, type Hit } from '../lib/api';
 import { originalUrl } from '../lib/api';
 import { CATALOG, loadCase, type CaseId } from './catalog';
 import { COURTS, type CaseFile, type Court } from './types';
+import { decisionFor } from './branches';
 
 type Progress = { stage:number; court:Court|null; picks:(number|null)[] };
 const initial = ():Progress => ({stage:0,court:null,picks:[null,null]});
 const labels=['ملف القضية','الأدلة','الاختصاص','القرار الأول','القرار الثاني','الخلاصة'];
-const storageKey=(id:CaseId)=>`law-simply-judicial-v1:${id}`;
+// Changed branching invalidates the previous version's second-choice meanings.
+const storageKey=(id:CaseId)=>`law-simply-judicial-v2:${id}`;
+const statusLabel:Record<string,string>={in_force:'ساري وفق السجل',amended:'معدل وفق السجل',repealed:'ملغى وفق السجل',unknown:'غير معروفة'};
+function sourceUrl(raw: string | null | undefined): string | null {
+  try { const u=new URL(raw || ''); return (u.protocol==='https:' || u.protocol==='http:') && !u.username && !u.password ? u.href : null; }
+  catch { return null; }
+}
 
 function CourtGuide() {
   return <details className="mt-8 rounded-2xl border border-cream-300 bg-white p-5 sm:p-7"><summary className="cursor-pointer font-bold text-forest-900">دليل مختصر للمحاكم ومصادر رسمية</summary>
@@ -22,10 +29,15 @@ function CourtGuide() {
 
 function readProgress(id:CaseId):Progress {
   try {
-    const p=JSON.parse(localStorage.getItem(storageKey(id)) || 'null') as Progress|null;
+    const current=localStorage.getItem(storageKey(id));
+    const legacy=current===null ? localStorage.getItem(`law-simply-judicial-v1:${id}`) : null;
+    const p=JSON.parse(current ?? legacy ?? 'null') as Progress|null;
     if (!p || !Number.isInteger(p.stage) || p.stage<0 || p.stage>5 || !Array.isArray(p.picks) || p.picks.length!==2 || p.picks.some(x=>x!==null && x!==0 && x!==1) || (p.court!==null && !COURTS.some(c=>c.id===p.court))) return initial();
     // Do not restore an impossible future state after stale or corrupted storage.
     if ((p.stage>=3 && !p.court) || (p.stage>=4 && p.picks[0]===null) || (p.stage>=5 && p.picks[1]===null)) return initial();
+    // The alternate second decision has new content; retain the earlier
+    // progress while requiring that decision to be made again.
+    if (legacy && p.picks[0]===1 && p.stage>=4) return {...p,stage:4,picks:[1,null]};
     return p;
   } catch { return initial(); }
 }
@@ -46,9 +58,11 @@ function EvidenceSearch({ query }: {query:string}) {
       {status==='done' && !hits.length && <p className="mt-3 text-sm">لم نجد نصوصاً لهذا البحث. لا يعني ذلك عدم وجود قانون منطبق.</p>}
       {status==='done' && hits.map(h=><article key={h.id} className="mt-3 rounded-xl border border-cream-300 bg-white p-4">
         <p className="font-bold text-forest-900">{h.legislation.title} — {h.article.label}</p>
-        <p className="mt-1 text-xs text-ink-500">{h.article.verification==='verified'?'مسجل كمراجع بشرياً':'غير مراجع بشرياً'} · حالة التشريع: {h.legislation.status}</p>
+        <p className="mt-1 text-xs text-ink-500">{h.article.verification==='verified'?'مسجل كمراجع بشرياً':'غير مراجع بشرياً'} · حالة التشريع: {statusLabel[h.legislation.status] ?? 'غير معروفة'}</p>
+        <p className="mt-1 text-xs text-ink-500">الصفحة: {h.article.pageFrom ?? 'غير متاحة'} · طريقة الاستخراج: {h.article.method === 'ocr' ? 'تعرّف ضوئي' : h.article.method?.startsWith('pdf_text') ? 'نص PDF' : 'غير محددة'}</p>
         <p className="mt-2 text-sm leading-7">{h.article.text.slice(0,350)}{h.article.text.length>350?'…':''}</p>
         <a className="mt-2 inline-block text-sm font-semibold text-forest-700 underline" href={originalUrl(h.document.versionId)} target="_blank" rel="noreferrer">فتح المستند المحفوظ، إن توفر</a>
+        {sourceUrl(h.document.url) && <a className="mr-4 mt-2 inline-block text-sm font-semibold text-forest-700 underline" href={sourceUrl(h.document.url)!} target="_blank" rel="noopener noreferrer">زيارة رابط المصدر المسجل</a>}
       </article>)}
     </div>
   </section>;
@@ -65,6 +79,7 @@ function Story({ scenario, onClose }:{scenario:CaseFile; onClose:()=>void}) {
   const setCourt=(value:Court)=>setProgress(p=>({...p,court:value}));
   const choose=(index:number)=>setProgress(p=>{const next=[...p.picks];const step=p.stage-3;next[step]=index;if(step===0)next[1]=null;return {...p,picks:next};});
   const selection=stage>=3 && stage<5 ? picks[stage-3] : null;
+  const decision=stage>=3 && stage<5 ? decisionFor(scenario,stage-3,picks[0]) : null;
   return <section dir="rtl" className="mt-8 overflow-hidden rounded-3xl border border-cream-300 bg-white shadow-sm" aria-labelledby="case-title">
     <div className="bg-forest-900 px-5 py-7 text-cream-50 sm:px-9 sm:py-10">
       <button className="text-sm text-gold-300 underline underline-offset-4" onClick={onClose}>كل الملفات</button>
@@ -72,13 +87,14 @@ function Story({ scenario, onClose }:{scenario:CaseFile; onClose:()=>void}) {
       <p className="mt-5 text-xs leading-6 text-cream-200">الوقائع والمستندات افتراضية. لا يصدر هنا حكم أو تمثيل قانوني، ولا تُضمن نتيجة قضائية.</p>
     </div>
     <div className="p-5 sm:p-9">
+      <div className="mb-3 flex justify-between text-xs font-semibold text-ink-500"><span>رحلتك في القضية</span><span>المرحلة {stage+1} من {labels.length}</span></div><div className="mb-4 h-1.5 overflow-hidden rounded-full bg-cream-200" role="progressbar" aria-label="التقدم في القضية" aria-valuemin={1} aria-valuemax={labels.length} aria-valuenow={stage+1}><div className="h-full bg-forest-600 transition-[width] motion-reduce:transition-none" style={{width:`${(stage+1)*100/labels.length}%`}} /></div>
       <nav aria-label="مراحل القضية" className="overflow-x-auto"><ol className="flex min-w-[620px] gap-2">{labels.map((label,i)=><li key={label} className="flex-1"><button onClick={()=>i<=stage&&setProgress(p=>({...p,stage:i}))} disabled={i>stage} aria-current={i===stage?'step':undefined} className={`w-full rounded-xl border px-2 py-3 text-right text-xs ${i===stage?'border-forest-600 bg-forest-50 font-bold text-forest-900':'border-cream-200 text-ink-500'} disabled:opacity-50`}><span className="block text-gold-600">{String(i+1).padStart(2,'0')}</span>{label}</button></li>)}</ol></nav>
       <div className="mt-8 min-h-[300px]" aria-live="polite">
         {stage===0 && <div className="grid gap-8 lg:grid-cols-2"><div><p className="eyebrow">المشهد الأول</p><h3 className="mt-2 text-2xl font-bold text-forest-900">من هم أطراف القصة؟</h3><div className="mt-5 grid gap-3 sm:grid-cols-2">{scenario.parties.map(p=><div key={p.name} className="rounded-2xl bg-cream-100 p-4"><span className="text-xl text-gold-600">◈</span><p className="mt-2 font-bold">{p.name}</p><p className="mt-1 text-sm text-ink-500">{p.role}</p></div>)}</div><div className="mt-6 rounded-xl border-r-4 border-gold-400 bg-cream-50 p-4"><p className="text-xs font-bold text-ink-500">السؤال القانوني التعليمي</p><p className="mt-2 font-semibold leading-8">{scenario.issue}</p></div></div><div><p className="eyebrow">تسلسل الأحداث</p><ol className="mt-4 space-y-4 border-r-2 border-forest-200 pr-5">{scenario.events.map(e=><li key={e.time}><p className="text-xs font-bold text-forest-700">{e.time}</p><p className="mt-1 leading-7">{e.description}</p></li>)}</ol></div></div>}
         {stage===1 && <div><p className="eyebrow">غرفة الأدلة</p><h3 className="mt-2 text-2xl font-bold text-forest-900">افحص المستندات</h3><p className="mt-2 text-sm leading-7 text-ink-500">كل ما في ملف القصة افتراضي. وجود مستند لا يعني صحة محتواه أو حسم النزاع.</p><div className="mt-5 grid gap-4 lg:grid-cols-[240px_1fr]"><div className="grid content-start gap-2">{scenario.documents.map((d,i)=><button key={d.title} onClick={()=>setDocument(i)} aria-pressed={document===i} className={`rounded-xl border p-4 text-right ${document===i?'border-forest-600 bg-forest-50':'border-cream-300'}`}>{d.title}</button>)}</div><article className="rounded-2xl border border-cream-300 bg-cream-50 p-6"><p className="text-xs font-bold text-gold-600">مستند افتراضي</p><h4 className="mt-3 text-xl font-bold">{scenario.documents[document].title}</h4><p className="mt-4 leading-8">{scenario.documents[document].content}</p><p className="mt-5 border-t border-cream-300 pt-4 text-sm leading-7 text-ink-500">حدود المستند: {scenario.documents[document].limitation}</p></article></div></div>}
         {stage===2 && <div><p className="eyebrow">خريطة الاختصاص</p><h3 className="mt-2 text-2xl font-bold text-forest-900">أي مسار يستحق البحث؟</h3><p className="mt-2 text-sm leading-7 text-ink-500">اختر فئة عامة للتعلم. المحكمة المحددة والاختصاص يتوقفان على الوقائع والقانون الساري.</p><div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="المسار القضائي">{COURTS.map(c=><button key={c.id} role="radio" aria-checked={court===c.id} onClick={()=>setCourt(c.id)} className={`rounded-xl border p-4 text-right ${court===c.id?'border-forest-600 bg-forest-50 ring-2 ring-forest-100':'border-cream-300'}`}><span className="font-bold text-forest-900">{c.label}</span><span className="mt-1 block text-sm leading-6 text-ink-500">{c.description}</span></button>)}</div>{court && <div className="mt-5 rounded-xl bg-cream-100 p-5"><p className="font-bold text-forest-900">{court===scenario.court?'مسار محتمل للدراسة':'راجع طبيعة النزاع'}</p><p className="mt-2 leading-8">{scenario.courtExplanation}</p><p className="mt-2 text-sm leading-7 text-ink-700">{scenario.appeal}</p><a href={scenario.source.url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-forest-700 underline">{scenario.source.label} ↗</a></div>}</div>}
-        {stage>=3 && stage<5 && <div><p className="eyebrow">اختيارك في القصة</p>{stage===4 && picks[0]!==null && <div className="mt-3 rounded-xl border-r-4 border-gold-400 bg-cream-50 p-4 text-sm leading-7"><strong>بناءً على اختيارك السابق: </strong>{scenario.decisions[0].options[picks[0]].consequence}</div>}<h3 className="mt-2 text-2xl font-bold text-forest-900">{scenario.decisions[stage-3].prompt}</h3><div className="mt-5 grid gap-3" role="radiogroup" aria-label={scenario.decisions[stage-3].prompt}>{scenario.decisions[stage-3].options.map((o,i)=><button key={o.label} role="radio" aria-checked={selection===i} onClick={()=>choose(i)} className={`rounded-xl border p-5 text-right leading-7 ${selection===i?'border-forest-600 bg-forest-50 ring-2 ring-forest-100':'border-cream-300 hover:bg-cream-50'}`}>{o.label}</button>)}</div>{selection!==null && <div className="mt-5 rounded-xl bg-cream-100 p-5"><p className="font-bold text-forest-900">ماذا يعني هذا الاختيار؟</p><p className="mt-2 leading-8">{scenario.decisions[stage-3].options[selection].consequence}</p><p className="mt-2 text-xs leading-6 text-ink-500">شرح تعليمي محتمل وليس قراراً قضائياً أو ضماناً لنتيجة.</p></div>}</div>}
-        {stage===5 && <div><p className="eyebrow">نهاية الملف</p><h3 className="mt-2 text-2xl font-bold text-forest-900">خلاصة ما تعلمته</h3><div className="mt-5 rounded-2xl bg-forest-900 p-6 text-cream-50"><p className="font-semibold leading-8">{scenario.issue}</p><p className="mt-3 text-sm leading-7 text-cream-200">{scenario.courtExplanation}</p><ol className="mt-5 space-y-3">{scenario.decisions.map((d,i)=><li key={d.prompt} className="rounded-xl bg-white/10 p-4"><p className="text-xs text-gold-300">{d.prompt}</p><p className="mt-1 font-bold">{d.options[picks[i] ?? 0].label}</p><p className="mt-2 text-sm leading-7 text-cream-200">{d.options[picks[i] ?? 0].consequence}</p></li>)}</ol><p className="mt-5 text-sm leading-7 text-cream-200">{scenario.appeal}</p></div><a className="mt-4 inline-block text-sm font-semibold text-forest-700 underline" href={scenario.source.url} target="_blank" rel="noreferrer">المصدر الرسمي: {scenario.source.label} ↗</a><EvidenceSearch query={scenario.query}/><button className="btn-ghost mt-5" onClick={()=>setProgress(initial())}>ابدأ القصة من جديد</button></div>}
+        {decision && <div><p className="eyebrow">اختيارك في القصة</p>{stage===4 && picks[0]!==null && <div className="mt-3 rounded-xl border-r-4 border-gold-400 bg-cream-50 p-4 text-sm leading-7"><strong>بناءً على اختيارك السابق: </strong>{scenario.decisions[0].options[picks[0]].consequence}</div>}<h3 className="mt-2 text-2xl font-bold text-forest-900">{decision.prompt}</h3><div className="mt-5 grid gap-3" role="radiogroup" aria-label={decision.prompt}>{decision.options.map((o,i)=><button key={o.label} role="radio" aria-checked={selection===i} onClick={()=>choose(i)} className={`rounded-xl border p-5 text-right leading-7 ${selection===i?'border-forest-600 bg-forest-50 ring-2 ring-forest-100':'border-cream-300 hover:bg-cream-50'}`}>{o.label}</button>)}</div>{selection!==null && <div className="mt-5 rounded-xl bg-cream-100 p-5"><p className="font-bold text-forest-900">ماذا يعني هذا الاختيار؟</p><p className="mt-2 leading-8">{decision.options[selection].consequence}</p><p className="mt-2 text-xs leading-6 text-ink-500">شرح تعليمي محتمل وليس قراراً قضائياً أو ضماناً لنتيجة.</p></div>}</div>}
+        {stage===5 && <div><p className="eyebrow">نهاية الملف</p><h3 className="mt-2 text-2xl font-bold text-forest-900">خلاصة ما تعلمته</h3><div className="mt-5 rounded-2xl bg-forest-900 p-6 text-cream-50"><p className="font-semibold leading-8">{scenario.issue}</p><p className="mt-3 text-sm leading-7 text-cream-200">{scenario.courtExplanation}</p><ol className="mt-5 space-y-3">{scenario.decisions.map((_,i)=>{const d=decisionFor(scenario,i,picks[0]);return <li key={i} className="rounded-xl bg-white/10 p-4"><p className="text-xs text-gold-300">{d.prompt}</p><p className="mt-1 font-bold">{d.options[picks[i] ?? 0].label}</p><p className="mt-2 text-sm leading-7 text-cream-200">{d.options[picks[i] ?? 0].consequence}</p></li>})}</ol><p className="mt-5 text-sm leading-7 text-cream-200">{scenario.appeal}</p></div><a className="mt-4 inline-block text-sm font-semibold text-forest-700 underline" href={scenario.source.url} target="_blank" rel="noreferrer">المصدر الرسمي: {scenario.source.label} ↗</a><EvidenceSearch query={scenario.query}/><button className="btn-ghost mt-5" onClick={()=>setProgress(initial())}>ابدأ القصة من جديد</button></div>}
       </div>
       {stage<5 && <div className="mt-8 flex gap-3 border-t border-cream-200 pt-5">{stage>0 && <button className="btn-ghost" onClick={back}>السابق</button>}<button className="btn-primary flex-1 sm:flex-none" onClick={advance} disabled={(stage===2&&!court)||(stage>=3&&selection===null)}>{stage===4?'عرض الخلاصة':'المرحلة التالية'}</button></div>}
     </div>
