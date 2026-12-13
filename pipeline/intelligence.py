@@ -353,6 +353,57 @@ class GroqProvider:
         raise ProviderUnavailable('Groq stream returned malformed JSON')
 
 
+class GeminiProvider(GroqProvider):
+    """Gemini's OpenAI-compatible chat endpoint; selected explicitly, never silently switched to."""
+    name = 'gemini'
+    streams = False
+    retry_on_abstention = False
+
+    def __init__(self):
+        self.key = os.getenv('GEMINI_API_KEY')
+        if not self.key:
+            raise ProviderUnavailable('Gemini is not configured')
+        self.model = os.getenv('GEMINI_MODEL', 'gemini-4-hydrogen')
+        self.timeout = int(os.getenv('GEMINI_TIMEOUT', '30'))
+        self.context_chars = int(os.getenv('LAW_CONTEXT_CHARS', '5000'))
+        self.context_items = int(os.getenv('LAW_CONTEXT_ITEMS', '8'))
+        self.max_wait = 0
+        self.fallbacks = []
+        self.fallback_used = False
+        self.usage = None
+
+    def _post(self, payload):
+        return urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+                                      data=json.dumps(payload).encode('utf-8'), method='POST',
+                                      headers={'Authorization': 'Bearer ' + self.key, 'Content-Type': 'application/json',
+                                               'User-Agent': 'LawSimply/1.0'})
+
+    def _payload(self, system, question, evidence, temperature):
+        return {'model': self.model, 'max_tokens': 1800,
+                'temperature': temperature if temperature is not None else 0.2,
+                'messages': [{'role': 'system', 'content': system},
+                             {'role': 'user', 'content': _user_message(question, evidence)}]}
+
+    def answer(self, question, evidence):
+        try:
+            return self._structured(question, evidence)
+        except urllib.error.HTTPError as exc:
+            raise ProviderUnavailable(f'Gemini request failed: HTTP {exc.code}') from exc
+
+    def classify(self, system, user):
+        payload = {'model': self.model, 'max_tokens': 512, 'temperature': 0,
+                   'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
+                   'response_format': {'type': 'json_object'}}
+        try:
+            with urllib.request.urlopen(self._post(payload), timeout=self.timeout) as response:
+                result = json.load(response)
+            return json.loads(result['choices'][0]['message']['content'])
+        except urllib.error.HTTPError as exc:
+            raise ProviderUnavailable(f'Gemini classification failed: HTTP {exc.code}') from exc
+        except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+            raise ProviderUnavailable(f'Gemini classification failed: {type(exc).__name__}') from exc
+
+
 def ollama_url():
     return os.getenv('OLLAMA_URL', 'http://127.0.0.1:11434').rstrip('/')
 
@@ -485,7 +536,7 @@ def salvage_claims(content: str) -> dict | None:
     return {'claims': claims, 'questions': [], 'insufficient_evidence': False} if claims else None
 
 
-PROVIDERS = {'openai': OpenAIProvider, 'groq': GroqProvider, 'ollama': OllamaProvider}
+PROVIDERS = {'openai': OpenAIProvider, 'groq': GroqProvider, 'gemini': GeminiProvider, 'ollama': OllamaProvider}
 
 
 def configured_provider():
