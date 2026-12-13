@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from .arabic import index_text, normalize, query_term_groups, query_terms, to_western_digits
+from .arabic import index_text, normalize, query_term_groups, query_terms, strip_fill, to_western_digits
 
 ARTICLE_Q = re.compile(r'(?:ال)?ماد[ةه]\s*\(?\s*(\d{1,3})\s*\)?|\bم\s*\.?\s*(\d{1,3})\b')
 MIN_MATCHED = 2  # distinct query terms that must appear in a chunk (or its title) to count as evidence
@@ -33,7 +33,7 @@ def article_payload(con, aid: int) -> dict:
             'issuingAuthority': r['issuing_authority'],
         },
         'article': {
-            'kind': r['kind'], 'number': r['article_number'], 'label': r['article_label'], 'text': r['text'],
+            'kind': r['kind'], 'number': r['article_number'], 'label': r['article_label'], 'text': strip_fill(r['text']),
             'pageFrom': r['page_from'], 'pageTo': r['page_to'], 'method': r['extraction_method'], 'confidence': r['confidence'],
             'verification': r['verification_status'], 'verifiedBy': r['verified_by'], 'verifiedAt': r['verified_at'],
             'superseded': r['superseded_at'] is not None,
