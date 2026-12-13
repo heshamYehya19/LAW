@@ -1007,6 +1007,31 @@ def payment_default_unsupported(claim, sources):
     return not any(_PAYMENT.search(normalize(t)) for t in sources)
 
 
+# A period stated in words (no digit to check): «خلال أسبوع», «بعد شهرين», «مدة سنة».
+_WORD_PERIOD = re.compile(r'(?<!\S)(?:خلال|بعد|مده|مدتها|لمده|قبل|اقصاها|لا تتجاوز|لا تزيد على)\s+(?:ال)?'
+                          r'(اسبوع|اسبوعين|شهر|شهرين|سنه|سنتين|يوم|يومين|ساعه|ساعات)(?!\S)')
+# Procedures a claim may tell the user to follow: each must be named in a cited source.
+_PROCEDURES = [('دعوى', r'(دعوى|دعوي|الدعوى|الدعاوى|الدعاوي|يقاضي|مقاضاه|التقاضي)'), ('شكوى', r'(شكوى|شكوي|الشكوى|الشكوي|شكاوى|المشتكي|يشتكي)'),
+               ('إنذار عدلي', r'(انذار|اخطار|الانذار|الاخطار|ينذر|يخطر|اشعار)'), ('تظلم', r'(تظلم|التظلم|يتظلم)'),
+               ('اعتراض', r'(اعتراض|الاعتراض|يعترض)'), ('استئناف', r'(استيناف|الاستيناف|يستانف)'),
+               ('تسجيل', r'(تسجيل|التسجيل|سجل|يسجل)')]
+
+
+def period_not_in_source(claim, sources):
+    """Periods the claim states in words (no digit for the number check to see) that no cited source states."""
+    found = [m.group(1) for m in _WORD_PERIOD.finditer(normalize(claim))]
+    texts = [normalize(t) for t in sources]
+    # The same word, not only its root: «خلال شهر» is not «خلال ستة أشهر».
+    return sorted({w for w in found if not any(re.search(rf'(?<!\S)(?:ال|ب|ل)?{w}(?!\S)', t) for t in texts)})
+
+
+def procedure_not_in_source(claim, sources):
+    """Procedures the claim names (a lawsuit, a complaint, a notice, an appeal, a registration) that no cited source names."""
+    n = normalize(claim)
+    texts = [normalize(t) for t in sources]
+    return [label for label, pat in _PROCEDURES if re.search(pat, n) and not any(re.search(pat, t) for t in texts)]
+
+
 def reversed_conditions(claim, sources):
     """Thresholds the claim states in one direction while every cited source that states the same threshold states it
     only in the other: the claim reversed the article's condition. Returns the values, or []."""
@@ -1140,6 +1165,17 @@ def sanitize_answer(raw, evidence, con=None, question=''):
         if cited_texts and payment_default_unsupported(text, cited_texts):
             report['dropped'].append({'text': text[:200], 'reason': 'payment_default_not_in_source'})
             continue
+        if cited_texts:
+            periods = period_not_in_source(text, cited_texts)
+            if periods:
+                # A deadline in words («خلال أسبوع») is checked like a deadline in digits.
+                report['dropped'].append({'text': text[:200], 'reason': 'period_not_in_source', 'periods': periods})
+                continue
+            steps = procedure_not_in_source(text, cited_texts)
+            if steps:
+                # «ارفع دعوى» for an article that says nothing of a lawsuit tells the user a step the law did not state.
+                report['dropped'].append({'text': text[:200], 'reason': 'procedure_not_in_source', 'procedures': steps})
+                continue
         # Every court, prosecutor or agency the claim names must be named in a cited source (or in another source the
         # model saw, which then becomes a citation); otherwise the claim invents where to go.
         named = authorities_in(text)
@@ -1419,6 +1455,13 @@ def _mentions_area(hit, area):
     return not stems or _area_score(hit, stems) >= 1
 
 
+def _opens_with(pattern, text):
+    """The subject is named at the opening of the article, or at the opening of an article the scan merged into it (the
+    OCR of the labour law joined the annual-leave article to the end of the overtime article): each «المادة» starts one."""
+    n = normalize(text)
+    return any(re.search(pattern, part[:FOCUS_CHARS]) for part in [n, *re.split(r'(?<!\S)الماده(?!\S)', n)[1:]])
+
+
 def filter_area_evidence(hits, area):
     """Drop articles of the governing law that share too little of the area's legal vocabulary to bear on the question
     (an article on killing animals for an assault question). Keeps order; never leaves fewer than MIN_KEPT articles."""
@@ -1428,7 +1471,7 @@ def filter_area_evidence(hits, area):
         # (hajj, maternity, sick) cannot be mixed into the answer. Falls back to the area filter if none match.
         # The subject must appear in the opening of the article (where its subject is stated), not in passing: the
         # dismissal-protection article mentions annual leave in a list with hajj and maternity leave.
-        focused = [h for h in hits if re.search(focus, normalize(h.get('article', {}).get('text') or '')[:FOCUS_CHARS])]
+        focused = [h for h in hits if _opens_with(focus, h.get('article', {}).get('text') or '')]
         if focused:
             return focused
     stems = _area_stems(area or {})
@@ -1489,6 +1532,10 @@ def _retrieve_situation(con, question, area, k, on_candidates=None):
     return {**by_words, 'hits': merged[:k], 'total': len(merged), 'concepts': concepts, 'scope': scope}
 
 
+PROVISIONS_NOTICE = ('لم نصُغ جواباً يجتاز التحقق من المصادر، لكننا وجدنا المواد التي تحكم موقفك. هذه نصوصها كما وردت، '
+                     'وما يعتمد على عقد أو شروط أو أنظمة غير متاحة لدينا مذكور أدناه.')
+
+
 def _situation(raw, question):
     """The model's one-line restatement of the asker's facts. It carries no legal content, so it is dropped if it states a
     number the question does not contain or is long enough to be an answer in disguise."""
@@ -1536,7 +1583,20 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
                 'model_fallback': False, 'area': area_info, 'applicable_laws': [], 'situation': None, 'evidence_reason': 'law_not_in_database',
                 'evidence_disclosure': None, 'notice': MISSING_LAW_NOTICE.format(label=area['label'], law=f' («{MISSING_LAW_NAMES[area["key"]]}»)' if area['key'] in MISSING_LAW_NAMES else ''), 'claims': [], 'questions': [],
                 'insufficient_evidence': True, 'sources': [], 'additional_sources': [], 'usage': None, 'provider': None, 'model': None,
-                'context': None, 'validation': None, 'reason': 'law_not_in_database', 'abstention': 'law_not_in_database'}
+                'context': None, 'validation': None, 'reason': 'law_not_in_database', 'abstention': 'law_not_in_database',
+                'provisions': [], 'diagnosis': {'stage': 'retrieval', 'evidence': 'none', 'raw_claims': 0, 'kept_claims': 0}}
+    if not area and not context and matching.too_vague(question):
+        # «شو حقوقي؟», «عندي مشكلة قانونية»: no fact to match against any law. Searching the whole corpus would hand
+        # the model unrelated articles; ask for the facts instead (no model call).
+        return {'retrieval': None, 'retrieval_fallback': None, 'retrieval_total': 0, 'legislation_detected': None, 'article_numbers': [],
+                'model_fallback': False, 'area': None, 'applicable_laws': [], 'situation': None, 'evidence_reason': 'needs_facts',
+                'evidence_disclosure': None, 'notice': matching.CLARIFY_NOTICE, 'claims': [], 'questions': list(matching.CLARIFY_QUESTIONS),
+                'insufficient_evidence': True, 'sources': [], 'additional_sources': [], 'usage': None, 'provider': None, 'model': None,
+                'context': None, 'validation': None, 'reason': 'needs_facts', 'abstention': 'needs_facts',
+                'analysis': {'facts': matching.understand(question), 'domains': [], 'subquestions': [], 'follow_ups': [
+                    {'question': q, 'why': 'لا يمكن ربط السؤال بقانون قبل معرفة الوقائع.'} for q in matching.CLARIFY_QUESTIONS],
+                    'sufficiency': 'none'}, 'findings': [],
+                'provisions': [], 'diagnosis': {'stage': 'needs_facts', 'evidence': 'none', 'raw_claims': 0, 'kept_claims': 0}}
     first_stage = None
     if on_event:
         def first_stage(ordered, _qa):
@@ -1547,17 +1607,20 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     # Legal matching: the domains the situation touches and, for a situation that crosses several laws (a university,
     # a competition, an invention, a scholarship), one search per legal sub-question in the law that governs it.
     situation_text = question
+    area_key = area['key'] if area else None
     found_domains = matching.domains(question)
     facts = matching.understand(question)
     investigation = None
-    if context and not matching.needs_investigation(found_domains, matching.plan(question, facts, found_domains), area['key'] if area else None):
+    run = matching.needs_investigation(found_domains, matching.plan(question, facts, found_domains), area_key)
+    if context and not run:
         # A reply to a follow-up question («ما وقعت اشي، والمسابقة نظمتها شركة») continues the situation it answers.
         joined = ' '.join([*context, question])
-        joined_domains = matching.domains(joined)
-        if matching.needs_investigation(joined_domains, matching.plan(joined, matching.understand(joined), joined_domains), area['key'] if area else None):
-            situation_text, found_domains, facts = joined, joined_domains, matching.understand(joined)
-    if matching.needs_investigation(found_domains, matching.plan(situation_text, facts, found_domains), area['key'] if area else None):
-        investigation = matching.investigate(con, situation_text, k=retrieval_k, retrieve=retrieve, evidence_status=evidence_status)
+        joined_domains, joined_facts = matching.domains(joined), matching.understand(joined)
+        if matching.needs_investigation(joined_domains, matching.plan(joined, joined_facts, joined_domains), area_key):
+            situation_text, found_domains, facts, run = joined, joined_domains, joined_facts, True
+    if run:
+        investigation = matching.investigate(con, situation_text, k=retrieval_k, retrieve=retrieve, evidence_status=evidence_status,
+                                             facts=facts, found=found_domains)
         retrieved = {'hits': investigation['hits'], 'total': len(investigation['hits']), 'mode': 'legal_matching',
                      'concepts': investigation['concepts']}
         if first_stage and investigation['hits']:
@@ -1576,7 +1639,8 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
     base = {'retrieval': retrieved.get('mode', 'keyword_fts5'), 'retrieval_fallback': retrieved.get('semanticNote'),
             'retrieval_total': retrieved.get('total', len(hits)), 'legislation_detected': retrieved.get('legislation'),
             'article_numbers': retrieved.get('articleNumbers', []), 'model_fallback': False, 'area': area_info, 'applicable_laws': [],
-            'situation': None, 'notice': None, 'analysis': analysis, 'findings': []}
+            'situation': None, 'notice': None, 'analysis': analysis, 'findings': [], 'provisions': [],
+            'diagnosis': None}
     had_hits = bool(hits)
     hits = [h for h in hits if evidence_status(h)]
     if not hits and investigation:
@@ -1585,6 +1649,7 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
             base['notice'] = matching.MISSING_TEXTS_NOTICE.format(laws='، '.join(missing))
         base['findings'] = matching.findings({}, [], investigation)
     if not hits:
+        base['diagnosis'] = {'stage': 'retrieval', 'evidence': 'none', 'raw_claims': 0, 'kept_claims': 0}
         return {**base, 'abstention': 'governing_law_not_in_database' if investigation and base['notice'] else 'insufficient_evidence', 'evidence_reason': 'no_approved_evidence' if had_hits else 'no_results', 'evidence_disclosure': None, 'claims': [], 'questions': [], 'insufficient_evidence': True, 'sources': [], 'additional_sources': [],
                 'usage': None, 'provider': None, 'model': None, 'context': None, 'validation': None,
                 'reason': retrieved.get('reason') or 'insufficient_evidence'}
@@ -1683,6 +1748,19 @@ def answer_question(con, question, provider=None, context=None, retrieval_k=20, 
             abstention = 'governing_law_not_in_database'
     base['abstention'] = abstention
     base['findings'] = matching.findings(answer, in_context, investigation)
+    # Where the answer failed, kept apart: the evidence (retrieval), the model's abstention, or the citation checks.
+    raw_claims = len(raw.get('claims') or []) if isinstance(raw, dict) else 0
+    sufficiency = matching.sufficiency(investigation) if investigation else ('sufficient' if in_context else 'none')
+    base['diagnosis'] = {'stage': ('answered' if answer['claims'] else 'retrieval' if sufficiency == 'none' else
+                                   'model_abstained' if not raw_claims else 'validation_rejected'),
+                         'evidence': sufficiency, 'raw_claims': raw_claims, 'kept_claims': len(answer['claims'])}
+    if investigation:
+        # The governing passages, quoted verbatim from the articles found for each legal sub-question. When the model
+        # abstains (or every claim fails the checks) although the governing articles were found, the user still sees
+        # what the law says, without any sentence that did not pass the checks.
+        base['provisions'] = matching.provisions(con, investigation, in_context)
+        if not answer['claims'] and base['provisions']:
+            base['notice'] = PROVISIONS_NOTICE
     return {**base, **answer, 'sources': in_context,
             'additional_sources': [h for h in hits if h['id'] not in set(ctx_report['included'])],
             'usage': getattr(provider, 'usage', None), 'model_fallback': getattr(provider, 'fallback_used', False),

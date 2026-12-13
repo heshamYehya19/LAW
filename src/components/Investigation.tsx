@@ -1,4 +1,4 @@
-import type { Finding, FindingStatus, SituationAnalysis } from '../lib/api';
+import type { Finding, FindingStatus, Provision, SituationAnalysis } from '../lib/api';
 import { Badge } from './ui';
 import { Icon } from './Icon';
 
@@ -65,5 +65,29 @@ export function MissingFacts({ analysis }: { analysis: SituationAnalysis }) {
       ))}
       <li className="text-xs text-ink-500">اكتب الإجابة في رسالتك التالية، ونعيد البحث مع مراعاة ما ذكرته.</li>
     </ul>
+  );
+}
+
+/** The governing passages, quoted verbatim, one group per legal sub-question; shown when no explanation passed the checks. */
+export function ProvisionsView({ provisions, cite }: { provisions: Provision[]; cite: (id: number) => React.ReactNode }) {
+  if (!provisions.length) return null;
+  return (
+    <div className="space-y-4">
+      {provisions.map((p) => (
+        <div key={p.key}>
+          <p className="font-semibold text-forest-900">{p.question}</p>
+          {p.sources.map((s) => (
+            <div key={s.id} className="mt-1.5">
+              <blockquote className="border-s-4 border-forest-700/40 ps-3 text-ink-900">«{s.passage}» {cite(s.id)}</blockquote>
+              <p className="text-xs text-ink-500 mt-0.5">{s.label ?? (s.article ? `المادة ${s.article}` : '')}{s.label || s.article ? ' من ' : ''}{s.law}</p>
+              {s.limiting_passage && s.limiting_passage !== s.passage && (
+                <p className="text-sm mt-1"><span className="font-semibold text-gold-600">قيد أو استثناء في المادة نفسها: </span>«{s.limiting_passage}»</p>
+              )}
+              {s.amended_by.length > 0 && <p className="text-xs text-ink-500 mt-0.5">عُدّل هذا القانون بـ: {s.amended_by.join('، ')}. تحقّق من أن النص المعروض هو النافذ.</p>}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }

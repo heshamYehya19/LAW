@@ -118,17 +118,26 @@ export interface AssistantAnswer {
   /** Set when the governing law is not in the database: the question is not answered from other laws. */
   notice?: string | null; reason?: string | null;
   /** Why there is no answer: the governing law is missing, or the laws searched hold no text on this situation. */
-  abstention?: 'law_not_in_database' | 'governing_law_not_in_database' | 'insufficient_evidence' | null;
+  abstention?: 'law_not_in_database' | 'governing_law_not_in_database' | 'insufficient_evidence' | 'needs_facts' | null;
   /** The situation as investigated: facts stated, every domain it touches, the legal sub-questions searched. */
   analysis?: SituationAnalysis | null;
   /** Each conclusion with what supports it, and each sub-question no text settles. */
   findings?: Finding[];
+  /** Per legal sub-question with evidence: the governing passage, quoted verbatim from the article found. */
+  provisions?: Provision[];
+  /** Where an unanswered question failed: no evidence, the model abstained, or every sentence failed the checks. */
+  diagnosis?: { stage: 'answered' | 'retrieval' | 'model_abstained' | 'validation_rejected' | 'needs_facts'; evidence: 'sufficient' | 'partial' | 'none'; raw_claims: number; kept_claims: number } | null;
+}
+export interface Provision {
+  key: string; question: string;
+  sources: { id: number; law: string; article: string | null; label?: string | null; passage: string; limiting_passage: string | null; amended_by: string[]; url?: string | null; verification?: string }[];
 }
 export interface SituationAnalysis {
   facts: { parties: { key: string; label: string }[]; amounts: number[]; durations: string[]; documents: { key: string; label: string }[]; claims: { key: string; label: string }[] };
   domains: { key: string; label: string; missing_laws: string[] }[];
   subquestions: { key: string; domain: string; question: string; status: 'found' | 'depends_on_document' | 'not_indexed' | 'no_rule_found'; sources: number[]; missing_laws: string[] }[];
   follow_ups: { question: string; why: string }[];
+  sufficiency?: 'sufficient' | 'partial' | 'none';
 }
 export type FindingStatus = 'confirmed_by_law' | 'supported_by_regulation' | 'conditional' | 'depends_on_document' | 'not_indexed' | 'not_established';
 export interface Finding { status: FindingStatus; text: string; citations: number[]; missing_laws?: string[] }

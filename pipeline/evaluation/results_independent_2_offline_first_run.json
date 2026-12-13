@@ -1,0 +1,534 @@
+{
+ "summary": {
+  "scenarios": 20,
+  "domain_recall_mean": 0.9,
+  "domain_recall_full": "18/20",
+  "scenarios_with_extra_domains": 6,
+  "evidence_has_expected": "13/15",
+  "missing_law_handled": "18/20",
+  "follow_up_ok": "16/20",
+  "median_seconds": 0.15
+ },
+ "results": [
+  {
+   "id": "j_hackathon_company_cut",
+   "group": null,
+   "seconds": 0.38,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "contract"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13582
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": "sufficient",
+   "follow_ups": [
+    "هل الجائزة مُنحت لك شخصياً أم لفريق أو للجامعة؟"
+   ],
+   "follow_up_ok": true,
+   "provisions": 2,
+   "subquestions": [
+    [
+     "prize_owner",
+     "found"
+    ],
+    [
+     "organizer",
+     "depends_on_document"
+    ],
+    [
+     "agreement",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "j_lottery_big_tax",
+   "group": null,
+   "seconds": 0.17,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "prize_tax",
+    "tax"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [
+    "competition"
+   ],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    17336
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "j_friends_prize_equal",
+   "group": null,
+   "seconds": 0.13,
+   "error": null,
+   "domains_found": [
+    "competition",
+    "contract"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": false,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "j_side_device_weekend",
+   "group": null,
+   "seconds": 0.27,
+   "error": null,
+   "domains_found": [
+    "debt",
+    "intellectual_property"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [
+    "debt"
+   ],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16498
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": "sufficient",
+   "follow_ups": [
+    "هل استُخدمت في الوصول إلى الاختراع موارد جهة أخرى (تمويل أو أدوات أو معلومات جامعة أو صاحب عمل)؟ وهل يوجد اتفاق خطي على ملكيته؟"
+   ],
+   "follow_up_ok": false,
+   "provisions": 1,
+   "subquestions": [
+    [
+     "invention_owner",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "j_competitor_copy_design",
+   "group": null,
+   "seconds": 0.13,
+   "error": null,
+   "domains_found": [
+    "consumer",
+    "intellectual_property"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [
+    "consumer"
+   ],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16405
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": "sufficient",
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 1,
+   "subquestions": [
+    [
+     "industrial_design",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "j_brand_name_used",
+   "group": null,
+   "seconds": 0.15,
+   "error": null,
+   "domains_found": [
+    "intellectual_property"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16439
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": "sufficient",
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 1,
+   "subquestions": [
+    [
+     "trademark",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "j_song_copied",
+   "group": null,
+   "seconds": 0.08,
+   "error": null,
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "extra_domains": [],
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": false,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "j_app_freelance_unpaid",
+   "group": null,
+   "seconds": 0.46,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "intellectual_property"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [
+    "intellectual_property"
+   ],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13532,
+    14085
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": "partial",
+   "follow_ups": [
+    "هل استُخدمت في الوصول إلى الاختراع موارد جهة أخرى (تمويل أو أدوات أو معلومات جامعة أو صاحب عمل)؟ وهل يوجد اتفاق خطي على ملكيته؟"
+   ],
+   "follow_up_ok": false,
+   "provisions": 2,
+   "subquestions": [
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "invention_owner",
+     "found"
+    ],
+    [
+     "copyright",
+     "not_indexed"
+    ]
+   ]
+  },
+  {
+   "id": "j_interior_designer",
+   "group": null,
+   "seconds": 0.19,
+   "error": null,
+   "domains_found": [
+    "contract"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    14085
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": false,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "j_uni_deposit_refund",
+   "group": null,
+   "seconds": 0.0,
+   "error": null,
+   "domains_found": [
+    "debt",
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [
+    "debt"
+   ],
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "governing_law_not_in_database",
+   "missing_handled": true,
+   "sufficiency": "none",
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": [
+    [
+     "university_rules",
+     "not_indexed"
+    ]
+   ]
+  },
+  {
+   "id": "j_uni_dismissal",
+   "group": null,
+   "seconds": 0.16,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "university"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": false,
+   "sufficiency": "partial",
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 1,
+   "subquestions": [
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "university_rules",
+     "not_indexed"
+    ]
+   ]
+  },
+  {
+   "id": "j_scholarship_repay",
+   "group": null,
+   "seconds": 0.29,
+   "error": null,
+   "domains_found": [
+    "contract",
+    "scholarship"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13532
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": "sufficient",
+   "follow_ups": [
+    "هل وقّعت تعهداً أو عقد منحة؟ وماذا ينص عن الإرجاع أو الخدمة بعد التخرج؟"
+   ],
+   "follow_up_ok": true,
+   "provisions": 2,
+   "subquestions": [
+    [
+     "agreement",
+     "found"
+    ],
+    [
+     "scholarship_terms",
+     "found"
+    ]
+   ]
+  },
+  {
+   "id": "j_salary_cut",
+   "group": null,
+   "seconds": 0.12,
+   "error": null,
+   "domains_found": [
+    "wages"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16283
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "j_salary_late_dialect",
+   "group": null,
+   "seconds": 0.15,
+   "error": null,
+   "domains_found": [
+    "wages"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16282
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "j_annual_leave_new",
+   "group": null,
+   "seconds": 0.15,
+   "error": null,
+   "domains_found": [
+    "annual_leave",
+    "working_conditions"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [
+    "working_conditions"
+   ],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    16295
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "j_rent_unpaid_tenant",
+   "group": null,
+   "seconds": 0.24,
+   "error": null,
+   "domains_found": [
+    "lease"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    13974,
+    13975
+   ],
+   "abstention": "governing_law_not_in_database",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "j_online_shoes",
+   "group": null,
+   "seconds": 0.13,
+   "error": null,
+   "domains_found": [
+    "consumer"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "evidence_has_expected": true,
+   "expected_articles_in_evidence": [
+    17405
+   ],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "j_divorce_nafaqa",
+   "group": null,
+   "seconds": 0.0,
+   "error": null,
+   "domains_found": [
+    "personal_status"
+   ],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "law_not_in_database",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "j_vague_problem",
+   "group": null,
+   "seconds": 0.0,
+   "error": null,
+   "domains_found": [],
+   "domain_recall": 1.0,
+   "extra_domains": [],
+   "evidence_has_expected": null,
+   "expected_articles_in_evidence": [],
+   "abstention": "needs_facts",
+   "missing_handled": true,
+   "sufficiency": "none",
+   "follow_ups": [
+    "ما الذي حدث بالتحديد، ومن الطرف الآخر (صاحب عمل، مؤجر، بائع، جامعة، شخص آخر)؟",
+    "ما الذي تريد معرفته أو المطالبة به (مبلغ، حق، إجراء)؟"
+   ],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  },
+  {
+   "id": "j_cheque_dialect",
+   "group": null,
+   "seconds": 0.06,
+   "error": null,
+   "domains_found": [],
+   "domain_recall": 0.0,
+   "extra_domains": [],
+   "evidence_has_expected": false,
+   "expected_articles_in_evidence": [],
+   "abstention": "insufficient_evidence",
+   "missing_handled": true,
+   "sufficiency": null,
+   "follow_ups": [],
+   "follow_up_ok": true,
+   "provisions": 0,
+   "subquestions": []
+  }
+ ]
+}

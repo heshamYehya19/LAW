@@ -172,9 +172,14 @@ paths:
                         citations: {type: array, minItems: 1, items: {type: integer}}
                   questions: {type: array, items: {type: string}}
                   insufficient_evidence: {type: boolean}
-                  evidence_reason: {type: [string, 'null'], enum: [no_results, no_approved_evidence, null], description: Reason for an evidence abstention when provided.}
+                  evidence_reason: {type: [string, 'null'], enum: [no_results, no_approved_evidence, law_not_in_database, needs_facts, null], description: Reason for an evidence abstention when provided.}
+                  abstention: {type: [string, 'null'], enum: [law_not_in_database, governing_law_not_in_database, insufficient_evidence, needs_facts, null], description: Why there is no answer; needs_facts when the question states no fact to match against any law.}
+                  analysis: {type: [object, 'null'], description: 'The situation as investigated: facts (parties, events, amounts, dates, documents, claims), domains, legal sub-questions with status, follow-up questions, evidence sufficiency.'}
+                  findings: {type: array, items: {type: object}, description: Each conclusion with what supports it (confirmed_by_law, supported_by_regulation, conditional, depends_on_document, not_indexed, not_established).}
+                  provisions: {type: array, items: {type: object}, description: 'Per legal sub-question with evidence: passages quoted verbatim from the governing article, any limiting passage in it, and the laws that amended its law.'}
+                  diagnosis: {type: [object, 'null'], description: 'Where an unanswered question failed: retrieval, model_abstained, validation_rejected or needs_facts; with evidence sufficiency and claim counts.'}
                   sources: {type: array, items: {type: object, description: Existing article payload with id, legislation, article and document provenance.}}
-                  retrieval: {enum: [keyword_fts5, keyword_vector_rrf]}
+                  retrieval: {enum: [keyword_fts5, keyword_vector_rrf, legal_matching, null]}
                   retrieval_fallback: {type: [string, 'null'], description: Reason semantic reranking was unavailable, when enabled.}
                   usage: {type: [object, 'null'], description: Provider token usage when available; estimated_cost is null when not calculated.}
                   model_fallback: {type: boolean, description: True if the explicitly configured fallback model was used.}

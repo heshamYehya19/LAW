@@ -10,7 +10,7 @@ import { SourceCard, legCitation } from '../components/SourceCard';
 import { AudioPlayer } from '../components/AudioPlayer';
 import { Icon } from '../components/Icon';
 import { Badge, ErrorState, Skeleton, useToast } from '../components/ui';
-import { DomainsLine, FindingsView, MissingFacts } from '../components/Investigation';
+import { DomainsLine, FindingsView, MissingFacts, ProvisionsView } from '../components/Investigation';
 
 type Mode = { kind: 'ai'; ai: AssistantAnswer; writing?: boolean } | { kind: 'retrieval'; why: string };
 type Turn = { id: string; q: string; answer?: Answer; mode?: Mode; error?: unknown };
@@ -103,7 +103,10 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
                 );
               })}
             </div>
-          ) : writing ? null : (
+          ) : writing ? null : ai?.provisions?.length ? (
+            <ProvisionsView provisions={ai.provisions} cite={(id) => idx(id) >= 0 && (
+              <button onClick={() => jump(id)} className="align-super text-[11px] font-bold text-forest-700 hover:underline ms-0.5" aria-label={`افتح المصدر ${idx(id) + 1}`}>[{(idx(id) + 1).toLocaleString('ar-JO')}]</button>)} />
+          ) : (
             <p className="text-sm"><Icon name="info" className="w-4 h-4 inline text-gold-600 me-1" />{t.mode?.kind === 'retrieval' ? t.mode.why : 'لم يُنتج الخادم شرحاً لهذا السؤال.'} اقرأ النصوص الرسمية أدناه.</p>
           )}
           {writing && (

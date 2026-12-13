@@ -1,0 +1,1657 @@
+{
+ "held": [
+  {
+   "id": 78,
+   "title": "قانون معدل لقانون أصول المحاكمات المدنية رقم 6 لسنة 2024",
+   "type": "amending_law",
+   "year": 2024,
+   "status": "unknown",
+   "consolidation": "amending",
+   "articles": 2,
+   "superseded_articles": 8,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الديون والمطالبات المالية"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 69,
+   "title": "قانون معدل لقانون اصول المحاكمات المدنية رقم 14 لسنة 2023",
+   "type": "amending_law",
+   "year": 2023,
+   "status": "unknown",
+   "consolidation": "amending",
+   "articles": 19,
+   "superseded_articles": 34,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الديون والمطالبات المالية"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 66,
+   "title": "قانون معدل لقانون التنفيذ رقم 9 لسنة 2022",
+   "type": "amending_law",
+   "year": 2022,
+   "status": "unknown",
+   "consolidation": "amending",
+   "articles": 19,
+   "superseded_articles": 40,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الإيجار",
+    "الديون والمطالبات المالية"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 65,
+   "title": "قانون معدل لقانون العقوبات رقم (12) لسنة 2025",
+   "type": "amending_law",
+   "year": 2025,
+   "status": "unknown",
+   "consolidation": "amending",
+   "articles": 9,
+   "superseded_articles": 25,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الاعتداء والإيذاء",
+    "التهديد والابتزاز",
+    "الذم والقدح والتحقير",
+    "السرقة والاحتيال",
+    "الشيكات"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 74,
+   "title": "قانون معدل لقانون العقوبات رقم 10 لسنة 2022",
+   "type": "amending_law",
+   "year": 2022,
+   "status": "unknown",
+   "consolidation": "amending",
+   "articles": 42,
+   "superseded_articles": 89,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الاعتداء والإيذاء",
+    "التهديد والابتزاز",
+    "الذم والقدح والتحقير",
+    "السرقة والاحتيال",
+    "الشيكات"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 71,
+   "title": "قانون معدل لقانون ضمان حق الحصول على المعلومات رقم 3 لسنة 2024",
+   "type": "amending_law",
+   "year": 2024,
+   "status": "unknown",
+   "consolidation": "amending",
+   "articles": 20,
+   "superseded_articles": 43,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 72,
+   "title": "معدل لقانون الكاتب العدل",
+   "type": "amending_law",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "amending",
+   "articles": 22,
+   "superseded_articles": 53,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 67,
+   "title": "معدل لقانون المعاملات الالكترونية",
+   "type": "amending_law",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "amending",
+   "articles": 18,
+   "superseded_articles": 42,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 62,
+   "title": "النظام المعدل لنظام التأمين الصحي المدني رقم (72) لسنة 2023",
+   "type": "amending_regulation",
+   "year": 2023,
+   "status": "unknown",
+   "consolidation": "amending",
+   "articles": 5,
+   "superseded_articles": 14,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 63,
+   "title": "الدستور الأردني وتعديلاته",
+   "type": "constitution",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 114,
+   "superseded_articles": 325,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 33,
+   "title": "تعليمات استيفاء و توريد رسوم طوابع الواردات رقم 5 لسنة 2001",
+   "type": "instructions",
+   "year": 2001,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 16,
+   "superseded_articles": 64,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 29,
+   "title": "تعليمات الإنتقال والسفر لسنة 2010",
+   "type": "instructions",
+   "year": 2010,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 15,
+   "superseded_articles": 38,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 30,
+   "title": "تعليمات التصريح عن العنوان لسنة 2015",
+   "type": "instructions",
+   "year": 2015,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 10,
+   "superseded_articles": 31,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 52,
+   "title": "تعليمات الدوام الرسمي والإجازات السنوية ومنح المغادرات ونماذجها",
+   "type": "instructions",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 23,
+   "superseded_articles": 62,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الوظيفة العامة (نظام الخدمة المدنية)"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 5,
+   "title": "تعليمات تحصيل الإيرادات العامة بالطرق الالكترونية وتعديلاتها رقم (2) لسنة 2008",
+   "type": "instructions",
+   "year": 2008,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 1,
+   "superseded_articles": 5,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 41,
+   "title": "تعليمات تخطيط الموارد البشرية",
+   "type": "instructions",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 14,
+   "superseded_articles": 37,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 55,
+   "title": "تعليمات تنظيم صرف مكافأة نهاية الخدمة",
+   "type": "instructions",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 9,
+   "superseded_articles": 20,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 45,
+   "title": "تعليمات تنظيم صناديق الاسكان",
+   "type": "instructions",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 16,
+   "superseded_articles": 43,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 6,
+   "title": "تعليمات توفيق أوضاع الموظفين بخصوص استحقاق زياداتهم السنوية",
+   "type": "instructions",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 6,
+   "superseded_articles": 20,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 50,
+   "title": "تعليمات صندوق الادخار",
+   "type": "instructions",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 12,
+   "superseded_articles": 25,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 58,
+   "title": "تعليمات علاوة تحسين مستوى المعيشة وعلاوة العائلة المضافة لموظفي الدولة لعام 2009",
+   "type": "instructions",
+   "year": 2009,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 14,
+   "superseded_articles": 47,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 28,
+   "title": "تعليمات منح الزيادة السنوية والترفيع الوجوبي",
+   "type": "instructions",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 6,
+   "superseded_articles": 17,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 2,
+   "title": "تعليمات منح العلاوات الإضافية للموظفين",
+   "type": "instructions",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 1,
+   "superseded_articles": 5,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 42,
+   "title": "تعليمات منح المكافآت و الحوافز لموظفي الخدمة المدنية",
+   "type": "instructions",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 14,
+   "superseded_articles": 35,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 39,
+   "title": "تعليمات وصف وتصنيف الوظائف في الخدمة المدنية",
+   "type": "instructions",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 6,
+   "superseded_articles": 19,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 40,
+   "title": "قانون إدارة قضايا الدولة وتعديلاته رقم 28 لسنة 2017",
+   "type": "law",
+   "year": 2017,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 11,
+   "superseded_articles": 35,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 51,
+   "title": "قانون استقلال القضاء وتعديلاته رقم 29 لسنة 2014",
+   "type": "law",
+   "year": 2014,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 38,
+   "superseded_articles": 96,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 22,
+   "title": "قانون اصول المحاكمات الجزائية وتعديلاته رقم 9 لسنة 1961",
+   "type": "law",
+   "year": 1961,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 233,
+   "superseded_articles": 471,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الاعتداء والإيذاء",
+    "التهديد والابتزاز",
+    "الذم والقدح والتحقير",
+    "السرقة والاحتيال"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 68,
+   "title": "قانون اصول المحاكمات المدنية وتعديلاته رقم 24 لسنة 1988",
+   "type": "law",
+   "year": 1988,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 113,
+   "superseded_articles": 221,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [
+    "قانون معدل لقانون اصول المحاكمات المدنية رقم 14 لسنة 2023",
+    "قانون معدل لقانون أصول المحاكمات المدنية رقم 6 لسنة 2024"
+   ],
+   "used_by": [
+    "الديون والمطالبات المالية"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 75,
+   "title": "قانون الأسماء التجارية رقم 9 لسنة 2006",
+   "type": "law",
+   "year": 2006,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 21,
+   "superseded_articles": 43,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 88,
+   "title": "قانون الإعسار رقم 21 لسنة 2018",
+   "type": "law",
+   "year": 2018,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 127,
+   "superseded_articles": 152,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 35,
+   "title": "قانون الإعفاء من الأموال العامة رقم 28 لسنة 2006",
+   "type": "law",
+   "year": 2006,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 3,
+   "superseded_articles": 9,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 4,
+   "title": "قانون الاستيراد والتصدير رقم 21 لسنة 2001 وتعديلاته",
+   "type": "law",
+   "year": 2001,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 15,
+   "superseded_articles": 61,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 49,
+   "title": "قانون البيئة الاستثمارية رقم (21) لسنة (2022)",
+   "type": "law",
+   "year": 2022,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 43,
+   "superseded_articles": 84,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 16,
+   "title": "قانون التأجير التمويلي رقم 45 لسنة 2008",
+   "type": "law",
+   "year": 2008,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 29,
+   "superseded_articles": 145,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 64,
+   "title": "قانون التجارة وتعديلاته رقم 12 لسنة 1966",
+   "type": "law",
+   "year": 1966,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 320,
+   "superseded_articles": 627,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الشيكات"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 57,
+   "title": "قانون التقاعد المدني رقم 34 لسنة 1959 وتعديلاته",
+   "type": "law",
+   "year": 1959,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 50,
+   "superseded_articles": 137,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 20,
+   "title": "قانون التنفيذ وتعديلاته رقم 25 لسنة 2007",
+   "type": "law",
+   "year": 2007,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 92,
+   "superseded_articles": 206,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [
+    "قانون معدل لقانون التنفيذ رقم 9 لسنة 2022"
+   ],
+   "used_by": [
+    "الإيجار",
+    "الديون والمطالبات المالية"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 24,
+   "title": "قانون الجمارك رقم 20 لسنة1998 وتعديلاته",
+   "type": "law",
+   "year": 1998,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 256,
+   "superseded_articles": 1281,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 14,
+   "title": "قانون الجمعيات رقم 51 لسنة 2008 وتعديلاته",
+   "type": "law",
+   "year": 2008,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 52,
+   "superseded_articles": 186,
+   "ocr_share": 0.37,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 77,
+   "title": "قانون الرسوم الصناعية والنماذج الصناعية رقم 14 لسنة 2000",
+   "type": "law",
+   "year": 2000,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 18,
+   "superseded_articles": 50,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الملكية الفكرية"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 82,
+   "title": "قانون الرقابة والتفتيش على الأنشطة الاقتصادية رقم 33 لسنة 2017",
+   "type": "law",
+   "year": 2017,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 11,
+   "superseded_articles": 24,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 70,
+   "title": "قانون الشركات رقم (22) لسنة 1997  وتعديلاته",
+   "type": "law",
+   "year": 1997,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 234,
+   "superseded_articles": 545,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 11,
+   "title": "قانون الصناعة والتجارة رقم 18 لسنة 1998وتعديلاته",
+   "type": "law",
+   "year": 1998,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 25,
+   "superseded_articles": 101,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 86,
+   "title": "قانون الضمان الاجتماعي",
+   "type": "law",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 97,
+   "superseded_articles": 129,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "إصابات العمل"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 84,
+   "title": "قانون العفو العام رقم 5 لسنة 2024",
+   "type": "law",
+   "year": 2024,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 7,
+   "superseded_articles": 23,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 26,
+   "title": "قانون العقوبات وتعديلاته رقم 16 لسنة 1960",
+   "type": "law",
+   "year": 1960,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 440,
+   "superseded_articles": 951,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [
+    "قانون معدل لقانون العقوبات رقم (12) لسنة 2025",
+    "قانون معدل لقانون العقوبات رقم 10 لسنة 2022"
+   ],
+   "used_by": [
+    "الاعتداء والإيذاء",
+    "التهديد والابتزاز",
+    "الذم والقدح والتحقير",
+    "السرقة والاحتيال",
+    "الشيكات"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 19,
+   "title": "قانون العلامات التجارية وتعديلاته رقم 33 لسنة 1952",
+   "type": "law",
+   "year": 1952,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 54,
+   "superseded_articles": 217,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الملكية الفكرية"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 81,
+   "title": "قانون العمل رقم 8 لسنة 1996 وتعديلاته وملحقاته",
+   "type": "law",
+   "year": 1996,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 118,
+   "superseded_articles": 251,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "إصابات العمل",
+    "إنهاء عقد العمل والفصل",
+    "الأجور",
+    "الإجازات وساعات العمل",
+    "الإجازة السنوية"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 38,
+   "title": "قانون الكاتب العدل وتعديلاته رقم 11 لسنة 1952",
+   "type": "law",
+   "year": 1952,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 21,
+   "superseded_articles": 51,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [
+    "معدل لقانون الكاتب العدل"
+   ],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 37,
+   "title": "قانون الكسب غير المشروع وتعديلاته رقم 21 لسنة 2014",
+   "type": "law",
+   "year": 2014,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 13,
+   "superseded_articles": 37,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 3,
+   "title": "قانون المؤشرات الجغرافية رقم 8 لسنة 2000",
+   "type": "law",
+   "year": 2000,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 11,
+   "superseded_articles": 45,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 48,
+   "title": "قانون المنافسة رقم (33) لسنة 2004 وتعديلاته",
+   "type": "law",
+   "year": 2004,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 21,
+   "superseded_articles": 44,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 34,
+   "title": "قانون الوساطة لتسوية النزاعات المدنية وتعديلاته رقم 12 لسنة 2006",
+   "type": "law",
+   "year": 2006,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 9,
+   "superseded_articles": 29,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 13,
+   "title": "قانون الوكلاء و الوسطاء التجاريين رقم 28 لسنة 2001",
+   "type": "law",
+   "year": 2001,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 23,
+   "superseded_articles": 115,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 15,
+   "title": "قانون براءات الاختراع و تعديلاته رقم 32 لسنة 1999",
+   "type": "law",
+   "year": 1999,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 45,
+   "superseded_articles": 182,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الملكية الفكرية"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 18,
+   "title": "قانون تشكيل المحاكم النظامية وتعديلاته رقم 17 لسنة 2001",
+   "type": "law",
+   "year": 2001,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 11,
+   "superseded_articles": 36,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 54,
+   "title": "قانون تصديق انضمام الأردن إلى منظمة التجارة العالمية رقم 4 لسنة 2000",
+   "type": "law",
+   "year": 2000,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 4,
+   "superseded_articles": 16,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 44,
+   "title": "قانون تنظيم العمل المهني رقم 11 لسنة 2019 وتعديلاته",
+   "type": "law",
+   "year": 2019,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 12,
+   "superseded_articles": 26,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 80,
+   "title": "قانون تنظيم مهنة المحاسبة القانونية المؤقت رقم 73  لسنة 2003",
+   "type": "law",
+   "year": 2003,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 40,
+   "superseded_articles": 58,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 17,
+   "title": "قانون توريد واردات الدوائر والوحدات الحكومية رقم 43 لسنة 2015",
+   "type": "law",
+   "year": 2015,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 6,
+   "superseded_articles": 10,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 79,
+   "title": "قانون حماية الانتاج الوطني رقم 21 لسنة 2004",
+   "type": "law",
+   "year": 2004,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 22,
+   "superseded_articles": 44,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 76,
+   "title": "قانون حماية البيانات الشخصية رقم ( 24 ) لسنة 2023",
+   "type": "law",
+   "year": 2023,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 16,
+   "superseded_articles": 31,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "حماية البيانات الشخصية"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 9,
+   "title": "قانون حماية التصاميم للدوائر المتكاملة رقم 10 لسنة 2000",
+   "type": "law",
+   "year": 2000,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 25,
+   "superseded_articles": 101,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 43,
+   "title": "قانون حماية اللغة العربية رقم 35 لسنة 2015",
+   "type": "law",
+   "year": 2015,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 13,
+   "superseded_articles": 28,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 47,
+   "title": "قانون حماية المستهلك رقم (7) لسنة 2017",
+   "type": "law",
+   "year": 2017,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 21,
+   "superseded_articles": 41,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "حماية المستهلك"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 8,
+   "title": "قانون رسوم طوابع الواردات رقم 20 لسنة 2001",
+   "type": "law",
+   "year": 2001,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 18,
+   "superseded_articles": 41,
+   "ocr_share": 0.83,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 56,
+   "title": "قانون ضريبة الدخل وتعديلاته رقم 34 لسنة 2014",
+   "type": "law",
+   "year": 2014,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 67,
+   "superseded_articles": 151,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "ضريبة الدخل",
+    "ضريبة الدخل على الجوائز واليانصيب"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 85,
+   "title": "قانون ضمان الحقوق بالاموال المنقولة رقم 20 لسنة 2018​",
+   "type": "law",
+   "year": 2018,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 39,
+   "superseded_articles": 55,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 36,
+   "title": "قانون ضمان حق الحصول على المعلومات رقم 47 لسنة 2007",
+   "type": "law",
+   "year": 2007,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 17,
+   "superseded_articles": 38,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [
+    "قانون معدل لقانون ضمان حق الحصول على المعلومات رقم 3 لسنة 2024"
+   ],
+   "used_by": [],
+   "flags": [
+    "unverified",
+    "amended_not_merged"
+   ]
+  },
+  {
+   "id": 10,
+   "title": "قانون علامات البضائع و تعديلاته رقم 19 لسنة 1953",
+   "type": "law",
+   "year": 1953,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 19,
+   "superseded_articles": 79,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 12,
+   "title": "قانون غرف التجارة المؤقت رقم 70 لسنة 2003",
+   "type": "law",
+   "year": 2003,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 39,
+   "superseded_articles": 157,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 83,
+   "title": "قانون غرف الصناعة رقم 10 لسنة 2005",
+   "type": "law",
+   "year": 2005,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 30,
+   "superseded_articles": 49,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 46,
+   "title": "قانون مراكز الاصلاح والتأهيل وتعديلاته رقم 9 لسنة 2004",
+   "type": "law",
+   "year": 2004,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 33,
+   "superseded_articles": 78,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 73,
+   "title": "قانون مكافحة غسل الأموال وتمويل الإرهاب رقم 20 لسنة 2021",
+   "type": "law",
+   "year": 2021,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 24,
+   "superseded_articles": 42,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 23,
+   "title": "قانون منع الاتجار بالبشر وتعديلاته رقم 9 لسنة 2009",
+   "type": "law",
+   "year": 2009,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 1,
+   "superseded_articles": 5,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 87,
+   "title": "التعليمات التطبيقية للشؤون المالية رقم (1) لسنة 1995",
+   "type": "other",
+   "year": 1995,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 148,
+   "superseded_articles": 411,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 7,
+   "title": "التعليمات التنظيميه المعدلة للمديرية المركزية للرقابات الداخلية في وزارة المالية",
+   "type": "other",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 4,
+   "superseded_articles": 16,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 32,
+   "title": "التعليمات المعدلة لتعليمات علاوة غلاء المعيشة للمتقاعدين لسنة 2012",
+   "type": "other",
+   "year": 2012,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 3,
+   "superseded_articles": 8,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 27,
+   "title": "القانون المدني رقم 43 لسنة 1976",
+   "type": "other",
+   "year": 1976,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 1327,
+   "superseded_articles": 2753,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الإيجار",
+    "الديون والمطالبات المالية",
+    "العقود والالتزامات",
+    "المسابقات والجوائز",
+    "المنح والبعثات والالتزامات المالية",
+    "حماية المستهلك"
+   ],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 53,
+   "title": "النظام المالي رقم (3) لسنة 1994م وتعديلاته",
+   "type": "other",
+   "year": 1994,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 60,
+   "superseded_articles": 235,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 1,
+   "title": "تعلیمات استحقاق الزیادة السنویة",
+   "type": "other",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 8,
+   "superseded_articles": 33,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 59,
+   "title": "مدونة السلوك الوظيفي وأخلاقيات الوظيفة العامة",
+   "type": "other",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 10,
+   "superseded_articles": 26,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 61,
+   "title": "نظام الانتقال والسفر رقم (56) لسنة 1981 وتعديلاته.",
+   "type": "regulation",
+   "year": 1981,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 24,
+   "superseded_articles": 62,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 60,
+   "title": "نظام التأمين الصحي المدني",
+   "type": "regulation",
+   "year": null,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 10,
+   "superseded_articles": 26,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [
+    "النظام المعدل لنظام التأمين الصحي المدني رقم (72) لسنة 2023"
+   ],
+   "used_by": [],
+   "flags": [
+    "unverified",
+    "amended_not_merged"
+   ]
+  },
+  {
+   "id": 25,
+   "title": "نظام الخدمة المدنية رقم 82 لسنة 2013",
+   "type": "regulation",
+   "year": 2013,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 109,
+   "superseded_articles": 359,
+   "ocr_share": 0.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [
+    "الوظيفة العامة (نظام الخدمة المدنية)"
+   ],
+   "flags": [
+    "unverified",
+    "newer_law_exists"
+   ]
+  },
+  {
+   "id": 31,
+   "title": "نظام الكفالات المالية للموظفين رقم 9 لسنة 2003",
+   "type": "regulation",
+   "year": 2003,
+   "status": "unknown",
+   "consolidation": "unknown",
+   "articles": 9,
+   "superseded_articles": 36,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  },
+  {
+   "id": 21,
+   "title": "نظام اللوازم وتعديلاته رقم 32 لسنة 1993",
+   "type": "regulation",
+   "year": 1993,
+   "status": "unknown",
+   "consolidation": "publisher_consolidated",
+   "articles": 40,
+   "superseded_articles": 85,
+   "ocr_share": 1.0,
+   "verified_articles": 0,
+   "amended_by": [],
+   "used_by": [],
+   "flags": [
+    "unverified"
+   ]
+  }
+ ],
+ "missing": [
+  {
+   "text": "أنظمة الجامعة المعنية وتعليماتها (تختلف من جامعة لأخرى)",
+   "group": "university_regulations",
+   "status": "not_seen_at_crawled_sources",
+   "listed_at": null
+  },
+  {
+   "text": "قانون المالكين والمستأجرين رقم 11 لسنة 1994 وتعديلاته",
+   "group": "landlord_tenant",
+   "status": "not_seen_at_crawled_sources",
+   "listed_at": null
+  },
+  {
+   "text": "أنظمة المنح والبعثات لدى الجهة المانحة أو الجامعة",
+   "group": "university_regulations",
+   "status": "not_seen_at_crawled_sources",
+   "listed_at": null
+  },
+  {
+   "text": "قانون حماية حق المؤلف والحقوق المجاورة",
+   "group": "copyright",
+   "status": "not_seen_at_crawled_sources",
+   "listed_at": null
+  },
+  {
+   "text": "قانون التعليم العالي والبحث العلمي",
+   "group": "higher_education",
+   "status": "not_seen_at_crawled_sources",
+   "listed_at": null
+  },
+  {
+   "text": "قانون الجامعات الأردنية",
+   "group": "higher_education",
+   "status": "not_seen_at_crawled_sources",
+   "listed_at": null
+  },
+  {
+   "text": "قانون الأحوال الشخصية",
+   "group": "personal_status",
+   "status": "not_seen_at_crawled_sources",
+   "listed_at": null
+  }
+ ],
+ "sources": [
+  {
+   "key": "lob",
+   "access": "blocked_bot_protection",
+   "note": "The site answers with a JavaScript bot-protection challenge (F5/TSPD). Not bypassed by design."
+  },
+  {
+   "key": "moj",
+   "access": "ok",
+   "note": null
+  },
+  {
+   "key": "sjd",
+   "access": "ok",
+   "note": null
+  },
+  {
+   "key": "mol",
+   "access": "ok",
+   "note": null
+  },
+  {
+   "key": "mit",
+   "access": "ok",
+   "note": null
+  }
+ ]
+}
