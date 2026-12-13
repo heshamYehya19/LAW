@@ -7,9 +7,7 @@ const NAV = [
   { href: '#/assistant', label: 'المساعد القانوني', match: 'assistant', icon: 'chat' },
   { href: '#/simulator', label: 'المحاكي', match: 'simulator', icon: 'route' },
   { href: '#/reports', label: 'التقارير', match: 'reports', icon: 'doc' },
-  { href: '#/data', label: 'جودة البيانات', match: 'data', icon: 'chart' },
   { href: '#/how', label: 'كيف تعمل؟', match: 'how', icon: 'route' },
-  { href: '#/about', label: 'عن المنصة', match: 'about', icon: 'info' },
   { href: '#/faq', label: 'الأسئلة الشائعة', match: 'faq', icon: 'info' },
   { href: '#/disclaimer', label: 'إخلاء المسؤولية', match: 'disclaimer', icon: 'shield' },
 ];
@@ -40,7 +38,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Logo />
           <nav className="hidden xl:flex flex-1 items-center justify-center gap-1.5" aria-label="التنقل الرئيسي">
-            {NAV.slice(1, 6).map((n) => (
+            {NAV.slice(1, 5).map((n) => (
               <a key={n.href} href={n.href} aria-current={route.name === n.match ? 'page' : undefined}
                 className={`px-3 py-2 rounded-lg text-[13.5px] transition whitespace-nowrap ${route.name === n.match ? 'font-semibold text-forest-900 bg-cream-200' : n.match === 'assistant' ? 'font-semibold text-forest-800 hover:bg-cream-100' : 'font-medium text-ink-500 hover:text-forest-800 hover:bg-cream-100'}`}>
                 {n.label}
@@ -77,11 +75,11 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
           </div>
           <div>
             <p className="text-xs font-bold tracking-widest text-gold-300">المنتج</p>
-            <ul className="mt-3 space-y-2 text-sm">{NAV.slice(1, 5).map((n) => <li key={n.href}><a className="hover:text-white" href={n.href}>{n.label}</a></li>)}</ul>
+            <ul className="mt-3 space-y-2 text-sm">{NAV.slice(1, 4).map((n) => <li key={n.href}><a className="hover:text-white" href={n.href}>{n.label}</a></li>)}</ul>
           </div>
           <div>
             <p className="text-xs font-bold tracking-widest text-gold-300">الشفافية</p>
-            <ul className="mt-3 space-y-2 text-sm">{NAV.slice(5).map((n) => <li key={n.href}><a className="hover:text-white" href={n.href}>{n.label}</a></li>)}<li><a className="hover:text-white" href="#/history">أسئلتي السابقة</a></li></ul>
+            <ul className="mt-3 space-y-2 text-sm">{NAV.slice(4).map((n) => <li key={n.href}><a className="hover:text-white" href={n.href}>{n.label}</a></li>)}<li><a className="hover:text-white" href="#/history">أسئلتي السابقة</a></li></ul>
           </div>
         </div>
         <div className="border-t border-white/10 text-center text-xs py-4 text-cream-200/60">© {new Date().getFullYear()} LAW SIMPLY · قانونك ببساطة</div>

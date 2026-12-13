@@ -119,7 +119,6 @@ export function AnswerPage({ q, topic }: { q: string; topic?: string }) {
               </p>
               <ul className="mt-3 text-sm text-ink-500 list-disc pr-5 leading-7">
                 <li>جرّب كلمات أقرب للغة القانون (مثلاً «إنهاء عقد العمل» بدل «فنشوني»)، أو اذكر رقم المادة واسم القانون.</li>
-                <li>راجع <a className="text-forest-800 underline" href="#/data">حالة البيانات</a> لمعرفة التشريعات المتوفرة.</li>
               </ul>
               <div className="mt-5 flex flex-wrap gap-2">
                 {SAMPLE_QUESTIONS.slice(0, 3).map((s) => <a key={s.q} href={askHref(s.q, s.topic)} className="rounded-full border border-cream-200 bg-cream-50 px-3 py-1.5 text-sm hover:border-gold-400">{s.q}</a>)}
@@ -187,7 +186,6 @@ export function AnswerPage({ q, topic }: { q: string; topic?: string }) {
                 <p className="eyebrow">الأدلة</p>
                 <h2 id="src" className="font-display font-semibold text-3xl text-forest-900 mt-1">النصوص المسترجعة ومصادرها</h2>
               </div>
-              <a href="#/about" className="text-sm text-forest-800 underline decoration-gold-400 underline-offset-4">كيف نجمع النصوص ونتحقق منها؟</a>
             </div>
             <div className="grid gap-5">{hits.map((h, i) => <div key={h.id} id={`ev-${h.id}`}><SourceCard hit={h} index={i} /></div>)}</div>
           </section>

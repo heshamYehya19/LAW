@@ -13,7 +13,6 @@ const MAX = 500;
 const FEATURES = [
   { href: '#/assistant', icon: 'chat', title: 'المساعد القانوني', body: 'محادثة عربية تعرض المواد ذات الصلة بسؤالك مع مصادرها وحالة التحقق.' },
   { href: '#/simulator', icon: 'route', title: 'محاكي المواقف', body: 'عِش موقفاً واقعياً خطوة بخطوة وشاهد أثر كل خيار.' },
-  { href: '#/data', icon: 'chart', title: 'جودة البيانات', body: 'أرقام حقيقية عن الاستخراج والتعرف الضوئي والتحقق البشري.' },
 ];
 
 export function Home() {
@@ -168,7 +167,7 @@ export function Home() {
                 <span className="inline-flex items-center gap-1 font-semibold text-gold-300 group-hover:text-gold-400 whitespace-nowrap">اسأل الآن <Icon name="arrow" className="w-4 h-4" /></span>
               </a>
             ) : (
-              <a key={f.href} href={f.href} className="card card-hover p-6 group">
+              <a key={f.href} href={f.href} className={`card card-hover p-6 group ${FEATURES.length % 2 === 0 ? 'sm:col-span-2' : ''}`}>
                 <span className="grid place-items-center w-11 h-11 rounded-xl bg-forest-800 text-gold-300 group-hover:bg-gold-400 group-hover:text-forest-900 transition"><Icon name={f.icon} /></span>
                 <p className="mt-4 font-semibold text-forest-900 text-lg">{f.title}</p>
                 <p className="mt-1 text-sm text-ink-500 leading-7">{f.body}</p>
@@ -200,7 +199,6 @@ export function Home() {
           <p className="text-ink-500 leading-7 mt-2 text-[15px]">
             {stats ? `مستخرجة من ${stats.extractedOk} وثيقة رسمية. موثّق بمراجعة بشرية: ${stats.articlesVerified}. البقية غير متحقق منها، ومُعلَّمة بوضوح.` : 'نصوص مستخرجة من وثائق منشورة على مواقع حكومية أردنية، مع رابط الأصل وحالة التحقق لكل مادة.'}
           </p>
-          <a href="#/data" className="btn-ghost mt-4">اطّلع على جودة البيانات <Icon name="back" className="w-4 h-4 rotate-180" /></a>
         </div>
         {recent.length > 0 ? (
           <div className="card p-6">

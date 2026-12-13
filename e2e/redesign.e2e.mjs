@@ -95,7 +95,7 @@ const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMo
 for (const r of ['', 'assistant', 'how']) await done(await page(m, '#/' + r, 'm-' + (r || 'home')), 'm-' + (r || 'home'));
 {
   const p = await page(m, '#/', 'm-menu'); await p.click('button[aria-controls=mnav]');
-  check('mobile menu lists all pages', (await p.locator('#mnav a').count()) === 9); await p.screenshot({ path: path.join(OUT, 'm-menu.png') }); await p.close();
+  check('mobile menu lists all pages', (await p.locator('#mnav a').count()) === 7); await p.screenshot({ path: path.join(OUT, 'm-menu.png') }); await p.close();
 }
 const t = await browser.newContext({ viewport: { width: 820, height: 1180 } });
 await done(await page(t, '#/assistant', 'tablet-assistant'), 'tablet-assistant');
