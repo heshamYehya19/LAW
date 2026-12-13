@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { api, type Hit } from '../lib/api';
 import { originalUrl } from '../lib/api';
 import { CATALOG, loadCase, type CaseId } from './catalog';
 import { COURTS, type CaseFile, type Court } from './types';
 import { decisionFor } from './branches';
+const EmploymentStory=lazy(()=>import('./narrative/EmploymentStory'));
 
 type Progress = { stage:number; court:Court|null; picks:(number|null)[] };
 const initial = ():Progress => ({stage:0,court:null,picks:[null,null]});
@@ -105,6 +106,7 @@ export function JudicialSimulator() {
   const [selected,setSelected]=useState<CaseId|null>(null);
   const [scenario,setScenario]=useState<CaseFile|null>(null);
   const [status,setStatus]=useState<'idle'|'loading'|'ready'|'error'>('idle');
+  const [legacyLabor,setLegacyLabor]=useState(false);
   const request=useRef(0);
   useEffect(()=>()=>{request.current++;},[]);
   async function openCase(id:CaseId) {
@@ -112,12 +114,12 @@ export function JudicialSimulator() {
     try {const data=await loadCase(id);if(request.current===current){setScenario(data);setStatus('ready');}}
     catch {if(request.current===current)setStatus('error');}
   }
-  function closeCase(){request.current++;setSelected(null);setScenario(null);setStatus('idle');}
+  function closeCase(){request.current++;setSelected(null);setScenario(null);setStatus('idle');setLegacyLabor(false);}
   return <main dir="rtl" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14"><header className="overflow-hidden rounded-3xl bg-forest-900 p-7 text-cream-50 sm:p-12"><p className="text-xs font-bold tracking-wide text-gold-300">محاكاة قضائية تعليمية</p><h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-5xl">ادخل القصة.<br/>وافهم طريق العدالة.</h1><p className="mt-5 max-w-2xl leading-8 text-cream-200">افحص الأدلة الافتراضية، اختر مساراً، واكتشف ما تحتاج معرفته قبل الاستنتاج. كل قصة للتعلّم وليست حكماً أو مشورة قانونية.</p></header>
     {!selected && <section className="mt-10" aria-labelledby="catalog-title"><div><p className="eyebrow">اختر ملفاً</p><h2 id="catalog-title" className="mt-2 text-2xl font-bold text-forest-900">سبع قصص، وطرق مختلفة للفهم</h2><p className="mt-2 text-sm leading-7 text-ink-500">يمكنك العودة إلى كل قصة من حيث توقفت على هذا الجهاز.</p></div><div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{CATALOG.map(c=><button key={c.id} onClick={()=>void openCase(c.id)} className="group rounded-2xl border border-cream-300 bg-white p-5 text-right transition hover:-translate-y-0.5 hover:border-gold-400 hover:shadow-md motion-reduce:transform-none"><span className="grid h-10 w-10 place-items-center rounded-xl bg-forest-900 text-xl text-gold-300">{c.icon}</span><p className="mt-4 text-xs font-bold text-forest-700">{c.label}</p><h3 className="mt-1 text-lg font-bold text-forest-900">{c.title}</h3><p className="mt-3 text-sm text-ink-500">افتح الملف ←</p></button>)}</div></section>}
     {status==='loading'&&<p role="status" className="mt-8 rounded-xl bg-white p-6">جارٍ فتح ملف القضية…</p>}
     {status==='error'&&<div role="alert" className="mt-8 rounded-xl bg-white p-6">تعذر فتح الملف. <button className="text-forest-700 underline" onClick={()=>selected&&void openCase(selected)}>حاول مجدداً</button> <button className="mr-3 underline" onClick={closeCase}>كل الملفات</button></div>}
-    {status==='ready'&&scenario&&<Story key={scenario.id} scenario={scenario} onClose={closeCase}/>}
+    {status==='ready'&&scenario&&(scenario.id==='labor'?<div><button className="btn-ghost mt-5 text-sm" onClick={()=>setLegacyLabor(v=>!v)}>{legacyLabor?'فتح القصة الجديدة':'فتح المحاكاة السابقة واستكمال التقدم'}</button>{legacyLabor?<Story key="labor-legacy" scenario={scenario} onClose={closeCase}/>:<Suspense fallback={<p role="status" className="mt-8 rounded-xl bg-white p-6">جارٍ تحميل القصة…</p>}><EmploymentStory onClose={closeCase}/></Suspense>}</div>:<Story key={scenario.id} scenario={scenario} onClose={closeCase}/>)}
     <CourtGuide />
   </main>;
 }

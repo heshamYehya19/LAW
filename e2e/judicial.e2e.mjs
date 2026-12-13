@@ -20,6 +20,7 @@ try {
   await p.getByRole('button',{name:'كل الملفات'}).click();
   for(const name of cases){await p.getByRole('button',{name:new RegExp(name)}).click();await p.getByRole('heading',{name,exact:true}).waitFor();await p.getByRole('button',{name:'كل الملفات'}).click();}
   await p.getByRole('button',{name:/الإجازة المؤجلة/}).click(); await p.getByRole('heading',{name:'الإجازة المؤجلة',exact:true}).waitFor();
+  await p.getByRole('button',{name:'فتح المحاكاة السابقة واستكمال التقدم'}).click();
   await p.getByRole('button',{name:'المرحلة التالية'}).click(); await p.getByRole('button',{name:'عقد العمل',exact:true}).click();
   assert.match(await p.locator('article').innerText(),/مستند افتراضي/);
   await p.getByRole('button',{name:'المرحلة التالية'}).click(); assert.equal(await p.getByRole('button',{name:'المرحلة التالية'}).isDisabled(),true);
@@ -27,7 +28,7 @@ try {
   await p.getByRole('radio',{name:/القضاء النظامي الحقوقي/}).click(); assert.match(await p.locator('body').innerText(),/مسار محتمل للدراسة/);
   await p.getByRole('button',{name:'المرحلة التالية'}).click();
   await p.getByRole('radio',{name:/أحتفظ بالطلب/}).click(); await p.getByRole('button',{name:'المرحلة التالية'}).click();
-  await p.reload(); await p.getByRole('button',{name:/الإجازة المؤجلة/}).click();
+  await p.reload(); await p.getByRole('button',{name:/الإجازة المؤجلة/}).click(); await p.getByRole('button',{name:'فتح المحاكاة السابقة واستكمال التقدم'}).click();
   await p.getByRole('heading',{name:'إذا استمر الخلاف، كيف أستعد؟'}).waitFor();
   await p.getByRole('radio',{name:/أجمع المستندات/}).click();await p.getByRole('button',{name:'عرض الخلاصة'}).click();
   assert.match(await p.locator('body').innerText(),/خلاصة ما تعلمته/);
@@ -41,6 +42,7 @@ try {
  }
  const c=await browser.newContext();const p=await c.newPage();
  await p.route('**/api/search?*',route=>route.abort());await p.goto(base+'#/simulator');await p.getByRole('button',{name:/الإجازة المؤجلة/}).click();
+ await p.getByRole('button',{name:'فتح المحاكاة السابقة واستكمال التقدم'}).click();
  for(let i=0;i<2;i++)await p.getByRole('button',{name:'المرحلة التالية'}).click();
  await p.getByRole('radio',{name:/القضاء النظامي الحقوقي/}).click();await p.getByRole('button',{name:'المرحلة التالية'}).click();
  await p.getByRole('radio',{name:/أحتفظ بالطلب/}).click();await p.getByRole('button',{name:'المرحلة التالية'}).click();
@@ -50,6 +52,7 @@ try {
  const branch=await browser.newContext();const bp=await branch.newPage();await bp.goto(base+'#/simulator');
  await bp.evaluate(()=>localStorage.setItem('law-simply-judicial-v1:labor',JSON.stringify({stage:5,court:'regular',picks:[1,1]})));
  await bp.getByRole('button',{name:/الإجازة المؤجلة/}).click();
+ await bp.getByRole('button',{name:'فتح المحاكاة السابقة واستكمال التقدم'}).click();
  await bp.getByRole('heading',{name:'بعد هذا الاختيار، كيف تتعامل مع المعلومات الناقصة؟'}).waitFor();
  assert.equal(await bp.getByRole('progressbar').getAttribute('aria-valuenow'),'5');
  await bp.getByRole('radio',{name:/أعود إلى المستندات/}).click();await bp.getByRole('button',{name:'عرض الخلاصة'}).click();
@@ -66,6 +69,7 @@ try {
  if(process.env.JUDICIAL_REAL_API==='1'){
   const real=await browser.newContext();const page=await real.newPage();await page.goto(base+'#/simulator');
   await page.getByRole('button',{name:/الإجازة المؤجلة/}).click();
+  await page.getByRole('button',{name:'فتح المحاكاة السابقة واستكمال التقدم'}).click();
   for(let i=0;i<2;i++)await page.getByRole('button',{name:'المرحلة التالية'}).click();
   await page.getByRole('radio',{name:/القضاء النظامي الحقوقي/}).click();await page.getByRole('button',{name:'المرحلة التالية'}).click();
   await page.getByRole('radio',{name:/أحتفظ بالطلب/}).click();await page.getByRole('button',{name:'المرحلة التالية'}).click();
