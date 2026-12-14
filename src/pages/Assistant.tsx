@@ -12,7 +12,7 @@ import { Icon } from '../components/Icon';
 import { Badge, ErrorState, Skeleton, useToast } from '../components/ui';
 import { DomainsLine, FindingsView, IssuesView, MissingFacts, ProvisionsView, SUPPORT_LABEL } from '../components/Investigation';
 
-type Mode = { kind: 'ai'; ai: AssistantAnswer; writing?: boolean } | { kind: 'retrieval'; why: string };
+type Mode = { kind: 'ai'; ai: AssistantAnswer; writing?: boolean } | { kind: 'retrieval'; why: string; consentRequired?: boolean };
 type Turn = { id: string; q: string; answer?: Answer; mode?: Mode; error?: unknown };
 
 function Section({ n, title, tone = 'plain', children }: { n: number; title: string; tone?: 'plain' | 'ai' | 'law' | 'warn'; children: React.ReactNode }) {
@@ -32,7 +32,7 @@ const WHY: Record<string, string> = {
   answer_unavailable: 'لم يتمكن الخادم من إنتاج شرح موثّق الاستشهادات (النموذج غير مهيأ أو فشل التحقق من الاستشهادات).',
   rate_limited: 'تجاوزت عدد الطلبات المسموح به للشرح بالذكاء الاصطناعي. حاول بعد دقيقة.',
   unauthorized: 'الخادم يتطلب رمز دخول للشرح بالذكاء الاصطناعي.',
-  provider_consent_required: 'الشرح بالذكاء الاصطناعي يحتاج موافقتك على إرسال السؤال والمواد المسترجعة إلى مزوّد النموذج (انظر أسفل الصفحة).',
+  provider_consent_required: 'الشرح بالذكاء الاصطناعي يحتاج موافقتك على إرسال السؤال والمواد المسترجعة إلى مزوّد النموذج.',
 };
 const EVIDENCE_REASON: Record<string, string> = {
   no_approved_evidence: 'لم نجد نصوصاً تستوفي شروط التحقق المطلوبة للعرض في هذا الوضع.',
@@ -46,7 +46,7 @@ const KIND_ORDER: { kind: ClaimKind; title: string }[] = [
 ];
 const readConsent = () => { try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch { return false; } };
 
-function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
+function AnswerView({ t, onAsk, onConsent, busy }: { t: Turn; onAsk: (q: string) => void; onConsent: () => void; busy: boolean }) {
   const toast = useToast();
   const [pdf, setPdf] = useState(false);
   const a = t.answer!;
@@ -80,6 +80,12 @@ function AnswerView({ t, onAsk }: { t: Turn; onAsk: (q: string) => void }) {
       <Section n={1} title="ملخص الإجابة">
         {ai?.situation && <p className="mb-2"><span className="font-semibold text-forest-900">فهمنا من سؤالك: </span>{ai.situation}</p>}
         <p>{summary}</p>
+        {t.mode?.kind === 'retrieval' && t.mode.consentRequired && (
+          <div className="mt-3 rounded-xl bg-gold-300/15 ring-1 ring-gold-300 p-3 text-sm no-print">
+            <p>لإظهار الشرح، سنرسل سؤالك والمواد المسترجعة إلى مزوّد الذكاء الاصطناعي. قد يتضمن سؤالك بيانات شخصية.</p>
+            <button type="button" className="btn-primary mt-3" disabled={busy} onClick={onConsent}>أوافق وأعرض الشرح</button>
+          </div>
+        )}
         {ai?.analysis && <DomainsLine analysis={ai.analysis} />}
         {!writing && !!ai?.analysis?.issues?.length && <IssuesView issues={ai.analysis.issues} cite={(id) => idx(id) >= 0 && (
           <button onClick={() => jump(id)} className="align-super text-[11px] font-bold text-forest-700 hover:underline ms-0.5" aria-label={`افتح المصدر ${idx(id) + 1}`}>[{(idx(id) + 1).toLocaleString('ar-JO')}]</button>)} />}
@@ -190,18 +196,11 @@ export function AssistantPage({ initial }: { initial?: string }) {
 
   const patch = (id: string, p: Partial<Turn>) => setTurns((ts) => ts.map((t) => (t.id === id ? { ...t, ...p } : t)));
 
-  async function ask(text: string) {
-    const question = text.trim();
-    if (question.length < 4 || busy) return;
-    const id = Date.now().toString(36);
-    setTurns((ts) => [...ts, { id, q: question }]);
-    setQ(''); setBusy(true);
-    const context = asked.current.slice(-3);
-    asked.current = [...asked.current, question];
+  async function runTurn(question: string, id: string, context: string[], providerConsent: boolean) {
     try {
       try {
         const toAnswer = (hits: Answer['hits'], ai?: AssistantAnswer): Answer => ({ id, question, topic: detectTopic(question), hits, terms: [], reason: ai?.insufficient_evidence ? 'insufficient_evidence' : null, createdAt: new Date().toISOString(), mode: ai?.retrieval ?? 'keyword_vector_rrf' });
-        const ai = await v1.assistant(question, { context, providerConsent: readConsent(), onProgress: ({ sources, claims }) => {
+        const ai = await v1.assistant(question, { context, providerConsent, onProgress: ({ sources, claims }) => {
           if (sources.length) patch(id, { answer: toAnswer(sources), mode: { kind: 'ai', writing: true, ai: { claims, questions: [], insufficient_evidence: false, sources, retrieval: 'keyword_vector_rrf' } } });
         } });
         const answer = toAnswer(ai.sources, ai);
@@ -214,10 +213,31 @@ export function AssistantPage({ initial }: { initial?: string }) {
         const answer: Answer = { id, question, topic: detectTopic(question), hits: evidence.sources, terms: [],
           reason: evidence.reason ?? null, createdAt: new Date().toISOString(), mode: evidence.retrieval ?? 'keyword_fts5' };
         const why = [WHY[code ?? ''] ?? 'خدمة الشرح بالذكاء الاصطناعي غير متاحة الآن.', evidence.notice ?? EVIDENCE_REASON[evidence.evidence_reason ?? '']].filter(Boolean).join(' ');
-        patch(id, { answer, mode: { kind: 'retrieval', why } });
+        patch(id, { answer, mode: { kind: 'retrieval', why, consentRequired: code === 'provider_consent_required' } });
         pushHistory(answer);
       }
     } catch (error) { patch(id, { error }); } finally { setBusy(false); }
+  }
+
+  async function ask(text: string) {
+    const question = text.trim();
+    if (question.length < 4 || busy) return;
+    const id = Date.now().toString(36);
+    setTurns((ts) => [...ts, { id, q: question }]);
+    setQ(''); setBusy(true);
+    const context = asked.current.slice(-3);
+    asked.current = [...asked.current, question];
+    await runTurn(question, id, context, consent || readConsent());
+  }
+
+  async function consentAndRetry(turn: Turn) {
+    if (busy) return;
+    giveConsent();
+    const index = turns.findIndex((item) => item.id === turn.id);
+    const context = turns.slice(0, Math.max(0, index)).map((item) => item.q).slice(-3);
+    setBusy(true);
+    patch(turn.id, { answer: undefined, mode: undefined, error: undefined });
+    await runTurn(turn.q, turn.id, context, true);
   }
 
   return (
@@ -260,7 +280,7 @@ export function AssistantPage({ initial }: { initial?: string }) {
           {turns.map((t) => (
             <div key={t.id} className="space-y-3">
               <div className="flex justify-start"><p className="max-w-[85%] rounded-2xl rounded-ss-sm bg-forest-800 text-cream-50 px-4 py-3 leading-8">{t.q}</p></div>
-              {t.answer ? <AnswerView t={t} onAsk={ask} />
+              {t.answer ? <AnswerView t={t} onAsk={ask} onConsent={() => { void consentAndRetry(t); }} busy={busy} />
                 : t.error ? <ErrorState error={t.error} onRetry={() => { setTurns((ts) => ts.filter((x) => x.id !== t.id)); ask(t.q); }} />
                 : <div className="card p-6"><Skeleton lines={4} /></div>}
             </div>
@@ -270,8 +290,11 @@ export function AssistantPage({ initial }: { initial?: string }) {
 
         {!consent && (
           <div className="mt-8 card p-4 text-sm leading-7 no-print" role="region" aria-label="الموافقة على الشرح بالذكاء الاصطناعي">
-            <p>لكتابة شرح مبسّط نرسل سؤالك والمواد القانونية المسترجعة إلى مزوّد نموذج الذكاء الاصطناعي{health?.provider ? ` (${health.provider})` : ''}. لا نرسل اسمك أو أي بيانات أخرى. بدون موافقتك نعرض النصوص المسترجعة فقط.</p>
-            <button className="btn-primary mt-3" onClick={giveConsent}>أوافق على إرسال السؤال للشرح</button>
+            <p>لكتابة شرح مبسّط نرسل سؤالك والمواد القانونية المسترجعة إلى مزوّد نموذج الذكاء الاصطناعي{health?.provider ? ` (${health.provider})` : ''}. قد يتضمن سؤالك بيانات شخصية. بدون موافقتك نعرض النصوص المسترجعة فقط.</p>
+            <button className="btn-primary mt-3" disabled={busy} onClick={() => {
+              const pending = [...turns].reverse().find((turn) => turn.mode?.kind === 'retrieval' && turn.mode.consentRequired);
+              if (pending) void consentAndRetry(pending); else giveConsent();
+            }}>أوافق على إرسال السؤال للشرح</button>
           </div>
         )}
         {turns.length > 0 && <div className="mt-6 flex justify-end no-print"><button className="btn-ghost text-sm" onClick={newConversation} disabled={busy}>محادثة جديدة</button></div>}
